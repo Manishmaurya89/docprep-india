@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { readImageMetadata } from "@/lib/file-processing/image-metadata";
 import { noisePng } from "../helpers/png";
-import { appAlert, downloadFrom, pngFile, recordRequests } from "./helpers";
+import { appAlert, downloadFrom, pngFile, recordRequests, sitemapPaths } from "./helpers";
 
 const HINDI_PAGES = ["/hi", "/hi/tools", "/hi/tools/compress-image", "/hi/tools/compress-pdf/200kb", "/hi/tools/merge-pdf", "/hi/tools/photo-signature", "/hi/privacy"];
 
@@ -100,7 +100,7 @@ test.describe("Hindi search setup", () => {
       expect(sitemap).toContain(`${path}</loc>`);
     }
     expect(sitemap).toContain('hreflang="hi-IN"');
-    expect(sitemap).not.toContain("/exam");
+    expect(sitemapPaths(sitemap).filter((path) => /^\/(hi\/)?exam(\/|$)/.test(path))).toEqual([]);
   });
 });
 

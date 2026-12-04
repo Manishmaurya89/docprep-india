@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { SIZE_LANDING_PAGES } from "@/lib/tools/size-landing-pages";
 import { TOOLS } from "@/lib/tools/registry";
+import { sitemapPaths } from "./helpers";
 
 const meta = (page: import("@playwright/test").Page, selector: string) => page.locator(selector).first().getAttribute("content");
 
@@ -36,7 +37,7 @@ test.describe("search and sharing", () => {
     expect(robots).toContain("Sitemap:");
     const sitemap = await (await request.get("/sitemap.xml")).text();
     for (const path of ["/tools/merge-pdf", "/tools/compress-pdf/200kb", "/tools/photo-signature", "/privacy"]) expect(sitemap).toContain(path);
-    expect(sitemap).not.toContain("/exam");
+    expect(sitemapPaths(sitemap).filter((path) => /^\/(hi\/)?exam(\/|$)/.test(path))).toEqual([]);
     const manifest = await (await request.get("/manifest.webmanifest")).json();
     expect(manifest).toMatchObject({ display: "standalone", start_url: "/" });
     for (const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200);

@@ -89,7 +89,11 @@ export async function enterRequirements(
   options: { name?: string; type?: string; pdf?: boolean; minKB?: number; maxKB?: number; minimumPixels?: { width: number; height: number } },
 ) {
   const form = page.getByTestId("preset-draft");
-  if (options.name) await form.getByLabel("Name", { exact: true }).fill(options.name);
+  const name = form.getByLabel("Name", { exact: true });
+  // Typing before React hydrates the form is undone by hydration (seen on CI's slow WebKit), so wait for it:
+  // React adds its `__reactProps…` key to an element once its handlers are attached.
+  await expect.poll(() => name.evaluate((input) => Object.keys(input).some((key) => key.startsWith("__reactProps")))).toBe(true);
+  if (options.name) await name.fill(options.name);
   if (options.type) await form.getByLabel("Document type", { exact: true }).selectOption(options.type);
   if (options.pdf) await form.getByText("PDF", { exact: true }).click();
   if (options.minKB !== undefined) await form.getByLabel("Minimum size", { exact: true }).fill(String(options.minKB));
@@ -101,3 +105,6 @@ export async function enterRequirements(
   }
   await page.getByRole("button", { name: "Use these requirements" }).click();
 }
+
+/** Paths of the pages listed in a sitemap (compared as paths, so the site's host name cannot match by accident). */
+export const sitemapPaths = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]!).pathname);
