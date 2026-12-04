@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { unzipSync } from "fflate";
 import { expect, test } from "@playwright/test";
-import { downloadFrom } from "./helpers";
+import { downloadFrom, enterRequirements } from "./helpers";
 
 /**
  * Runs the manual-test sample files (npm run samples) through the real
@@ -36,30 +36,38 @@ async function prepare(page: import("@playwright/test").Page, docId: string, fil
   return summary;
 }
 
-test("IBPS PO/MT-XVI: every sample document passes its measurable checks and zips", async ({ page }) => {
-  test.setTimeout(180_000);
-  await page.goto("/exam/ibps-crp-po-mt-xvi");
-  const results = [
-    await prepare(page, "photograph", "photo-portrait.jpg", "Prepare photograph"),
-    await prepare(page, "signature", "signature-scan.jpg", "Prepare signature"),
-    await prepare(page, "left-thumb-impression", "thumb-impression.jpg", "Prepare left thumb impression"),
-    await prepare(page, "handwritten-declaration", "handwritten-declaration.jpg", "Prepare handwritten declaration"),
-    await prepare(page, "class-10-certificate", "scanned-certificate.pdf", "Prepare PDF"),
-  ];
-  for (const result of results) expect(result.failed, `${result.docId}: ${result.findings.join(", ")}`).toBe(0);
+/**
+ * Common limits for each kind of image, entered through the URL as other tools link to it. The signature
+ * has no minimum: at exactly 140 × 60 px a clean scan stays under 5 KB, so a 10 KB minimum cannot be met.
+ */
+const IMAGE_SAMPLES: { file: string; label: string; type: string; w: number; h: number; min?: number; max: number }[] = [
+  { file: "photo-portrait.jpg", label: "Photograph", type: "photograph", w: 200, h: 230, min: 20, max: 50 },
+  { file: "signature-scan.jpg", label: "Signature", type: "signature", w: 140, h: 60, max: 20 },
+  { file: "thumb-impression.jpg", label: "Left thumb impression", type: "left-thumb-impression", w: 240, h: 240, min: 20, max: 50 },
+  { file: "handwritten-declaration.jpg", label: "Handwritten declaration", type: "handwritten-declaration", w: 800, h: 400, min: 50, max: 100 },
+];
 
+for (const { file, label, type, ...limits } of IMAGE_SAMPLES) {
+  test(`${label}: the sample passes its measurable checks`, async ({ page }) => {
+    const query = new URLSearchParams({ label, type, ...Object.fromEntries(Object.entries(limits).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)])) });
+    await page.goto(`/tools/photo-signature?${query}`);
+    const result = await prepare(page, type, file, `Prepare ${label.toLowerCase()}`);
+    expect(result.failed, `${type}: ${result.findings.join(", ")}`).toBe(0);
+  });
+}
+
+test("scanned certificate PDF fits 500 KB and zips", async ({ page }) => {
+  await page.goto("/tools/photo-signature");
+  await enterRequirements(page, { name: "Certificate", type: "educational-certificate", pdf: true, maxKB: 500 });
+  const result = await prepare(page, "certificate", "scanned-certificate.pdf", "Prepare PDF");
+  expect(result.failed, result.findings.join(", ")).toBe(0);
   const { bytes } = await downloadFrom(page, () => page.getByRole("button", { name: "Download all as ZIP" }).click());
-  expect(Object.keys(unzipSync(bytes)).sort()).toEqual([
-    "class-10-certificate.pdf",
-    "handwritten-declaration.jpg",
-    "left-thumb-impression.jpg",
-    "photograph.jpg",
-    "signature.jpg",
-  ]);
+  expect(Object.keys(unzipSync(bytes))).toEqual(["certificate.pdf"]);
 });
 
-test("RRB CEN 06/2025 signature from the sample scan", async ({ page }) => {
-  await page.goto("/exam/rrb-ntpc-graduate-cen-06-2025");
+test("signature with minimum pixel sizes (as RRB asks) from the sample scan", async ({ page }) => {
+  await page.goto("/tools/photo-signature");
+  await enterRequirements(page, { name: "Signature", type: "signature", minKB: 30, maxKB: 49, minimumPixels: { width: 140, height: 60 } });
   const result = await prepare(page, "signature", "signature-scan.jpg", "Prepare signature");
   expect(result.failed).toBe(0);
   expect(Number(result.width)).toBeGreaterThanOrEqual(140);

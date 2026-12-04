@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { getSpec } from "@/data/exam-requirements";
 import { documentRequirementSchema } from "@/data/exam-requirements/schema";
 import { describePixels, describeSize, planImageOutput } from "@/features/exam-preparation/plan";
 import { getSpecWarnings, isTrustworthy } from "@/features/exam-preparation/spec-status";
@@ -18,6 +17,57 @@ const photo = requirement({
   pixels: { width: 200, height: 230 },
   conditions: ["White background"],
 });
+
+// Shapes the engine still supports: preferred and minimum pixel sizes, "less than" limits, A4 PDFs,
+// unstated formats and items captured live in a portal.
+const preferredSignature = requirement({
+  id: "signature",
+  type: "signature",
+  label: "Signature",
+  required: "required",
+  kind: "image",
+  formats: ["jpeg"],
+  fileSize: { minKB: 10, maxKB: 20 },
+  pixels: { width: 140, height: 60, preferred: true },
+});
+const minimumSignature = requirement({
+  id: "signature",
+  type: "signature",
+  label: "Signature",
+  required: "required",
+  kind: "image",
+  formats: ["jpeg"],
+  fileSize: { minKB: 30, maxKB: 49 },
+  pixels: { minWidth: 140, minHeight: 60, dpi: 100 },
+});
+const exclusiveCertificate = requirement({
+  id: "category-certificate",
+  type: "category-certificate",
+  label: "Category certificate",
+  required: "required",
+  kind: "pdf",
+  formats: ["pdf"],
+  fileSize: { maxKB: 400, maxExclusive: true },
+});
+const a4Certificate = requirement({
+  id: "class-10-certificate",
+  type: "educational-certificate",
+  label: "Class 10 certificate",
+  required: "required",
+  kind: "pdf",
+  formats: ["pdf"],
+  fileSize: { maxKB: 500 },
+  pageSize: "a4",
+});
+const unstatedPhoto = requirement({
+  id: "photograph",
+  type: "photograph",
+  label: "Photograph",
+  required: "required",
+  kind: "image",
+  specificationGaps: ["The source does not state the file format, size or dimensions."],
+});
+const livePhoto = requirement({ id: "live-photograph", type: "photograph", label: "Live photograph", required: "required", kind: "live-capture" });
 
 const statusOf = (findings: ReturnType<typeof validateAgainstRequirement>, id: string) => findings.find((f) => f.id === id)?.status;
 
@@ -54,42 +104,35 @@ describe("validateAgainstRequirement", () => {
   });
 
   it("treats preferred dimensions as a manual decision, not a failure", () => {
-    const ibpsSignature = getSpec("ibps-crp-po-mt-xvi")!.documents.find((d) => d.id === "signature")!;
-    expect(statusOf(validateAgainstRequirement({ format: "jpeg", size: 15_000, width: 140, height: 60 }, ibpsSignature), "pixels")).toBe("pass");
-    const enlarged = validateAgainstRequirement({ format: "jpeg", size: 15_000, width: 280, height: 120 }, ibpsSignature);
+    expect(statusOf(validateAgainstRequirement({ format: "jpeg", size: 15_000, width: 140, height: 60 }, preferredSignature), "pixels")).toBe("pass");
+    const enlarged = validateAgainstRequirement({ format: "jpeg", size: 15_000, width: 280, height: 120 }, preferredSignature);
     expect(statusOf(enlarged, "pixels")).toBe("manual");
     expect(enlarged.find((f) => f.id === "pixels")!.detail).toMatch(/preferred/);
   });
 
-  it("checks minimum pixel sizes and exclusive limits (RRB)", () => {
-    const rrb = getSpec("rrb-ntpc-graduate-cen-06-2025")!;
-    const signature = rrb.documents.find((d) => d.id === "signature")!;
-    expect(statusOf(validateAgainstRequirement({ format: "jpeg", size: 40_000, width: 139, height: 80 }, signature), "pixels")).toBe("fail");
-    expect(statusOf(validateAgainstRequirement({ format: "jpeg", size: 40_000, width: 400, height: 160 }, signature), "pixels")).toBe("pass");
-    const certificate = rrb.documents.find((d) => d.id === "sc-st-certificate")!;
-    expect(statusOf(validateAgainstRequirement({ format: "pdf", size: 400_000, pageCount: 1 }, certificate), "max-size")).toBe("fail");
-    expect(statusOf(validateAgainstRequirement({ format: "pdf", size: 399_999, pageCount: 1 }, certificate), "max-size")).toBe("pass");
+  it("checks minimum pixel sizes and exclusive limits", () => {
+    expect(statusOf(validateAgainstRequirement({ format: "jpeg", size: 40_000, width: 139, height: 80 }, minimumSignature), "pixels")).toBe("fail");
+    expect(statusOf(validateAgainstRequirement({ format: "jpeg", size: 40_000, width: 400, height: 160 }, minimumSignature), "pixels")).toBe("pass");
+    expect(statusOf(validateAgainstRequirement({ format: "pdf", size: 400_000, pageCount: 1 }, exclusiveCertificate), "max-size")).toBe("fail");
+    expect(statusOf(validateAgainstRequirement({ format: "pdf", size: 399_999, pageCount: 1 }, exclusiveCertificate), "max-size")).toBe("pass");
   });
 
   it("checks A4 page size for PDFs", () => {
-    const certificate = getSpec("ibps-crp-po-mt-xvi")!.documents.find((d) => d.id === "class-10-certificate")!;
     const a4 = { width: 595.28, height: 841.89 };
-    expect(statusOf(validateAgainstRequirement({ format: "pdf", size: 100_000, pageCount: 2, pageSizesPt: [a4, { width: 841.89, height: 595.28 }] }, certificate), "page-size")).toBe("pass");
-    expect(statusOf(validateAgainstRequirement({ format: "pdf", size: 100_000, pageCount: 1, pageSizesPt: [{ width: 612, height: 792 }] }, certificate), "page-size")).toBe("fail");
+    expect(statusOf(validateAgainstRequirement({ format: "pdf", size: 100_000, pageCount: 2, pageSizesPt: [a4, { width: 841.89, height: 595.28 }] }, a4Certificate), "page-size")).toBe("pass");
+    expect(statusOf(validateAgainstRequirement({ format: "pdf", size: 100_000, pageCount: 1, pageSizesPt: [{ width: 612, height: 792 }] }, a4Certificate), "page-size")).toBe("fail");
     expect(isA4({ width: 596, height: 842 })).toBe(true);
   });
 
   it("reports unspecified formats and source gaps as manual checks", () => {
-    const upscPhoto = getSpec("upsc-cse-2026")!.documents.find((d) => d.id === "photograph")!;
-    const findings = validateAgainstRequirement({ format: "jpeg", size: 30_000, width: 300, height: 400 }, upscPhoto);
+    const findings = validateAgainstRequirement({ format: "jpeg", size: 30_000, width: 300, height: 400 }, unstatedPhoto);
     expect(statusOf(findings, "format")).toBe("manual");
     expect(statusOf(findings, "gap-0")).toBe("manual");
     expect(findings.some((f) => f.status === "fail")).toBe(false);
   });
 
   it("has nothing to validate for live-capture items", () => {
-    const live = getSpec("ssc-cgl-2026")!.documents.find((d) => d.kind === "live-capture")!;
-    expect(validateAgainstRequirement({ format: "jpeg", size: 1 }, live)).toEqual([]);
+    expect(validateAgainstRequirement({ format: "jpeg", size: 1 }, livePhoto)).toEqual([]);
   });
 });
 
@@ -103,8 +146,9 @@ describe("getSpecWarnings", () => {
       "missing-source",
       "never-checked",
     ]);
-    const cited = getSpecWarnings(getSpec("ibps-crp-po-mt-xvi")!, today);
-    expect(cited.map((w) => w.code)).toContain("source-cited");
+    const source = { url: "https://www.ibps.in/notice.pdf", title: "Notice", publisher: "IBPS" };
+    const cited = getSpecWarnings({ verificationStatus: "source-cited", source, lastVerified: "2026-10-01" }, today);
+    expect(cited.map((w) => w.code)).toEqual(["source-cited"]);
   });
 
   it("flags stale checks and closed application windows", () => {

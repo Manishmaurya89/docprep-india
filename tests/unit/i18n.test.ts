@@ -49,7 +49,7 @@ const SAME_IN_HINDI = new Set([
   "pdf.toImages.imageDetails", "photoBackground.details",
 ]);
 
-const ROUTES = new Set(["/", "/tools", "/exam", "/exam/custom", "/exam/sources", "/exam/verify", "/privacy", ...TOOLS.map((tool) => tool.href)]);
+const ROUTES = new Set(["/", "/tools", "/privacy", ...TOOLS.map((tool) => tool.href)]);
 const LINK = /\[([^\]]+)\]\((\/[^)\s]*)\)/g;
 
 describe("dictionaries", () => {
@@ -74,7 +74,7 @@ describe("dictionaries", () => {
     for (const [lang, all] of [["en", enLeaves], ["hi", hiLeaves]] as const) {
       for (const [path, value] of all) {
         const texts = Array.isArray(value) ? value.map(String) : [render(value)];
-        if (path.endsWith(".keywords") || path.startsWith("notes.exam")) continue;
+        if (path.endsWith(".keywords")) continue;
         for (const text of texts) {
           expect(text.trim().length, `${lang}:${path}`).toBeGreaterThan(0);
           expect(text, `${lang}:${path}`).not.toMatch(/undefined|\[object|NaN/);
@@ -85,7 +85,7 @@ describe("dictionaries", () => {
 
   it("Hindi text is written in Hindi", () => {
     const english = [...hiLeaves].filter(([path, value]) => {
-      if (SAME_IN_HINDI.has(path) || path.endsWith(".keywords") || path.startsWith("notes.exam")) return false;
+      if (SAME_IN_HINDI.has(path) || path.endsWith(".keywords")) return false;
       const texts = Array.isArray(value) ? value.map(String) : [render(value)];
       return texts.some((text) => !DEVANAGARI.test(text));
     });
@@ -147,7 +147,7 @@ describe("language in the URL", () => {
     expect(localizePath("/", "hi")).toBe("/hi");
     expect(localizePath("/tools#pdf", "hi")).toBe("/hi/tools#pdf");
     expect(localizePath("/?a=1", "hi")).toBe("/hi?a=1");
-    expect(localizePath("/exam?org=ssc#choose-exam", "hi")).toBe("/hi/exam?org=ssc#choose-exam");
+    expect(localizePath("/tools/resize-image?w=200#top", "hi")).toBe("/hi/tools/resize-image?w=200#top");
     expect(localizePath("/hi/tools", "hi")).toBe("/hi/tools");
     expect(localizePath("/hi/tools", "en")).toBe("/tools");
     expect(localizePath("/tools", "en")).toBe("/tools");
@@ -156,9 +156,8 @@ describe("language in the URL", () => {
     expect(stripLocale("/hi/privacy")).toBe("/privacy");
   });
 
-  it("keeps the reviewer sheet English-only", () => {
-    expect(localizePath("/exam/verify", "hi")).toBe("/exam/verify");
-    expect(isTranslated("/exam/verify")).toBe(false);
+  it("treats every page as translated", () => {
     expect(isTranslated("/hi/tools/merge-pdf")).toBe(true);
+    expect(isTranslated("/privacy")).toBe(true);
   });
 });

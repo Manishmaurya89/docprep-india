@@ -124,6 +124,3 @@ previous tag for rollback.
   Preferred-Languages: en, hi
   Canonical: https://your.domain/.well-known/security.txt
   ```
-- **Requirement updates:** see `MAINTAINING_REQUIREMENTS.md`. When a new
-  notification is published, add its record quickly — searches spike in the
-  first days.

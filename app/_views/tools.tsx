@@ -5,11 +5,9 @@ import { ToolCard } from "@/components/layout/ToolCard";
 import { ToolSearch } from "@/components/layout/ToolSearch";
 import { SizeLinks } from "@/components/workspace/SizeLinks";
 import { ToolShell } from "@/components/workspace/ToolShell";
-import { SPECS, getOrganization } from "@/data/exam-requirements";
-import { type DocumentType, DOCUMENT_TYPES } from "@/data/exam-requirements/schema";
-import { CustomPresetBuilder, type PresetOption } from "@/features/exam-preparation/components/CustomPresetBuilder";
+import { type DocumentType, DOCUMENT_TYPES } from "@/data/exam-requirements/constants";
+import { CustomPresetBuilder } from "@/features/exam-preparation/components/CustomPresetBuilder";
 import type { DraftDocument } from "@/features/exam-preparation/custom-preset";
-import { describePixels, describeSize } from "@/features/exam-preparation/plan";
 import { CompressTool } from "@/features/image-tools/CompressTool";
 import { ConvertTool } from "@/features/image-tools/ConvertTool";
 import { CropRotateTool } from "@/features/image-tools/CropRotateTool";
@@ -39,7 +37,7 @@ type SizeProps = { locale: Locale; params: Promise<{ size: string }> };
 
 export const metadataFor = (slug: ToolSlug, locale: Locale): Metadata => toolMetadata(getTool(slug), locale);
 
-const ORDER: ToolCategory[] = ["application", "image", "pdf"];
+const ORDER: ToolCategory[] = ["image", "pdf"];
 
 export function toolsIndexMetadata(locale: Locale): Metadata {
   return pageMetadata({ ...getMessages(locale).seo.tools, path: "/tools", locale });
@@ -202,26 +200,6 @@ export async function ResizeImagePage({ locale, searchParams }: Props) {
   );
 }
 
-/** Limits from every registry record, offered as starting points. Names and values stay exactly as the records give them. */
-function presetOptions(locale: Locale): PresetOption[] {
-  const t = getMessages(locale);
-  return SPECS.flatMap((spec) =>
-    spec.documents
-      .filter((doc) => doc.kind === "image" && (doc.fileSize || doc.pixels))
-      .map((doc) => {
-        const org = spec.organizationId === "other" ? t.otherShortName : (getOrganization(spec.organizationId)?.shortName ?? "");
-        const name = `${org} ${spec.notificationId ?? spec.examName}`.trim();
-        const limits = [describeSize(doc.fileSize, t), describePixels(doc.pixels, t)].filter(Boolean).join(", ");
-        return {
-          value: `${spec.id}:${doc.id}`,
-          label: `${name} — ${doc.label} (${limits})`,
-          source: `${name} (${locale === "en" ? t.status.labels[spec.verificationStatus].toLowerCase() : t.status.labels[spec.verificationStatus]})`,
-          requirement: doc,
-        };
-      }),
-  );
-}
-
 export async function PhotoSignaturePage({ locale, searchParams }: Props) {
   const t = getMessages(locale);
   const params = await searchParams;
@@ -245,7 +223,7 @@ export async function PhotoSignaturePage({ locale, searchParams }: Props) {
 
   return (
     <ToolShell tool={getTool("photo-signature")} locale={locale}>
-      <CustomPresetBuilder initial={initial} presets={presetOptions(locale)} allowMultiple={false} handoffKey="photo-signature" />
+      <CustomPresetBuilder initial={initial} allowMultiple={false} handoffKey="photo-signature" />
     </ToolShell>
   );
 }

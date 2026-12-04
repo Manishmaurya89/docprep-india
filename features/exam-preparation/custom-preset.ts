@@ -46,7 +46,7 @@ const num = (value: string) => (value.trim() === "" ? undefined : Number(value))
 
 export type DraftResult = { ok: true; requirement: DocumentRequirement } | { ok: false; errors: string[] };
 
-/** Converts a user's form entry into a validated requirement (same schema as the registry). */
+/** Converts a user's form entry into a validated requirement. */
 export function draftToRequirement(draft: DraftDocument, index: number, usedIds: Set<string>, t: UiMessages = enUi): DraftResult {
   const c = t.custom;
   const errors: string[] = [];

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DocumentArt } from "@/components/illustrations/DocumentArt";
 import { HeroArt } from "@/components/illustrations/HeroArt";
 import { PrivacyFlow } from "@/components/illustrations/PrivacyFlow";
 import { ChooseArt, DownloadArt, PrepareArt } from "@/components/illustrations/StepArt";
@@ -10,8 +9,6 @@ import { ToolGrid } from "@/components/layout/ToolGrid";
 import { ToolSearch } from "@/components/layout/ToolSearch";
 import { TrustStrip } from "@/components/layout/TrustStrip";
 import { Icon } from "@/components/ui/icons";
-import { ORGANIZATIONS, specsForOrganization } from "@/data/exam-requirements";
-import type { DocumentType } from "@/data/exam-requirements/constants";
 import { getMessages, i18n } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import { pageMetadata } from "@/lib/seo";
@@ -38,7 +35,7 @@ function ToolTile({ tool, newLabel }: { tool: ToolDefinition; newLabel: string }
 
 /** Who the tools are for. Links go to general tools; no organisation's limits are claimed here. Labels come from `home.useCases[id].links`, in order. */
 const USE_CASES: { id: UseCase; links: string[] }[] = [
-  { id: "exams", links: ["/exam", "/tools/photo-signature"] },
+  { id: "exams", links: ["/tools/photo-signature", "/tools/compress-image"] },
   { id: "banking", links: ["/tools/photo-signature", "/tools/images-to-pdf", "/tools/compress-pdf"] },
   { id: "passport", links: ["/tools/photo-signature", "/tools/compress-image"] },
   { id: "admissions", links: ["/tools/merge-pdf", "/tools/compress-pdf"] },
@@ -52,15 +49,6 @@ const STEPS = [
   { id: "download", art: <DownloadArt /> },
 ] as const;
 
-const DOCUMENTS: { id: keyof ReturnType<typeof getMessages>["home"]["documents"]; type: DocumentType; live?: boolean }[] = [
-  { id: "photo", type: "photograph" },
-  { id: "signature", type: "signature" },
-  { id: "thumb", type: "left-thumb-impression" },
-  { id: "declaration", type: "handwritten-declaration" },
-  { id: "certificates", type: "educational-certificate" },
-  { id: "live", type: "photograph", live: true },
-];
-
 export function homeMetadata(locale: Locale): Metadata {
   const t = getMessages(locale);
   const title = t.seo.home(siteConfig.name);
@@ -70,7 +58,6 @@ export function homeMetadata(locale: Locale): Metadata {
 export function HomePage({ locale }: { locale: Locale }) {
   const { t, href } = i18n(locale);
   const h = t.home;
-  const organizations = ORGANIZATIONS.filter((org) => org.id !== "other");
   const tiles = homeTiles().map((tool) => ({
     id: tool.slug,
     group: tool.category === "pdf" ? ("pdf" as const) : ("image" as const),
@@ -171,57 +158,6 @@ export function HomePage({ locale }: { locale: Locale }) {
             })}
           </ul>
         </section>
-
-        <section aria-labelledby="gov-prep" className="space-y-6 rounded-2xl border border-border bg-surface p-5 sm:p-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <h2 id="gov-prep" className="text-xl font-semibold text-fg">
-                {h.govTitle}
-              </h2>
-              <p className="mt-1 text-fg-muted">{h.govText}</p>
-            </div>
-            <Link href={href("/exam/sources")} className="text-sm font-medium text-accent hover:underline">
-              {h.govSources}
-            </Link>
-          </div>
-          <ul className="flex flex-wrap gap-4" aria-label={h.documentsLabel}>
-            {DOCUMENTS.map((doc) => (
-              <li key={doc.id} className="flex flex-col items-center gap-1.5">
-                <DocumentArt type={doc.type} live={doc.live} className="h-16 w-16" />
-                <span className="text-xs font-medium text-fg-muted">{h.documents[doc.id]}</span>
-              </li>
-            ))}
-          </ul>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {organizations.map((org) => {
-              const count = specsForOrganization(org.id).length;
-              return (
-                <li key={org.id} className="scroll-rise">
-                  <Link href={href(`/exam?org=${org.id}#choose-exam`)} className="lift flex h-full items-center gap-3 rounded-lg border border-border bg-canvas p-4 hover:border-accent/50">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent">{org.shortName}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-fg">{t.organizations[org.id]?.name ?? org.name}</span>
-                      <span className="block text-xs text-fg-subtle">{h.notifications(count)}</span>
-                    </span>
-                    <Icon name="arrowRight" className="h-4 w-4 text-fg-subtle" />
-                  </Link>
-                </li>
-              );
-            })}
-            <li className="scroll-rise">
-              <Link href={href("/exam/custom")} className="lift flex h-full items-center gap-3 rounded-lg border border-dashed border-border-strong bg-canvas p-4 hover:border-accent/50">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-warning-soft text-warning">
-                  <Icon name="checklist" className="h-5 w-5" />
-                </span>
-                <span>
-                  <span className="block font-semibold text-fg">{h.otherForm}</span>
-                  <span className="block text-xs text-fg-subtle">{h.otherFormText}</span>
-                </span>
-              </Link>
-            </li>
-          </ul>
-        </section>
-
       </div>
     </div>
   );

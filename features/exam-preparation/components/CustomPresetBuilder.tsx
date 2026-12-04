@@ -8,48 +8,21 @@ import { Checkbox, SegmentedControl, SelectField, TextField } from "@/components
 import { DOCUMENT_TYPES } from "@/data/exam-requirements/constants";
 import { peekHandOff } from "@/lib/handoff";
 import { useI18n } from "@/lib/i18n/client";
-import type { DocumentRequirement } from "@/data/exam-requirements/schema";
 import { type DraftDocument, buildCustomSpec, newDraft } from "../custom-preset";
 import { getSpecWarnings } from "../spec-status";
 import { ApplicationWorkspace } from "./ApplicationWorkspace";
 import { SpecWarnings } from "./SpecWarnings";
 
-export interface PresetOption {
-  value: string;
-  label: string;
-  source: string;
-  requirement: DocumentRequirement;
-}
-
-function draftFromRequirement(requirement: DocumentRequirement): Partial<DraftDocument> {
-  const exact = requirement.pixels?.width !== undefined && requirement.pixels?.height !== undefined;
-  const minimum = requirement.pixels?.minWidth !== undefined && requirement.pixels?.minHeight !== undefined;
-  return {
-    label: requirement.label,
-    type: requirement.type,
-    kind: requirement.kind === "pdf" ? "pdf" : "image",
-    jpeg: requirement.formats.includes("jpeg") || requirement.formats.length === 0,
-    png: requirement.formats.includes("png"),
-    minKB: requirement.fileSize?.minKB?.toString() ?? "",
-    maxKB: requirement.fileSize?.maxKB?.toString() ?? "",
-    dimensions: exact ? "exact" : minimum ? "minimum" : "none",
-    width: String(requirement.pixels?.width ?? requirement.pixels?.minWidth ?? ""),
-    height: String(requirement.pixels?.height ?? requirement.pixels?.minHeight ?? ""),
-  };
-}
-
 /**
- * Lets users enter the limits from any notification. The result is marked
- * "entered by you" and validated with the same schema as the registry.
+ * Lets users enter the limits their form asks for. The result is marked
+ * "entered by you" and validated with the requirement schema.
  */
 export function CustomPresetBuilder({
   initial,
-  presets = [],
   allowMultiple = true,
   handoffKey,
 }: {
   initial?: Partial<DraftDocument>[];
-  presets?: PresetOption[];
   allowMultiple?: boolean;
   /** Accept a photo handed over by another tool (see lib/handoff.ts) into the first photo slot. */
   handoffKey?: string;
@@ -57,7 +30,6 @@ export function CustomPresetBuilder({
   const { t } = useI18n();
   const c = t.custom;
   const [drafts, setDrafts] = useState<DraftDocument[]>(() => (initial?.length ? initial.map((d) => newDraft(d)) : [newDraft({ label: c.defaultPhoto })]));
-  const [copiedFrom, setCopiedFrom] = useState<Record<string, string>>({});
   const built = useMemo(() => buildCustomSpec(drafts, t), [drafts, t]);
   // Applied requirements only change when the user confirms, so typing does not discard prepared files.
   const [applied, setApplied] = useState(() => (initial?.length ? buildCustomSpec(drafts, t).spec : null));
@@ -81,28 +53,6 @@ export function CustomPresetBuilder({
           {drafts.map((draft, index) => (
             <fieldset key={draft.key} className="space-y-4 rounded-lg border border-border p-4" data-testid="preset-draft">
               <legend className="px-1 text-sm font-semibold text-fg">{allowMultiple ? c.documentNumber(index + 1) : c.document}</legend>
-              {presets.length ? (
-                <SelectField
-                  label={c.startFrom}
-                  value=""
-                  onChange={(e) => {
-                    const preset = presets.find((p) => p.value === e.target.value);
-                    if (!preset) return;
-                    update(draft.key, draftFromRequirement(preset.requirement));
-                    setCopiedFrom((current) => ({ ...current, [draft.key]: preset.source }));
-                  }}
-                >
-                  <option value="">{c.choose}</option>
-                  {presets.map((preset) => (
-                    <option key={preset.value} value={preset.value}>
-                      {preset.label}
-                    </option>
-                  ))}
-                </SelectField>
-              ) : null}
-              {copiedFrom[draft.key] ? (
-                <p className="text-xs text-fg-subtle">{c.copiedFrom(copiedFrom[draft.key]!)}</p>
-              ) : null}
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextField label={c.name} value={draft.label} onChange={(e) => update(draft.key, { label: e.target.value })} />
                 <SelectField label={c.documentType} value={draft.type} onChange={(e) => update(draft.key, { type: e.target.value as DraftDocument["type"] })}>

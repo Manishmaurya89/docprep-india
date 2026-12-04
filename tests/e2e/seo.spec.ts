@@ -34,20 +34,25 @@ test.describe("search and sharing", () => {
   test("robots, sitemap and manifest are served", async ({ request }) => {
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("Sitemap:");
-    expect(robots).toContain("Disallow: /exam/verify");
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const path of ["/tools/merge-pdf", "/tools/compress-pdf/200kb", "/exam/ibps-crp-po-mt-xvi", "/privacy"]) expect(sitemap).toContain(path);
-    expect(sitemap).not.toContain("example-photo-signature");
+    for (const path of ["/tools/merge-pdf", "/tools/compress-pdf/200kb", "/tools/photo-signature", "/privacy"]) expect(sitemap).toContain(path);
+    expect(sitemap).not.toContain("/exam");
     const manifest = await (await request.get("/manifest.webmanifest")).json();
     expect(manifest).toMatchObject({ display: "standalone", start_url: "/" });
     for (const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200);
     expect((await request.get("/opengraph-image.png")).headers()["content-type"]).toBe("image/png");
   });
 
-  test("example presets and the reviewer sheet are kept out of search results", async ({ page }) => {
-    for (const path of ["/exam/example-photo-signature", "/exam/verify"]) {
-      await page.goto(path);
-      expect(await meta(page, 'meta[name="robots"]'), path).toContain("noindex");
+  test("links to the removed application-preparation pages land on the photo & signature maker", async ({ request }) => {
+    for (const [from, to] of [
+      ["/exam", "/tools/photo-signature"],
+      ["/exam/ibps-crp-po-mt-xvi", "/tools/photo-signature"],
+      ["/exam/sources", "/tools/photo-signature"],
+      ["/hi/exam?org=ssc", "/hi/tools/photo-signature?org=ssc"],
+    ]) {
+      const response = await request.get(from!, { maxRedirects: 0 });
+      expect(response.status(), from).toBe(308);
+      expect(response.headers().location, from).toBe(to);
     }
   });
 });

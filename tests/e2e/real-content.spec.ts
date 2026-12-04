@@ -4,7 +4,7 @@ import { readImageMetadata } from "@/lib/file-processing/image-metadata";
 import { GHOSTSCRIPT_ENCRYPTED_PDF } from "../fixtures/encrypted-pdf";
 import { gradientPng } from "../helpers/png";
 import { pageTags } from "../helpers/pdf";
-import { appAlert, browserJpeg, downloadFrom, jpegFile, pdfFile, pngFile, withExifOrientation } from "./helpers";
+import { appAlert, browserJpeg, downloadFrom, enterRequirements, jpegFile, pdfFile, pngFile, withExifOrientation } from "./helpers";
 
 /** A4 PDF whose pages are large photographic JPEGs, like a phone-scanned document. */
 async function scannedPdf(jpeg: Uint8Array, pages: number): Promise<Uint8Array> {
@@ -32,18 +32,18 @@ test.describe("real-content paths", () => {
     expect(doc.getPageCount()).toBe(2);
   });
 
-  test("brings a large scanned certificate under the 500 KB limit on A4", async ({ page }) => {
-    await page.goto("/exam/ibps-crp-po-mt-xvi");
+  test("brings a large scanned certificate under a 500 KB limit", async ({ page }) => {
+    await page.goto("/tools/photo-signature");
+    await enterRequirements(page, { name: "Certificate", type: "educational-certificate", pdf: true, maxKB: 500 });
     const jpeg = await browserJpeg(page, 2480, 3508, 0.95);
     const source = await scannedPdf(jpeg, 1);
     expect(source.length).toBeGreaterThan(600_000);
-    const card = page.getByTestId("document-class-10-certificate");
+    const card = page.getByTestId("document-certificate");
     await card.locator('input[type="file"]').setInputFiles(pdfFile("certificate.pdf", source));
     await card.getByRole("button", { name: "Prepare PDF" }).click();
     const report = card.getByTestId("validation-report");
     await expect(report).toBeVisible({ timeout: 60_000 });
     await expect(report.locator('[data-finding="max-size"]')).toHaveAttribute("data-status", "pass");
-    await expect(report.locator('[data-finding="page-size"]')).toHaveAttribute("data-status", "pass");
     expect(Number(await card.getByTestId("prepared-result").getAttribute("data-size"))).toBeLessThanOrEqual(500_000);
   });
 
@@ -89,18 +89,6 @@ test.describe("real-content paths", () => {
     await page.goto("/tools/organize-pdf");
     await page.getByTestId("pdf-input").setInputFiles(pdfFile("locked.pdf", GHOSTSCRIPT_ENCRYPTED_PDF));
     await expect(appAlert(page)).toContainText("Print → Save as PDF");
-  });
-
-  test("verification sheet lists every official record with its source", async ({ page }) => {
-    const { SPECS } = await import("@/data/exam-requirements");
-    await page.goto("/exam/verify");
-    const records = page.getByTestId("verify-record");
-    await expect(records).toHaveCount(SPECS.filter((spec) => spec.verificationStatus !== "example").length);
-    await expect(page.getByText("rrb-station-master-cen-08-2026").first()).toBeVisible();
-    await expect(records.first().getByRole("link")).toHaveAttribute("href", /^https:\/\//);
-    await expect(page.getByRole("checkbox", { name: "ibps-crp-po-mt-xvi Photograph File size matches the source" })).toBeVisible();
-    await expect(page.getByText("20–50 KB").first()).toBeVisible();
-    await expect(page.getByText("Example preset")).toHaveCount(0);
   });
 
   test("merged output keeps the order after moving files down", async ({ page }) => {

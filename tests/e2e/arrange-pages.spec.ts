@@ -1,7 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { expect, test } from "@playwright/test";
 import { gradientPng } from "../helpers/png";
-import { downloadFrom, pngFile } from "./helpers";
+import { downloadFrom, enterRequirements, pngFile } from "./helpers";
 
 // A portrait "back" and a landscape "front", chosen in the wrong order (as the file
 // picker lists them alphabetically). Page orientation in the PDF reveals the order.
@@ -84,16 +84,17 @@ test.describe("arranging pages before creating a PDF", () => {
     await expect(frame).toHaveCSS("aspect-ratio", /595\.28 \/ 841\.89/);
   });
 
-  test("exam certificate: photos of pages can be arranged before the PDF is made", async ({ page }) => {
-    await page.goto("/exam/ibps-crp-po-mt-xvi");
-    const card = page.getByTestId("document-class-10-certificate");
+  test("photo & signature maker: photos of pages can be arranged before the PDF is made", async ({ page }) => {
+    await page.goto("/tools/photo-signature");
+    await enterRequirements(page, { name: "Certificate", type: "educational-certificate", pdf: true, maxKB: 500 });
+    const card = page.getByTestId("document-certificate");
     await card.locator('input[type="file"]').setInputFiles([BACK, FRONT]);
     await expect(card.getByRole("img", { name: "Page 1: aadhaar back.png" })).toBeVisible();
     await card.getByRole("button", { name: "Move aadhaar front.png earlier" }).click();
     await expect(card.getByRole("img", { name: "Page 1: aadhaar front.png" })).toBeVisible();
     await card.getByRole("button", { name: "Prepare PDF" }).click();
     await expect(card.getByTestId("validation-report")).toBeVisible({ timeout: 30_000 });
-    const { bytes } = await downloadFrom(page, () => card.getByRole("button", { name: "Download class-10-certificate.pdf" }).click());
+    const { bytes } = await downloadFrom(page, () => card.getByRole("button", { name: "Download certificate.pdf" }).click());
     expect(await pageOrientations(bytes)).toEqual(["landscape", "portrait"]);
   });
 });

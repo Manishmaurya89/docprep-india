@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/tools/compress-image", "/tools/organize-pdf", "/exam", "/exam/sbi-ja-2026", "/privacy", "/exam/sources"];
+const PAGES = ["/", "/tools/compress-image", "/tools/organize-pdf", "/tools/photo-signature?w=200&h=230&min=20&max=50", "/privacy"];
 
 test.describe("responsive layout", () => {
   for (const path of PAGES) {

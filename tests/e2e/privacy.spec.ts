@@ -32,7 +32,7 @@ test.describe("privacy and security", () => {
     page.on("request", (r) => {
       if (!r.url().startsWith(baseURL!) && !r.url().startsWith("data:") && !r.url().startsWith("blob:")) external.push(r.url());
     });
-    for (const path of ["/", "/tools", "/exam", "/privacy", "/tools/organize-pdf"]) await page.goto(path);
+    for (const path of ["/", "/tools", "/tools/photo-signature", "/privacy", "/tools/organize-pdf"]) await page.goto(path);
     expect(external).toEqual([]);
     expect(await context.cookies()).toEqual([]);
   });

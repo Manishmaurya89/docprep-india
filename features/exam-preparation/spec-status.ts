@@ -1,4 +1,4 @@
-import type { ApplicationSpec, VerificationStatus } from "@/data/exam-requirements/schema";
+import type { ApplicationSpec } from "@/data/exam-requirements/schema";
 import { type UiMessages, enUi } from "@/lib/i18n/en";
 
 export type WarningLevel = "danger" | "warning" | "info";
@@ -11,17 +11,6 @@ export interface SpecWarning {
 
 /** Requirements checked more than this long ago are flagged as possibly outdated. */
 export const STALE_AFTER_DAYS = 365;
-
-/** English labels; other languages use `t.status.labels`. */
-export const STATUS_LABELS: Record<VerificationStatus, string> = enUi.status.labels;
-
-export const STATUS_TONES: Record<VerificationStatus, "success" | "accent" | "warning" | "danger"> = {
-  verified: "success",
-  "source-cited": "accent",
-  unverified: "warning",
-  example: "danger",
-  "user-entered": "accent",
-};
 
 function daysBetween(fromIso: string, to: Date): number {
   const from = new Date(`${fromIso}T00:00:00Z`).getTime();

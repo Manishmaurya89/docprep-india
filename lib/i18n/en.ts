@@ -56,7 +56,7 @@ export const enUi = {
   layout: {
     skipToContent: "Skip to main content",
     mainNav: "Main",
-    nav: { exam: "Application prep", tools: "All tools", privacy: "Privacy" },
+    nav: { tools: "All tools", privacy: "Privacy" },
     privateShort: "Private",
     privateLong: "Files stay on your device",
     openMenu: "Open menu",
@@ -64,12 +64,10 @@ export const enUi = {
     footerText:
       "Free document tools that run in your browser. Not affiliated with any recruitment body, bank or government department. Always confirm requirements with the organisation you are applying to.",
     footerTools: "Tools",
-    footerApplication: "Application preparation",
     footerImage: "Image tools",
     footerPdf: "PDF tools",
     footerAbout: "About",
     footerPrivacy: "Privacy & data handling",
-    footerSources: "Requirement sources",
     /** Shown on English pages as the link to the other language. */
     switchHint: "This page in Hindi",
   },
@@ -97,15 +95,10 @@ export const enUi = {
     message: (title: string) => `${title} — free, and your files never leave your phone:`,
   },
 
-  categories: { application: "Application preparation", image: "Image tools", pdf: "PDF tools" },
+  categories: { image: "Image tools", pdf: "PDF tools" },
 
   /** Tool names, one-line summaries and extra search words (searched together with the English keywords). */
   tools: {
-    exam: {
-      title: "Government application preparation",
-      summary: "Pick the recruitment and notification, then prepare each required document against its published limits.",
-      keywords: [] as string[],
-    },
     "photo-signature": {
       title: "Photo & signature maker",
       summary: "Exact pixel size, KB range and format for any form, with a pass/fail report on the final file.",
@@ -635,16 +628,6 @@ export const enUi = {
     liveTitle: "Taken inside the application form — nothing to prepare here",
     liveText: (hasConditions: boolean) =>
       `The portal uses your webcam or phone camera${hasConditions ? "; follow the conditions listed above" : ""}. Have good, even light and a plain background ready.`,
-    overviewTitle: "Requirement source",
-    organisation: "Organisation",
-    notification: "Notification",
-    cycle: "Recruitment cycle",
-    notificationDate: "Notification date",
-    onlineApplications: "Online applications",
-    dateRange: (from: string, to: string) => `${from} to ${to}`,
-    lastChecked: "Last checked against source",
-    notRecorded: "Not recorded",
-    openOfficial: "Open official document",
   },
 
   custom: {
@@ -652,9 +635,6 @@ export const enUi = {
     description: "Copy the limits exactly as your notification states them.",
     document: "Document",
     documentNumber: (number: number) => `Document ${number}`,
-    startFrom: "Start from a notification (optional)",
-    choose: "Choose…",
-    copiedFrom: (source: string) => `Copied from ${source}. Edit anything that differs in your notification.`,
     name: "Name",
     documentType: "Document type",
     fileType: "File type",
@@ -782,21 +762,9 @@ export const enPages = {
   seo: {
     home: (name: string) => `${name} – Resize, Compress & Convert Photos and PDFs for Any Online Form`,
     tools: { title: "Free Image & PDF Tools – No Upload, No Sign-up", description: "Resize, compress, crop, convert, merge and split photos and PDFs for any online form. Everything runs in your browser." },
-    exam: {
-      title: "Exam Form Documents – SSC, UPSC, IBPS, SBI, RRB Photo & Signature Size",
-      description:
-        "Pick your notification and prepare every document it asks for — photo, signature, thumb impression, declaration, certificates — checked against the official limits. Nothing is uploaded.",
-    },
-    examSpec: (name: string, cycle: string) => `${name} ${cycle} – Photo, Signature & Document Size`,
-    examSpecDescription: (title: string) =>
-      `Photo, signature and document requirements for ${title}, from the official notice. Prepare and check each file on your device.`,
-    examSpecMissing: "Requirement not found",
-    custom: { title: "Custom Form Requirements – Photo, Signature and PDF Limits", description: "Enter the photo, signature and document limits from any form and prepare files that meet them, checked on your device." },
-    sources: { title: "Requirement Sources – Official Notifications Behind Every Preset", description: "Every exam requirement record, the official notification it comes from, and when it was last checked." },
     privacy: { title: "Privacy – Your Files Never Leave Your Device", description: "Exactly where your files are processed, what is stored in your browser (nothing), and what this site does not do." },
     /** Search titles for tools: phrased the way people search, kept under ~60 characters with the brand. */
     toolTitles: {
-      exam: "Exam Form Photo & Signature Checker – SSC, UPSC, IBPS, SBI, RRB",
       "photo-signature": "Photo & Signature Resizer – Exact Pixels and KB",
       "resize-image": "Resize Image in Pixels – Free, No Upload",
       "compress-image": "Compress Image to 20 KB, 50 KB, 100 KB – Free",
@@ -862,7 +830,7 @@ export const enPages = {
       exams: {
         title: "Exam and government job forms",
         text: "Photo, signature, thumb impression and declaration at the exact size and KB the notice asks for.",
-        links: ["Prepare by notification", "Photo & signature maker"],
+        links: ["Photo & signature maker", "Compress image"],
       },
       banking: {
         title: "Bank accounts, KYC and loans",
@@ -897,21 +865,6 @@ export const enPages = {
       prepare: { title: "Edit it on your device", text: "Compress, resize, crop, convert or arrange it. Nothing is uploaded." },
       download: { title: "Download and use it anywhere", text: "Save it, share it or upload it to any form." },
     },
-    govTitle: "Government job and exam forms",
-    govText: "Pick your notification and see every document it asks for, with the exact size and KB limits from the official notice.",
-    govSources: "Where the limits come from",
-    documentsLabel: "Documents you can prepare",
-    documents: {
-      photo: "Photo",
-      signature: "Signature",
-      thumb: "Thumb impression",
-      declaration: "Declaration",
-      certificates: "Certificates",
-      live: "Live photo tips",
-    },
-    notifications: (count: number) => `${count} notification${s(count)}`,
-    otherForm: "Any other form",
-    otherFormText: "Enter its limits yourself",
     privacyTitle: "Your documents stay with you",
     privacyText: "Aadhaar, certificates, photos — they are opened and processed by your own browser. They are never sent to us or anyone else.",
     privacyLink: "Read exactly how your files are handled, and how to check it yourself",
@@ -921,11 +874,9 @@ export const enPages = {
 
   /** "Good to know" notes under each tool. `[label](/path)` is a link. */
   notes: {
-    exam: [] as string[],
     "photo-signature": [
       "Exact sizes are reached by cropping or adding a border — never by stretching your face or signature.",
       "Every check in the report is measured from the file you download. Visual rules such as background colour are listed for you to confirm.",
-      "Limits copied from a notification come from the [requirements registry](/exam/sources). For the full list of documents a recruitment needs, use [application preparation](/exam).",
     ],
     "resize-image": [
       "Enlarging is off by default because it cannot add detail. Turn it on only if a form requires a minimum size.",
@@ -998,61 +949,6 @@ export const enPages = {
     description: ({ heading, intro }: { heading: string; intro: string; pdf: boolean; size: string }) => `${heading} in your browser. ${intro}`,
     common: "Common sizes:",
     nav: "Other common sizes",
-  },
-
-  /** Official bodies: the Hindi file gives their official Hindi names. */
-  organizations: {
-    ssc: { name: "Staff Selection Commission", description: "Group B and C posts in central government ministries and departments (CGL, CHSL and others)." },
-    upsc: { name: "Union Public Service Commission", description: "Civil Services and other Group A examinations of the Government of India." },
-    ibps: { name: "Institute of Banking Personnel Selection", description: "Common recruitment processes for participating public sector banks." },
-    sbi: { name: "State Bank of India", description: "SBI's own recruitment for Probationary Officers and Junior Associates." },
-    rrb: { name: "Railway Recruitment Boards", description: "Centralised Employment Notifications (CEN) published on the websites of the regional RRBs." },
-    other: { name: "Other or custom requirements", description: "Enter the limits from any other notification yourself, or try the example preset." },
-  } as Record<string, { name: string; description: string }>,
-  otherShortName: "Other",
-
-  examIndex: {
-    title: "Government application preparation",
-    description:
-      "Pick your notification and we show every document it asks for, prepare each one on your device, and check the final files against the published limits.",
-    stepsLabel: "Steps",
-    steps: ["Organisation", "Examination and notification", "Prepare documents"],
-    closed: (date: string) => `Applications closed ${date}`,
-    openUntil: (date: string) => `Open until ${date}`,
-    chooseOrg: "1. Recruitment organisation",
-    chooseExam: (org: string) => `2. ${org}: examination and notification`,
-    otherText:
-      "For any notification not listed here — state public service commissions, universities, other boards — enter the limits from your notification and the tool prepares and checks the files the same way.",
-    enterCustom: "Enter custom requirements",
-    items: (cycle: string, count: number, date: string | null) => `${cycle} · ${count} items${date ? ` · notified ${date}` : ""}`,
-    prepare: "Prepare documents",
-    notListed: "Your notification not listed? [Enter its requirements yourself](/exam/custom). Every record links to its official source — see [all sources](/exam/sources).",
-  },
-
-  examSpec: { applicationPrep: "Application preparation", organisation: "Organisation", prepareHeading: "3. Prepare documents" },
-
-  examCustom: {
-    title: "Custom requirements",
-    description: "For any notification that is not listed: enter its limits, then prepare and check each file. Nothing you enter is stored or sent anywhere.",
-  },
-
-  examSources: {
-    title: "Requirement sources",
-    description: "Every preset is a structured record that cites the official document it was taken from. This page lists them all.",
-    explain: (days: number) =>
-      `**Verified** means a maintainer compared every value with the official document. **From official source — not yet re-checked** means the values were transcribed from the linked official document but a second person has not reviewed them yet. **Example** presets are illustrations and are not requirements of any body. Records older than ${days} days are flagged as possibly out of date.`,
-    precedence: "Requirements can change with every notification and corrigendum. The official notification always takes precedence over this site.",
-    reviewing: "Reviewing records? Use the [verification sheet](/exam/verify), which lists every value next to its source reference.",
-    issues: (count: number) => `${count} record(s) failed validation and are hidden.`,
-    caption: "Requirement records and their sources",
-    record: "Record",
-    status: "Status",
-    source: "Source",
-    lastChecked: "Last checked",
-    noNotification: "No notification",
-    none: "None",
-    mistakes:
-      "Found a mistake or a newer notification? The records live in `data/exam-requirements/records`; see `docs/MAINTAINING_REQUIREMENTS.md` for the review process.",
   },
 
   privacy: {

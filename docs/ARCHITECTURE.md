@@ -15,7 +15,7 @@ preserved.
 | PDF editing | `pdf-lib` 1.17.1 (MIT) | Stable but unmaintained upstream since 2021; acceptable because it is pure JS with no network or eval. Does not support encryption — encrypted PDFs are rejected with a clear message. |
 | PDF rendering | `pdfjs-dist` 6.x (Apache-2.0) | Lazy-loaded only on PDF pages. Worker file served from our own origin (`public/vendor/pdfjs/`, copied by `scripts/copy-pdf-worker.mjs`). |
 | ZIP | `fflate` (MIT, ~8 kB for zip) | Used for "download all". |
-| Schema validation | `zod` 4 | Validates every exam requirement record at load and in unit tests. |
+| Schema validation | `zod` 4 | Validates the limits entered in the photo & signature maker. |
 | Image processing | Browser Canvas / `OffscreenCanvas` in a Web Worker | No third-party image library. Falls back to the main thread when workers or `OffscreenCanvas` are unavailable. |
 | Person cut-out (photo background) | `@mediapipe/tasks-vision` 1.1.1 (Apache-2.0) with Google's selfie segmenter and BlazeFace short-range models (Apache-2.0) | Lazy-loaded only on the photo background page. WebAssembly runtime and models served from our own origin (`public/vendor/mediapipe/<version>/`, copied by `scripts/copy-mediapipe.mjs`; models committed in `assets/mediapipe/` with their SHA-256). About 2.7 MB compressed the first time. Runs on the CPU, the same on every device. |
 | Tests | Vitest (unit, Node), Playwright + axe-core (E2E, accessibility) | E2E runs against the production build. |
@@ -27,9 +27,8 @@ exist.
 
 ```
 app/                        Routes, layouts, metadata
-  page.tsx                  Home: search and every editing tool first, then privacy, form help, exam prep
+  page.tsx                  Home: search and every editing tool first, then how it works, privacy, form help
   tools/                    One route per tool (thin wrappers around features/)
-  exam/                     Guided government application preparation
   privacy/                  Privacy disclosure generated from the tool registry
 components/
   ui/                       Design system: Button, Card, Alert, Dialog, Field, Slider, Tooltip, ...
@@ -39,7 +38,7 @@ components/
 features/
   image-tools/              Resize, compress, crop/rotate, convert, photo & signature UIs
   pdf-tools/                Merge, split, organise, compress, images→PDF UIs, thumbnails
-  exam-preparation/         Selection flow, document preparation cards, checklist
+  exam-preparation/         Photo & signature maker: requirements form, preparation cards, checklist
 lib/
   file-processing/          Framework-independent processing and validation
     detect.ts               Magic-byte format detection
@@ -57,8 +56,7 @@ lib/
   tools/registry.ts         Tool catalogue (slug, category, keywords, processing location)
 data/exam-requirements/
   constants.ts              Status and document-type constants (no zod, safe for client bundles)
-  schema.ts                 zod schema for records
-  organizations.ts, records/*.ts, index.ts (validated registry)
+  schema.ts                 zod schema for a document requirement
 workers/image.worker.ts     CPU-heavy image work (decode, transform, encode, size search)
 tests/unit, tests/e2e       Vitest and Playwright suites; fixtures are generated at test time
 ```
@@ -157,16 +155,19 @@ photo or camera frame ──► upright canvas, ≤ ~4 MP
   quality search with a 50% quality floor, then reduces pixels, so text stays
   readable; unreachable limits are reported, not hidden.
 
-### 4.4 Government application preparation
+### 4.4 Photo & signature maker
+
+The government application section (organisation → exam → notification, with
+sourced requirement records under `/exam`) was removed in December 2026;
+`next.config.ts` redirects its old URLs to `/tools/photo-signature`. Its
+preparation engine remains and powers the photo & signature maker.
 
 - `data/exam-requirements/schema.ts` defines `ApplicationSpec` and
-  `DocumentRequirement`. Every record carries `source`, `notificationDate`,
-  `applicationWindow`, `lastVerified` and `verificationStatus` (`verified`,
-  `source-cited`, `unverified`, `example`; `user-entered` for in-browser
-  custom presets). Documents are `image`, `pdf` or `live-capture` (taken
-  inside the portal; nothing to prepare) and can record "preferred" pixel
-  sizes, exclusive limits ("less than"), approximate physical sizes, A4 page
-  size and `specificationGaps` where the source is silent or inconsistent.
+  `DocumentRequirement`. The photo & signature maker builds one spec in memory
+  from the limits the user enters, with status `user-entered`. The schema
+  still supports what the removed records used: `live-capture` items,
+  "preferred" pixel sizes, exclusive limits ("less than"), physical sizes, A4
+  page size and `specificationGaps`.
 - `features/exam-preparation/prepare-image.ts` and `prepare-pdf.ts`
   orchestrate preparation: crop/fit plan → target-size job (enlarging
   proportionally for "preferred" sizes that miss a minimum) or images → A4
@@ -175,10 +176,8 @@ photo or camera frame ──► upright canvas, ≤ ~4 MP
 - `features/exam-preparation/validate.ts` compares a produced file's measured
   metadata to a `DocumentRequirement` and returns findings with status `pass`,
   `fail`, or `manual` (cannot be verified automatically).
-- `features/exam-preparation/spec-status.ts` derives warnings: missing source,
-  unreviewed, example, or stale (`lastVerified` older than 365 days).
-- The custom preset path builds an `ApplicationSpec` in memory from user input
-  with status `user-entered`; it is never written to the registry.
+- `features/exam-preparation/spec-status.ts` derives the warning shown above
+  the prepared files (for user-entered limits: check them against your form).
 
 ## 5. Rendering and security headers
 
@@ -213,10 +212,8 @@ allowed for this origin on the photo background page only),
   in either language with `errorText(error, t.errors)`. English text for the
   processing layer stays next to its code (`ERROR_TEXT`, `FORMAT_TEXT`,
   `TARGET_TEXT`) so the image worker imports no dictionaries.
-- Official values from the requirement records (exam names, notification
-  titles, conditions, source references) are never translated.
 - `lib/seo.ts` adds `hreflang` alternates (`en-IN`, `hi-IN`, `x-default`) and
-  `app/sitemap.ts` lists both languages. `/exam/verify` is English-only.
+  `app/sitemap.ts` lists both languages.
 - Fonts are system fonts; `globals.css` lists the Devanagari faces that ship
   with Windows, macOS/iOS and Android, so no font is downloaded.
 
@@ -256,8 +253,6 @@ browsers without scroll-driven animations simply show still pictures.
 - **New language**: add a dictionary typed like `lib/i18n/hi.ts`, register it
   in `lib/i18n/config.ts`, `index.ts` and `client.tsx`, and add route files
   under its prefix.
-- **New exam requirement**: add a record under `data/exam-requirements/records`
-  following `docs/MAINTAINING_REQUIREMENTS.md`. Unit tests validate all records.
 - **Server-side processing (future)**: must declare `processing: "server"` in
   the registry so the privacy page and the tool page disclose it, and must
   follow `SECURITY.md` §4.

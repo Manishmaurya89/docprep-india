@@ -14,7 +14,7 @@ import { z } from "zod";
  */
 import { DOCUMENT_TYPES, VERIFICATION_STATUSES } from "./constants";
 
-export { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS, VERIFICATION_STATUSES } from "./constants";
+export { DOCUMENT_TYPES, VERIFICATION_STATUSES } from "./constants";
 export type { DocumentType, VerificationStatus } from "./constants";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
@@ -153,14 +153,3 @@ export const applicationSpecSchema = z
 
 export type ApplicationSpec = z.infer<typeof applicationSpecSchema>;
 export type ApplicationSpecInput = z.input<typeof applicationSpecSchema>;
-
-export const organizationSchema = z.object({
-  id: slug,
-  shortName: z.string().min(1),
-  name: z.string().min(1),
-  /** Official website, or null when no single verified site exists. */
-  website: httpsUrl.nullable(),
-  description: z.string().min(1),
-});
-
-export type Organization = z.infer<typeof organizationSchema>;

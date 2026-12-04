@@ -16,8 +16,8 @@ export const LOCALE_NAMES: Record<Locale, string> = { en: "English", hi: "हि
 
 const PREFIXES: Record<Locale, string> = { en: "", hi: "/hi" };
 
-/** Pages that exist in English only (working documents, not landing pages). */
-const ENGLISH_ONLY = ["/exam/verify"];
+/** Pages that exist in English only (working documents, not landing pages). None at present. */
+const ENGLISH_ONLY: readonly string[] = [];
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
@@ -43,7 +43,7 @@ export function stripLocale(pathname: string): string {
 }
 
 /**
- * Turns a site path written in English form ("/tools#pdf", "/exam?org=ssc")
+ * Turns a site path written in English form ("/tools#pdf", "/tools/resize-image?w=200")
  * into the same page in `locale`. Links to other sites and English-only
  * pages are returned unchanged.
  */

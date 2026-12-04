@@ -11,13 +11,8 @@ uploaded.**
 
 | Area | Tools |
 | --- | --- |
-| Application preparation | Guided flow: organisation → examination → notification → each required document prepared and checked (pass / fail / check-yourself), individual downloads or one ZIP. Custom presets for any other notification. |
 | Image tools | Resize (pixels or %, aspect lock, no upscaling by default) · Compress to a target size (iterative, measured) · Crop & rotate (freeform or fixed ratio, keyboard and touch) · Convert JPEG/PNG/WebP (re-encoding, transparency warning) · Photo & signature maker (exact size, KB range, validation report) · Change photo background (white, blue, red or any colour; live from the camera with the new background shown before the photo is taken, or from a photo; passport-size framing around the face; all on the device with MediaPipe) |
 | PDF tools | Merge · Split by ranges / every N pages · Extract pages · Reorder, rotate, delete with previews · Compress (structural, image recompression, or rasterise) · Images to PDF · PDF to JPG/PNG (also password-protected PDFs such as e-Aadhaar) |
-
-Requirement presets live in a structured, schema-validated registry with
-official source links and verification status. See
-[docs/MAINTAINING_REQUIREMENTS.md](docs/MAINTAINING_REQUIREMENTS.md).
 
 ## Quick start
 
@@ -105,12 +100,12 @@ No database, object storage, secrets or background jobs are needed.
 ## Project layout
 
 ```
-app/                       routes (home, tools, exam, privacy)
+app/                       routes (home, tools, privacy)
 components/ui|layout|workspace   design system, layout, file workspace
-features/image-tools|pdf-tools|exam-preparation   tool UIs and orchestration
+features/image-tools|pdf-tools|photo-background|exam-preparation   tool UIs; exam-preparation is the photo & signature maker engine
 lib/file-processing        framework-independent processing and validation
 lib/privacy, lib/security, lib/tools   disclosures, CSP, tool registry
-data/exam-requirements     sourced requirement records + zod schema
+data/exam-requirements     requirement schema used by the photo & signature maker
 workers/image.worker.ts    background image processing
 tests/unit, tests/e2e      Vitest and Playwright suites (fixtures generated at test time)
 docs/                      requirements, architecture, security, plan, test report
@@ -122,12 +117,11 @@ docs/                      requirements, architecture, security, plan, test repo
 - [Architecture](docs/ARCHITECTURE.md)
 - [Security and privacy](docs/SECURITY.md)
 - [Implementation plan and status](docs/IMPLEMENTATION_PLAN.md)
-- [Maintaining requirement records](docs/MAINTAINING_REQUIREMENTS.md)
 - [Test report](docs/TEST_REPORT.md)
 - [Manual test plan](docs/MANUAL_TEST_PLAN.md) — hands-on checks with the sample files, phone testing, data verification
 
 ## Important disclaimer
 
-This project is not affiliated with any recruitment body. Requirement records
-can contain mistakes and notifications change; the official notification
-always takes precedence.
+This project is not affiliated with any recruitment body, bank or government
+department. Always confirm the requirements with the organisation you are
+applying to.

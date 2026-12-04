@@ -5,7 +5,7 @@
  */
 import { enUi } from "@/lib/i18n/en";
 
-export type ToolCategory = "image" | "pdf" | "application";
+export type ToolCategory = "image" | "pdf";
 export type ProcessingLocation = "local" | "server";
 export type ToolIcon =
   | "resize"
@@ -20,8 +20,7 @@ export type ToolIcon =
   | "images-pdf"
   | "pdf-image"
   | "photo-bg"
-  | "pdf-compress"
-  | "checklist";
+  | "pdf-compress";
 
 export interface ToolDefinition {
   slug: string;
@@ -50,17 +49,8 @@ const tool = (definition: Omit<ToolDefinition, "href" | "title" | "summary" | "s
 
 export const TOOLS: readonly ToolDefinition[] = [
   tool({
-    slug: "exam",
-    href: "/exam",
-    category: "application",
-    keywords: ["ssc", "upsc", "ibps", "sbi", "rrb", "railway", "bank", "exam", "recruitment", "government job", "application form", "sarkari"],
-    accepts: ["JPEG", "PNG", "WebP", "PDF"],
-    processing: "local",
-    icon: "checklist",
-  }),
-  tool({
     slug: "photo-signature",
-    category: "application",
+    category: "image",
     keywords: ["passport photo", "passport size", "signature", "thumb impression", "application photo", "kyc photo", "bank photo", "visa photo", "pan card photo", "custom preset", "200x230", "140x60", "kb range"],
     accepts: ["JPEG", "PNG", "WebP"],
     processing: "local",

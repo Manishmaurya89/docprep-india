@@ -15,7 +15,6 @@ const MAP: Record<ToolIconName, IconName> = {
   "pdf-image": "pdfImage",
   "photo-bg": "photoBg",
   "pdf-compress": "pdfCompress",
-  checklist: "checklist",
 };
 
 export function ToolIcon({ icon, className }: { icon: ToolIconName; className?: string }) {

@@ -42,6 +42,14 @@ const nextConfig: NextConfig = {
       { source: "/vendor/:path*", headers: [workerPolicy, { key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },
+  // The government application section (/exam/…) was removed in December 2026. Bookmarks and search
+  // results for it land on the photo & signature maker, the closest tool that remains.
+  async redirects() {
+    return [
+      { source: "/exam/:path*", destination: "/tools/photo-signature", permanent: true },
+      { source: "/hi/exam/:path*", destination: "/hi/tools/photo-signature", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

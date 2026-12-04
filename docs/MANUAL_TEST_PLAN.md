@@ -96,49 +96,36 @@ Record failures with: page URL, file used, browser and device, what you saw.
 | [ ] | PDF → JPG/PNG · `scanned-certificate.pdf` | JPG, size limit 200 KB | Image ≤ 200 KB, or a clear message that the limit could not be reached |
 | [ ] | PDF → JPG/PNG · your own e-Aadhaar (optional) | Password = first 4 letters of your name in capitals + year of birth | Both pages of the card become images; nothing appears in the browser's network panel |
 
-## 4. Government application preparation
+## 4. Photo & signature maker
 
-- [ ] `/exam` → IBPS → **Prepare documents** (CRP PO/MT-XVI). **Expected:**
-  "From official source — not yet re-checked" badge, "Application window has
-  closed" note, **Open official document** links to ibps.in.
-- [ ] Prepare each document. **Expected:**
+Open `/tools/photo-signature`, enter the limits below, select **Use these
+requirements**, then prepare the file.
 
-  | Document | File | Expected result |
-  | --- | --- | --- |
-  | Photograph | `photo-portrait.jpg` | 200 × 230 px, ≈24 KB, measurable checks pass |
-  | Signature | `signature-scan.jpg` | ≈12 KB at 250 × 107 px with a note that it was enlarged proportionally from the *preferred* 140 × 60 px to reach the 10 KB minimum; dimension check marked "check yourself" |
-  | Left thumb impression | `thumb-impression.jpg` | 240 × 240 px, ≈38 KB, pass |
-  | Handwritten declaration | `handwritten-declaration.jpg` | 800 × 400 px, ≈86 KB, pass |
-  | Class 10 certificate | `scanned-certificate.pdf` (or `certificate-scan-a4.jpg`) | ≈227 KB A4 PDF, pass, note that images were recompressed |
+| Limits entered | File | Expected result |
+| --- | --- | --- |
+| Photograph, exact 200 × 230 px, 20–50 KB | `photo-portrait.jpg` | 200 × 230 px, ≈24 KB, measurable checks pass |
+| Signature, exact 140 × 60 px, max 20 KB | `signature-scan.jpg` | 140 × 60 px, ≈3 KB, pass |
+| Signature, **minimum** 140 × 60 px, 30–49 KB | `signature-scan.jpg` | ≈45 KB, at least 140 × 60 px, pass |
+| Left thumb impression, exact 240 × 240 px, 20–50 KB | `thumb-impression.jpg` | 240 × 240 px, ≈38 KB, pass |
+| Handwritten declaration, exact 800 × 400 px, 50–100 KB | `handwritten-declaration.jpg` | 800 × 400 px, ≈86 KB, pass |
+| Name "Certificate", file type **PDF**, max 500 KB | `scanned-certificate.pdf` (or `certificate-scan-a4.jpg`) | ≈227 KB PDF, pass, note that images were recompressed |
 
-- [ ] **Download all as ZIP.** **Expected:** 5 files named
-  `photograph.jpg`, `signature.jpg`, `left-thumb-impression.jpg`,
-  `handwritten-declaration.jpg`, `class-10-certificate.pdf`.
-- [ ] "Certificate under Clause J (ix)": tick **This applies to me**.
-  **Expected:** an upload area appears and the checklist includes it.
-- [ ] Photograph card: choose **Fit with border** and a grey colour.
+- [ ] **Download all as ZIP.** **Expected:** a ZIP holding the prepared file.
+- [ ] Photograph: choose **Fit with border** and a grey colour.
   **Expected:** whole selection kept with a grey border, still 200 × 230.
-- [ ] Signature card: **Clean up scan**. **Expected:** greyscale, higher contrast.
-- [ ] Class 10 certificate: choose two photos of pages. **Expected:** both
+- [ ] Signature: **Clean up scan**. **Expected:** greyscale, higher contrast.
+- [ ] Certificate (PDF): choose two photos of pages. **Expected:** both
   appear as A4 page previews; reorder or rotate them before **Prepare PDF**;
   the PDF pages come out in that order.
 - [ ] Replace a prepared file with another. **Expected:** the old result
   disappears; checklist returns to "Not prepared" until you prepare again.
-- [ ] SSC CGL 2026. **Expected:** live photograph shown as "Taken inside the
-  application form"; signature shows the 6.0 vs 4.0 cm discrepancy warning.
-- [ ] UPSC CSE 2026. **Expected:** warnings that the notice does not state
-  file format, size or dimensions.
-- [ ] RRB CEN 06/2025 signature with `signature-scan.jpg`. **Expected:** pass
-  (≈45 KB, at least 140 × 60 px).
-- [ ] `/exam/example-photo-signature`. **Expected:** red "Example only — not
-  an official requirement" warning.
-- [ ] `/exam/custom`: enter min 60, max 50. **Expected:** "The minimum size is
-  larger than the maximum." Fix it, **Use these requirements**, prepare a file.
-- [ ] `/tools/photo-signature`: **Start from a notification** → pick a
-  document. **Expected:** fields fill in; note says where they were copied from.
-- [ ] Signature 140 × 60 exact, 10–20 KB (custom, not "preferred") with
-  `signature-plain-small.png`. **Expected:** "1 not met" — minimum size fails
-  honestly (no padding, no enlarging for an exact size).
+- [ ] Enter min 60, max 50. **Expected:** "The minimum size is larger than
+  the maximum." Fix it, **Use these requirements**, prepare a file.
+- [ ] Signature 140 × 60 exact, 10–20 KB with `signature-plain-small.png`.
+  **Expected:** "1 not met" — minimum size fails honestly (no padding, no
+  enlarging for an exact size).
+- [ ] Open an old link such as `/exam/ibps-crp-po-mt-xvi`. **Expected:** it
+  lands on the photo & signature maker.
 
 ## 5. Error handling
 
@@ -173,15 +160,3 @@ Record failures with: page URL, file used, browser and device, what you saw.
   dragged with a finger.
 - [ ] With a screen reader (VoiceOver: Cmd+F5 on macOS), prepare one
   document. **Expected:** progress, results and errors are announced.
-
-## 7. Verify the requirement data
-
-1. Open `/exam/verify` (linked from `/exam/sources`).
-2. For each record, open the official document link and find the "Source
-   reference" for each document.
-3. Tick each value that matches **exactly**, including words such as
-   "preferred", "about" and "less than".
-4. Save or print the page as PDF to keep your record.
-5. Report any mismatch with the record id. If a record matches fully, a
-   maintainer marks it `verified` with your name (see
-   `MAINTAINING_REQUIREMENTS.md`).

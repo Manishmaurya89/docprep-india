@@ -31,7 +31,7 @@ export default defineConfig({
     // Opt-in: Playwright's Firefox could not launch in the environment where this suite was written
     // ("Could not find profile folder"), so it is not part of the default run. Enable with E2E_FIREFOX=1.
     ...(process.env.E2E_FIREFOX
-      ? [{ name: "desktop-firefox", use: { ...devices["Desktop Firefox"] }, testMatch: specs("image-tools", "pdf-tools", "application-prep", "errors", "resilience") }]
+      ? [{ name: "desktop-firefox", use: { ...devices["Desktop Firefox"] }, testMatch: specs("image-tools", "pdf-tools", "photo-signature", "errors", "resilience") }]
       : []),
     {
       // Safari engine (iPhone emulation): core journeys only. Run with --project=mobile-webkit.
@@ -42,7 +42,7 @@ export default defineConfig({
         "pdf-tools",
         "pdf-to-image",
         "photo-background",
-        "application-prep",
+        "photo-signature",
         "errors",
         "real-content",
         "arrange-pages",

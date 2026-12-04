@@ -4,7 +4,7 @@ import { readImageMetadata } from "@/lib/file-processing/image-metadata";
 import { noisePng } from "../helpers/png";
 import { appAlert, downloadFrom, pngFile, recordRequests } from "./helpers";
 
-const HINDI_PAGES = ["/hi", "/hi/tools", "/hi/tools/compress-image", "/hi/tools/compress-pdf/200kb", "/hi/tools/merge-pdf", "/hi/exam?org=sbi", "/hi/exam/ibps-crp-po-mt-xvi", "/hi/privacy"];
+const HINDI_PAGES = ["/hi", "/hi/tools", "/hi/tools/compress-image", "/hi/tools/compress-pdf/200kb", "/hi/tools/merge-pdf", "/hi/tools/photo-signature", "/hi/privacy"];
 
 test.describe("Hindi site", () => {
   test("compress an image end to end in Hindi", async ({ page, baseURL }) => {
@@ -74,7 +74,7 @@ test.describe("Hindi search setup", () => {
       ["/", "/hi"],
       ["/tools/merge-pdf", "/hi/tools/merge-pdf"],
       ["/tools/compress-pdf/200kb", "/hi/tools/compress-pdf/200kb"],
-      ["/exam/ibps-crp-po-mt-xvi", "/hi/exam/ibps-crp-po-mt-xvi"],
+      ["/tools/photo-signature", "/hi/tools/photo-signature"],
     ]) {
       for (const path of [en!, hi!]) {
         await page.goto(path);
@@ -96,12 +96,11 @@ test.describe("Hindi search setup", () => {
 
   test("the sitemap lists both languages", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const path of ["/hi", "/hi/tools/compress-image", "/hi/tools/compress-pdf/200kb", "/hi/exam/ibps-crp-po-mt-xvi", "/hi/privacy"]) {
+    for (const path of ["/hi", "/hi/tools/compress-image", "/hi/tools/compress-pdf/200kb", "/hi/tools/photo-signature", "/hi/privacy"]) {
       expect(sitemap).toContain(`${path}</loc>`);
     }
     expect(sitemap).toContain('hreflang="hi-IN"');
-    expect(sitemap).not.toContain("/hi/exam/verify");
-    expect(sitemap).not.toContain("example-photo-signature");
+    expect(sitemap).not.toContain("/exam");
   });
 });
 

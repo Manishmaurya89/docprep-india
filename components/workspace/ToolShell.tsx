@@ -38,7 +38,7 @@ export function ToolShell({
   const t = getMessages(locale);
   const tool = localizeTool(base, t, locale);
   const category = t.categories[tool.category];
-  const categoryHref = localizePath(tool.category === "application" ? "/exam" : `/tools#${tool.category}`, locale);
+  const categoryHref = localizePath(`/tools#${tool.category}`, locale);
   const page = heading && path ? { ...tool, title: heading, summary: intro ?? tool.summary, href: path } : tool;
   const notes = t.notes[base.slug as ToolSlug];
   return (

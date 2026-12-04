@@ -5,7 +5,7 @@ const tiles = homeTiles();
 const top = async (locator: import("@playwright/test").Locator) => (await locator.boundingBox())!.y;
 
 test.describe("home page", () => {
-  test("opens with every editing tool, before the form and government sections", async ({ page }) => {
+  test("opens with every editing tool, before the form section", async ({ page }) => {
     await page.goto("/");
     const grid = page.getByTestId("tool-grid");
     await expect(grid.getByRole("link")).toHaveCount(tiles.length);
@@ -17,12 +17,10 @@ test.describe("home page", () => {
     const viewport = page.viewportSize()!;
     expect(await top(grid.getByRole("link").first())).toBeLessThan(viewport.height);
 
-    // Form help comes after the tools; government forms come last.
+    // Form help comes after the tools.
     const gridTop = await top(grid);
     const formsTop = await top(page.getByRole("heading", { name: "Made for every online form" }));
-    const govTop = await top(page.getByRole("heading", { name: "Government job and exam forms" }));
     expect(gridTop).toBeLessThan(formsTop);
-    expect(formsTop).toBeLessThan(govTop);
   });
 
   test("filters the tiles by kind, and a tile opens its tool", async ({ page }) => {

@@ -79,3 +79,25 @@ export function withExifOrientation(jpeg: Uint8Array, orientation: number): Uint
 }
 
 export const jpegFile = (name: string, buffer: Uint8Array) => ({ name, mimeType: "image/jpeg", buffer: Buffer.from(buffer) });
+
+/**
+ * Fills in the requirements form of the photo & signature maker (/tools/photo-signature) and applies it.
+ * The prepared document's card is then `document-<slug of name>`.
+ */
+export async function enterRequirements(
+  page: Page,
+  options: { name?: string; type?: string; pdf?: boolean; minKB?: number; maxKB?: number; minimumPixels?: { width: number; height: number } },
+) {
+  const form = page.getByTestId("preset-draft");
+  if (options.name) await form.getByLabel("Name", { exact: true }).fill(options.name);
+  if (options.type) await form.getByLabel("Document type", { exact: true }).selectOption(options.type);
+  if (options.pdf) await form.getByText("PDF", { exact: true }).click();
+  if (options.minKB !== undefined) await form.getByLabel("Minimum size", { exact: true }).fill(String(options.minKB));
+  if (options.maxKB !== undefined) await form.getByLabel("Maximum size", { exact: true }).fill(String(options.maxKB));
+  if (options.minimumPixels) {
+    await form.getByText("Minimum", { exact: true }).click();
+    await form.getByLabel("Width", { exact: true }).fill(String(options.minimumPixels.width));
+    await form.getByLabel("Height", { exact: true }).fill(String(options.minimumPixels.height));
+  }
+  await page.getByRole("button", { name: "Use these requirements" }).click();
+}

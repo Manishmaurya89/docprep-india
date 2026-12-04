@@ -1,5 +1,5 @@
 import type { ToolIcon } from "@/lib/tools/registry";
-import { INK, PALETTE as C } from "./palette";
+import { PALETTE as C } from "./palette";
 
 /**
  * A small "before → after" picture for each tool, so people can tell what a
@@ -8,7 +8,7 @@ import { INK, PALETTE as C } from "./palette";
 export function ToolArt({ icon, className = "h-16 w-24", target }: { icon: ToolIcon; className?: string; /** Size shown as the result, e.g. "200 KB". */ target?: string }) {
   return (
     <svg viewBox="0 0 96 64" className={className} aria-hidden="true">
-      <rect width="96" height="64" rx="12" fill={icon === "checklist" || icon === "id-photo" ? C.amberSoft : C.bluePale} />
+      <rect width="96" height="64" rx="12" fill={icon === "id-photo" ? C.amberSoft : C.bluePale} />
       <Scene icon={icon} target={target} />
     </svg>
   );
@@ -216,20 +216,6 @@ function Scene({ icon, target }: { icon: ToolIcon; target?: string }) {
           {arrow(42, 26)}
           <Doc x={62} y={14} w={22} h={30} />
           <Pill x={58} y={48} text={target ?? "300 KB"} tone="green" />
-        </>
-      );
-    case "checklist":
-      return (
-        <>
-          <rect x="28" y="8" width="40" height="50" rx="5" fill={C.white} stroke={C.slate} strokeWidth="1.5" />
-          <rect x="38" y="4" width="20" height="8" rx="3" fill={INK} />
-          {[20, 32, 44].map((y) => (
-            <g key={y}>
-              <circle cx="37" cy={y} r="4" fill={C.green} />
-              <path d={`M35 ${y}l1.5 1.5 3-3`} fill="none" stroke={C.white} strokeWidth="1.6" strokeLinecap="round" />
-              <rect x="45" y={y - 1.5} width="17" height="3" rx="1.5" fill={C.line} />
-            </g>
-          ))}
         </>
       );
   }
