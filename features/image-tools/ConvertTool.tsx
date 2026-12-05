@@ -4,23 +4,34 @@ import { useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
-import { Field } from "@/components/ui/Field";
+import { Field, SelectField } from "@/components/ui/Field";
 import { Slider } from "@/components/ui/Slider";
 import { ErrorMessage } from "@/components/workspace/ErrorMessage";
 import { ImagePreview } from "@/components/workspace/ImagePreview";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
 import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
-import { FORMAT_LABELS, type ImageFormat } from "@/lib/file-processing/detect";
+import { type ConvertibleFormat, FORMAT_LABELS, type ImageFormat } from "@/lib/file-processing/detect";
 import { formatBytes, formatDimensions } from "@/lib/file-processing/format";
 import { processImage } from "@/lib/file-processing/image/processor";
 import { useI18n } from "@/lib/i18n/client";
 import { FormatHelp, FormatSelect } from "./FormatSelect";
-import { ImageInputPanel } from "./ImageInputPanel";
+import { ImageInputPanel, imageFormatLabel } from "./ImageInputPanel";
 import { ImageResult, type ImageToolResult } from "./ImageResult";
 import { useImageInput } from "./useImageInput";
 
-const DEFAULT_TARGET: Record<ImageFormat, ImageFormat> = { jpeg: "png", png: "jpeg", webp: "jpeg" };
+const DEFAULT_TARGET: Record<ImageFormat | ConvertibleFormat, ImageFormat> = {
+  jpeg: "png",
+  png: "jpeg",
+  webp: "jpeg",
+  // Photos and scans become JPEG; drawings and animations keep their sharp edges as PNG.
+  heic: "jpeg",
+  avif: "jpeg",
+  tiff: "jpeg",
+  bmp: "jpeg",
+  gif: "png",
+  svg: "png",
+};
 
 export function ConvertTool({ initialFormat }: { initialFormat?: ImageFormat }) {
   const { t } = useI18n();
@@ -34,7 +45,8 @@ export function ConvertTool({ initialFormat }: { initialFormat?: ImageFormat }) 
   const [quality, setQuality] = useState(92);
   const [background, setBackground] = useState("#ffffff");
 
-  const target = format ?? (image ? DEFAULT_TARGET[image.format] : "jpeg");
+  const source = image?.source;
+  const target = format ?? (image ? DEFAULT_TARGET[source?.format ?? image.format] : "jpeg");
   const flattens = Boolean(image?.hasAlpha) && target === "jpeg";
 
   const start = () => {
@@ -58,11 +70,26 @@ export function ConvertTool({ initialFormat }: { initialFormat?: ImageFormat }) 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
           <ImageInputPanel {...input} onSelect={input.select} onClear={input.clear} />
-          {image ? <ImagePreview blob={image.file} alt={t.image.selectedAlt} caption={`${FORMAT_LABELS[image.format]} · ${formatDimensions(image.width, image.height)} · ${formatBytes(image.size)}`} /> : null}
+          {image ? <ImagePreview blob={image.file} alt={t.image.selectedAlt} caption={`${imageFormatLabel(image)} · ${formatDimensions(image.width, image.height)} · ${formatBytes(image.size)}`} /> : null}
         </div>
         <Card>
           <CardHeader title={t.common.settings} />
           <CardBody className="space-y-5">
+            {source && source.pages > 1 ? (
+              <SelectField
+                label={text.tiffPage}
+                hint={text.tiffPageHelp(source.pages)}
+                value={source.page}
+                disabled={input.inspecting || job.running}
+                onChange={(e) => void input.select([source.file], { page: Number(e.target.value) })}
+              >
+                {Array.from({ length: source.pages }, (_, page) => (
+                  <option key={page} value={page}>
+                    {page + 1}
+                  </option>
+                ))}
+              </SelectField>
+            ) : null}
             <div className="space-y-1.5">
               <FormatSelect legend={text.to} value={target} onChange={(f) => { setFormat(f); reset(); }} />
               <FormatHelp format={target} />
@@ -92,7 +119,12 @@ export function ConvertTool({ initialFormat }: { initialFormat?: ImageFormat }) 
                 </Field>
               </>
             ) : null}
-            {image && image.format === target ? (
+            {source ? (
+              <Alert tone="info" live={false}>
+                {text.opened(FORMAT_LABELS[source.format])}
+              </Alert>
+            ) : null}
+            {image && !source && image.format === target ? (
               <Alert tone="info" live={false}>
                 {text.already(FORMAT_LABELS[target], target === "png")}
               </Alert>

@@ -6,6 +6,18 @@
 import { enUi } from "@/lib/i18n/en";
 
 export type ToolCategory = "image" | "pdf";
+/** What a tool is for, as shown in the menu, on the home page and on the tools page. */
+export type ToolGroup = "compress" | "convert" | "edit-photos" | "forms-id" | "organize-pdf" | "sign-secure";
+export const TOOL_GROUPS: readonly ToolGroup[] = ["compress", "convert", "edit-photos", "forms-id", "organize-pdf", "sign-secure"];
+/** The icon shown for each group. */
+export const GROUP_ICONS: Record<ToolGroup, ToolIcon> = {
+  compress: "compress",
+  convert: "convert",
+  "edit-photos": "crop",
+  "forms-id": "id-photo",
+  "organize-pdf": "organize",
+  "sign-secure": "protect-pdf",
+};
 export type ProcessingLocation = "local" | "server";
 export type ToolIcon =
   | "resize"
@@ -29,12 +41,14 @@ export type ToolIcon =
   | "batch-compress"
   | "unlock-pdf"
   | "protect-pdf"
+  | "pdf-text"
   | "watermark";
 
 export interface ToolDefinition {
   slug: string;
   href: string;
   category: ToolCategory;
+  group: ToolGroup;
   title: string;
   summary: string;
   keywords: string[];
@@ -56,17 +70,22 @@ const tool = (definition: Omit<ToolDefinition, "href" | "title" | "summary" | "s
   ...definition,
 });
 
+/** Picture formats the image tools open: JPEG, PNG and WebP directly, the rest after turning them into one (lib/file-processing/import). */
+const PICTURES = ["JPEG", "PNG", "WebP", "HEIC", "AVIF", "GIF", "BMP", "TIFF", "SVG"];
+
 export const TOOLS: readonly ToolDefinition[] = [
   tool({
     slug: "photo-signature",
+    group: "forms-id",
     category: "image",
     keywords: ["passport photo", "passport size", "signature", "thumb impression", "application photo", "kyc photo", "bank photo", "visa photo", "pan card photo", "custom preset", "200x230", "140x60", "kb range"],
-    accepts: ["JPEG", "PNG", "WebP"],
+    accepts: PICTURES,
     processing: "local",
     icon: "id-photo",
   }),
   tool({
     slug: "photo-background",
+    group: "edit-photos",
     category: "image",
     keywords: [
       "photo background",
@@ -85,44 +104,67 @@ export const TOOLS: readonly ToolDefinition[] = [
       "kyc photo",
       "exam photo",
     ],
-    accepts: ["JPEG", "PNG", "WebP", "Camera"],
+    accepts: [...PICTURES, "Camera"],
     processing: "local",
     icon: "photo-bg",
   }),
   tool({
     slug: "resize-image",
+    group: "edit-photos",
     category: "image",
     keywords: ["resize", "dimensions", "pixels", "px", "width", "height", "scale", "photo size", "reduce resolution", "passport size", "visa"],
-    accepts: ["JPEG", "PNG", "WebP"],
+    accepts: PICTURES,
     processing: "local",
     icon: "resize",
   }),
   tool({
     slug: "compress-image",
+    group: "compress",
     category: "image",
     keywords: ["compress", "reduce size", "kb", "mb", "20kb", "50kb", "100kb", "200kb", "file size", "smaller", "kyc", "upload limit"],
-    accepts: ["JPEG", "PNG", "WebP"],
+    accepts: PICTURES,
     processing: "local",
     icon: "compress",
   }),
   tool({
     slug: "crop-rotate-image",
+    group: "edit-photos",
     category: "image",
     keywords: ["crop", "rotate", "flip", "trim", "aspect ratio", "square", "straighten", "id card", "sideways"],
-    accepts: ["JPEG", "PNG", "WebP"],
+    accepts: PICTURES,
     processing: "local",
     icon: "crop",
   }),
   tool({
     slug: "convert-image",
+    group: "convert",
     category: "image",
-    keywords: ["convert", "jpg to png", "png to jpg", "webp to jpg", "jpeg", "format", "change type"],
-    accepts: ["JPEG", "PNG", "WebP"],
+    keywords: [
+      "convert",
+      "jpg to png",
+      "png to jpg",
+      "webp to jpg",
+      "webp to png",
+      "heic to jpg",
+      "heic",
+      "iphone photo",
+      "avif to jpg",
+      "gif to png",
+      "bmp to jpg",
+      "tiff to jpg",
+      "tif",
+      "svg to png",
+      "jpeg",
+      "format",
+      "change type",
+    ],
+    accepts: PICTURES,
     processing: "local",
     icon: "convert",
   }),
   tool({
     slug: "compress-pdf",
+    group: "compress",
     category: "pdf",
     keywords: ["compress pdf", "reduce pdf size", "pdf kb", "shrink pdf", "pdf under 200kb", "pdf under 1mb", "bank statement", "kyc", "admission", "upload limit"],
     accepts: ["PDF"],
@@ -131,6 +173,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   }),
   tool({
     slug: "merge-pdf",
+    group: "organize-pdf",
     category: "pdf",
     keywords: ["merge", "combine", "join pdf", "append", "certificates", "mark sheets", "admission", "scholarship", "claim documents"],
     accepts: ["PDF"],
@@ -139,6 +182,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   }),
   tool({
     slug: "split-pdf",
+    group: "organize-pdf",
     category: "pdf",
     keywords: ["split", "separate", "page range", "divide pdf"],
     accepts: ["PDF"],
@@ -147,6 +191,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   }),
   tool({
     slug: "extract-pdf-pages",
+    group: "organize-pdf",
     category: "pdf",
     keywords: ["extract", "select pages", "save pages", "pick pages"],
     accepts: ["PDF"],
@@ -155,6 +200,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   }),
   tool({
     slug: "organize-pdf",
+    group: "organize-pdf",
     category: "pdf",
     keywords: ["reorder", "rotate pdf", "delete pages", "remove pages", "organize", "arrange", "preview pdf"],
     accepts: ["PDF"],
@@ -163,14 +209,16 @@ export const TOOLS: readonly ToolDefinition[] = [
   }),
   tool({
     slug: "images-to-pdf",
+    group: "convert",
     category: "pdf",
     keywords: ["jpg to pdf", "image to pdf", "photo to pdf", "scan to pdf", "png to pdf", "kyc documents", "aadhaar", "pan card", "id card", "bills", "insurance claim", "front and back"],
-    accepts: ["JPEG", "PNG", "WebP"],
+    accepts: PICTURES,
     processing: "local",
     icon: "images-pdf",
   }),
   tool({
     slug: "id-card-front-back",
+    group: "forms-id",
     category: "pdf",
     keywords: [
       "aadhaar front and back",
@@ -187,12 +235,13 @@ export const TOOLS: readonly ToolDefinition[] = [
       "photocopy",
       "xerox",
     ],
-    accepts: ["JPEG", "PNG", "WebP"],
+    accepts: PICTURES,
     processing: "local",
     icon: "id-card",
   }),
   tool({
     slug: "sign-pdf",
+    group: "sign-secure",
     category: "pdf",
     keywords: [
       "sign pdf",
@@ -216,6 +265,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   }),
   tool({
     slug: "watermark",
+    group: "forms-id",
     category: "image",
     keywords: [
       "watermark",
@@ -233,12 +283,13 @@ export const TOOLS: readonly ToolDefinition[] = [
       "misuse",
       "stamp text",
     ],
-    accepts: ["JPEG", "PNG", "WebP", "PDF"],
+    accepts: [...PICTURES, "PDF"],
     processing: "local",
     icon: "watermark",
   }),
   tool({
     slug: "clean-signature",
+    group: "forms-id",
     category: "image",
     keywords: [
       "signature",
@@ -252,12 +303,13 @@ export const TOOLS: readonly ToolDefinition[] = [
       "signature photo",
       "sign on paper",
     ],
-    accepts: ["JPEG", "PNG", "WebP"],
+    accepts: PICTURES,
     processing: "local",
     icon: "clean-sign",
   }),
   tool({
     slug: "pdf-page-numbers",
+    group: "organize-pdf",
     category: "pdf",
     keywords: [
       "page numbers",
@@ -277,6 +329,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   }),
   tool({
     slug: "remove-metadata",
+    group: "sign-secure",
     category: "image",
     keywords: [
       "remove metadata",
@@ -299,6 +352,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   }),
   tool({
     slug: "batch-compress-images",
+    group: "compress",
     category: "image",
     keywords: [
       "compress multiple images",
@@ -312,12 +366,13 @@ export const TOOLS: readonly ToolDefinition[] = [
       "zip",
       "50kb each",
     ],
-    accepts: ["JPEG", "PNG", "WebP"],
+    accepts: PICTURES,
     processing: "local",
     icon: "batch-compress",
   }),
   tool({
     slug: "unlock-pdf",
+    group: "sign-secure",
     category: "pdf",
     keywords: [
       "unlock pdf",
@@ -337,6 +392,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   }),
   tool({
     slug: "protect-pdf",
+    group: "sign-secure",
     category: "pdf",
     keywords: [
       "protect pdf",
@@ -354,7 +410,28 @@ export const TOOLS: readonly ToolDefinition[] = [
     icon: "protect-pdf",
   }),
   tool({
+    slug: "pdf-to-text",
+    group: "convert",
+    category: "pdf",
+    keywords: [
+      "pdf to text",
+      "pdf to txt",
+      "copy text from pdf",
+      "extract text",
+      "pdf text",
+      "get text from pdf",
+      "convert pdf to text",
+      "pdf to word text",
+      "select text pdf",
+      "bank statement text",
+    ],
+    accepts: ["PDF"],
+    processing: "local",
+    icon: "pdf-text",
+  }),
+  tool({
     slug: "pdf-to-image",
+    group: "convert",
     category: "pdf",
     keywords: [
       "pdf to jpg",
@@ -384,6 +461,11 @@ export function getTool(slug: string): ToolDefinition {
 
 export function toolsByCategory(category: ToolCategory): ToolDefinition[] {
   return TOOLS.filter((t) => t.category === category);
+}
+
+/** A group's tools, in home-tile order (the most-used first). */
+export function toolsByGroup(group: ToolGroup, tools: readonly ToolDefinition[] = homeTiles()): ToolDefinition[] {
+  return tools.filter((t) => t.group === group);
 }
 
 /** Simple ranked search over titles, summaries and keywords. */
@@ -423,6 +505,7 @@ const TILE_ORDER: ToolSlug[] = [
   "id-card-front-back",
   "watermark",
   "pdf-to-image",
+  "pdf-to-text",
   "compress-pdf",
   "unlock-pdf",
   "protect-pdf",

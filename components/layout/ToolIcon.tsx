@@ -20,6 +20,7 @@ const MAP: Record<ToolIconName, IconName> = {
   "id-card": "idCard",
   sign: "signature",
   watermark: "watermark",
+  "pdf-text": "pdfText",
   "protect-pdf": "lock",
   "unlock-pdf": "unlock",
   "batch-compress": "batchCompress",
@@ -27,6 +28,11 @@ const MAP: Record<ToolIconName, IconName> = {
   "page-numbers": "pageNumbers",
   "clean-sign": "cleanSign",
 };
+
+/** The small icon drawn for a tool (or a tool group). */
+export function toolIconName(icon: ToolIconName): IconName {
+  return MAP[icon];
+}
 
 /** The tool's icon on its category's colour. */
 export function ToolIcon({ icon, category, className }: { icon: ToolIconName; category?: ToolCategory; className?: string }) {

@@ -1,10 +1,27 @@
-import { type ImageFormat, detectFormat, isImageFormat, readBytes, unsupportedFormatHintDetail, FORMAT_LABELS } from "./detect";
+import { type ConvertibleFormat, type ImageFormat, detectFormat, isConvertibleFormat, isImageFormat, readBytes, unsupportedFormatHintDetail, FORMAT_LABELS } from "./detect";
 import { ProcessingError, detail } from "./errors";
 import { formatBytes } from "./format";
 import { orientedSize, readImageMetadata } from "./image-metadata";
 import { LIMITS } from "./limits";
 
+/** The file the person chose, when it was a HEIC, AVIF, GIF, BMP, TIFF or SVG turned into a JPEG or PNG on this device. */
+export interface ImageSource {
+  /** The chosen file itself (to open another page of a TIFF). */
+  file: File;
+  format: ConvertibleFormat;
+  name: string;
+  /** Pages in the file (TIFF scans can have several), and the one used, counted from 0. */
+  pages: number;
+  page: number;
+  /** The picture's own size. */
+  width: number;
+  height: number;
+  /** True when it was made smaller to fit what a phone can hold. */
+  scaled: boolean;
+}
+
 export interface InspectedImage {
+  /** The file the tools work on: the chosen file, or the JPEG/PNG made from it (see `source`). */
   file: File;
   format: ImageFormat;
   /** Size as displayed (after EXIF orientation). */
@@ -13,7 +30,17 @@ export interface InspectedImage {
   hasAlpha: boolean;
   orientation?: number;
   dpi?: { x: number; y: number };
+  /** Size in bytes of the file the person chose. */
   size: number;
+  source?: ImageSource;
+}
+
+export interface InspectOptions {
+  verifyDecode?: boolean;
+  /** Set to false where the original file itself is needed: other formats are then refused instead of converted. */
+  convert?: boolean;
+  /** For TIFF scans with several pages: which page to open, counted from 0. */
+  page?: number;
 }
 
 /**
@@ -21,7 +48,7 @@ export interface InspectedImage {
  * format from bytes, header sanity, pixel limits and (in browsers) that it
  * can really be decoded.
  */
-export async function inspectImageFile(file: File | null | undefined, options: { verifyDecode?: boolean } = {}): Promise<InspectedImage> {
+export async function inspectImageFile(file: File | null | undefined, options: InspectOptions = {}): Promise<InspectedImage> {
   if (!file) throw new ProcessingError("no-file");
   if (file.size === 0) throw new ProcessingError("corrupted", detail("fileEmpty", { name: file.name }));
   if (file.size > LIMITS.imageMaxBytes) {
@@ -29,6 +56,18 @@ export async function inspectImageFile(file: File | null | undefined, options: {
   }
   const header = await readBytes(file, 512 * 1024);
   const format = detectFormat(header);
+  if (isConvertibleFormat(format) && options.convert !== false) {
+    // Loaded only when needed: it holds the TIFF reader and the drawing code.
+    const { importImage } = await import("./import");
+    const imported = await importImage(file, format, { page: options.page });
+    const inner = await inspectImageFile(imported.file, { verifyDecode: false, convert: false });
+    return {
+      ...inner,
+      hasAlpha: imported.hasAlpha,
+      size: file.size,
+      source: { file, format, name: file.name, pages: imported.pages, page: imported.page, width: imported.sourceWidth, height: imported.sourceHeight, scaled: imported.scaled },
+    };
+  }
   if (!isImageFormat(format)) {
     throw new ProcessingError(
       "unsupported-format",

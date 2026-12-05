@@ -10,10 +10,13 @@ import { stripJpegMetadata } from "@/lib/file-processing/strip-metadata";
  * viewers ignore EXIF orientation and cannot show WebP, so those images — and
  * any image the user rotated — are re-encoded upright first. Other JPEGs are
  * embedded without re-compression but with their metadata (EXIF, GPS) removed.
+ * A TIFF or BMP scan (opened as a PNG) is embedded as a JPEG when that is
+ * smaller, which it is for colour scans; black-and-white pages stay PNG.
  */
 export async function prepareImageForPdf(image: InspectedImage, signal?: AbortSignal, rotation: Rotation = 0): Promise<PdfImageInput> {
   const exifRotated = image.format === "jpeg" && image.orientation !== undefined && image.orientation !== 1;
-  if (image.format !== "webp" && !exifRotated && rotation === 0) {
+  const openedScan = Boolean(image.source) && image.format === "png" && !image.hasAlpha;
+  if (image.format !== "webp" && !exifRotated && rotation === 0 && !openedScan) {
     const bytes = new Uint8Array(await image.file.arrayBuffer());
     const kept = image.format === "png" ? bytes : stripJpegMetadata(bytes);
     if (kept) {
@@ -27,5 +30,10 @@ export async function prepareImageForPdf(image: InspectedImage, signal?: AbortSi
     { signal },
   );
   if (result.format !== format) throw new ProcessingError("encode-unsupported");
-  return { bytes: new Uint8Array(await result.blob.arrayBuffer()), format, width: result.width, height: result.height };
+  const bytes = new Uint8Array(await result.blob.arrayBuffer());
+  if (openedScan && rotation === 0) {
+    const png = new Uint8Array(await image.file.arrayBuffer());
+    if (png.length <= bytes.length) return { bytes: png, format: "png", width: image.width, height: image.height };
+  }
+  return { bytes, format, width: result.width, height: result.height };
 }

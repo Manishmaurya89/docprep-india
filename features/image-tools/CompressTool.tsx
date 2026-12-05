@@ -79,7 +79,7 @@ export function CompressTool({ initialTarget, initialUnit }: { initialTarget?: n
                 reset();
               }}
             />
-            {image && targetValid && image.size <= targetBytes && image.format === format ? (
+            {image && !image.source && targetValid && image.size <= targetBytes && image.format === format ? (
               <Alert tone="success" live={false}>
                 {text.alreadyUnder(formatBytes(image.size))}
               </Alert>

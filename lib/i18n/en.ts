@@ -64,8 +64,6 @@ export const enUi = {
     footerText:
       "Free document tools that run in your browser. Not affiliated with any recruitment body, bank or government department. Always confirm requirements with the organisation you are applying to.",
     footerTools: "Tools",
-    footerImage: "Image tools",
-    footerPdf: "PDF tools",
     footerAbout: "About",
     footerPrivacy: "Privacy & data handling",
     /** Shown on English pages as the link to the other language. */
@@ -100,6 +98,31 @@ export const enUi = {
 
   categories: { image: "Image tools", pdf: "PDF tools" },
 
+  /** Tool groups: the home page filter, the header menu, the tools page sections and the footer. */
+  groups: {
+    compress: { title: "Compress", summary: "Make photos and PDFs small enough to upload." },
+    convert: { title: "Convert", summary: "Change a file's format: photos, PDFs and text." },
+    "edit-photos": { title: "Edit photos", summary: "Resize, crop, turn and change the background." },
+    "forms-id": { title: "Forms & ID", summary: "Photos, signatures and ID copies for applications." },
+    "organize-pdf": { title: "Organize PDF", summary: "Join, split, pick, reorder and number pages." },
+    "sign-secure": { title: "Sign & secure", summary: "Sign, lock, unlock and remove hidden details." },
+  },
+
+  menu: {
+    button: "Tools",
+    label: "All tools by group",
+    allTools: (count: number) => `See all ${count} tools`,
+    converterTitle: "Quick convert",
+    from: "From",
+    to: "To",
+    go: "Convert",
+    goLabel: (from: string, to: string) => `Convert ${from} to ${to}`,
+    text: "Text",
+    popular: "Popular",
+    recent: "Your recent tools",
+    groupsLabel: "Tool groups",
+  },
+
   /** Tool names, one-line summaries and extra search words (searched together with the English keywords). */
   tools: {
     "photo-signature": {
@@ -118,7 +141,11 @@ export const enUi = {
       summary: "Freeform or fixed-ratio crop, 90° rotation and flip, with before/after preview.",
       keywords: [] as string[],
     },
-    "convert-image": { title: "Convert image format", summary: "Re-encode between JPEG, PNG and WebP. Warns before transparency is lost.", keywords: [] as string[] },
+    "convert-image": {
+      title: "Convert image format",
+      summary: "Turn HEIC (iPhone), AVIF, WebP, PNG, GIF, BMP, TIFF or SVG into JPG, PNG or WebP. Warns before transparency is lost.",
+      keywords: [] as string[],
+    },
     "compress-pdf": { title: "Compress PDF", summary: "Recompress embedded images and optimise structure. Shows the actual result.", keywords: [] as string[] },
     "merge-pdf": { title: "Merge PDFs", summary: "Combine several PDFs into one file in the order you choose.", keywords: [] as string[] },
     "split-pdf": { title: "Split PDF", summary: "Separate a PDF by page ranges or every N pages.", keywords: [] as string[] },
@@ -158,6 +185,11 @@ export const enUi = {
     "protect-pdf": {
       title: "Add password to PDF",
       summary: "Lock a PDF with a password before you send it, and choose whether people can print or copy it.",
+      keywords: [] as string[],
+    },
+    "pdf-to-text": {
+      title: "PDF to text",
+      summary: "Copy all the text out of a PDF, to paste anywhere or save as a .txt file.",
       keywords: [] as string[],
     },
     watermark: {
@@ -251,9 +283,11 @@ export const enUi = {
   image: {
     input: {
       title: "Choose an image or drop it here",
-      description: (limit: string) => `JPEG, PNG or WebP, up to ${limit}.`,
+      description: (limit: string) => `JPEG, PNG, WebP, HEIC (iPhone), AVIF, GIF, BMP, TIFF or SVG, up to ${limit}.`,
       checking: "Checking the file…",
       transparency: "has transparency",
+      openedAs: (format: string, size?: string) => (size ? `opened as ${format} at ${size}` : `opened as ${format}`),
+      page: (page: number, pages: number) => `page ${page} of ${pages}`,
     },
     selectedAlt: "Selected image",
     originalCaption: "Original",
@@ -326,6 +360,9 @@ export const enUi = {
       transparencyText: "This image has transparent areas. JPEG cannot store transparency, so they will be filled with the colour below.",
       fillColour: "Fill colour for transparent areas",
       already: (format: string, lossless: boolean) => `The file is already ${format}. Converting will re-encode it${lossless ? "" : " at the quality above"}.`,
+      opened: (from: string) => `${from} files are opened here on your device; nothing is uploaded. The new file has no hidden details such as location or camera.`,
+      tiffPage: "Page",
+      tiffPageHelp: (pages: number) => `This TIFF has ${pages} pages. Choose the one to convert, or use Images to PDF to keep them all.`,
       button: (format: string) => `Convert to ${format}`,
       running: "Converting",
     },
@@ -892,7 +929,7 @@ export const enUi = {
   },
 
   documentInput: {
-    description: (imageLimit: string, pdfLimit: string) => `JPG, PNG or WebP up to ${imageLimit}, or a PDF up to ${pdfLimit}. It stays on this device.`,
+    description: (imageLimit: string, pdfLimit: string) => `A photo (JPG, PNG, HEIC and others) up to ${imageLimit}, or a PDF up to ${pdfLimit}. It stays on this device.`,
   },
 
   watermark: {
@@ -936,6 +973,25 @@ export const enUi = {
     firstPage: "Page 1 of the watermarked PDF",
     smaller: "Make it smaller for a KB limit",
     toPdf: "Put it in a PDF",
+  },
+
+  pdfText: {
+    headings: "Show where each page starts",
+    headingsHelp: "Adds a “Page 1”, “Page 2”… line above each page's text.",
+    button: "Get the text",
+    running: "Reading the text",
+    resultTitle: "Text from the PDF",
+    stats: (pages: number, words: number) => `${pages} ${pages === 1 ? "page" : "pages"} · ${words.toLocaleString("en-IN")} ${words === 1 ? "word" : "words"}`,
+    textLabel: "Text from the PDF",
+    copy: "Copy text",
+    copied: "Text copied.",
+    copyFailed: "This browser did not allow copying. Select the text and copy it, or download it.",
+    download: "Download .txt",
+    pageHeading: (page: number) => `Page ${page}`,
+    scannedTitle: "Little or no text found",
+    scanned: "This PDF looks like scanned pages: pictures of text, not text, so there is nothing to copy.",
+    scannedLink: "Turn the pages into pictures instead",
+    garbledHint: "If Hindi or another Indian language comes out jumbled, the PDF uses an old font that stores letters its own way; copying cannot fix that.",
   },
 
   pdfPassword: {
@@ -1159,7 +1215,7 @@ export const enPages = {
       "resize-image": "Resize Image in Pixels – Free, No Upload",
       "compress-image": "Compress Image to 20 KB, 50 KB, 100 KB – Free",
       "crop-rotate-image": "Crop & Rotate Photo Online – Free, No Upload",
-      "convert-image": "Convert JPG, PNG and WebP – Free, No Upload",
+      "convert-image": "Image Converter: HEIC, WebP, PNG to JPG and More – Free, No Upload",
       "compress-pdf": "Compress PDF to 100 KB, 200 KB, 500 KB – Free",
       "merge-pdf": "Merge PDF Files – Free, Private, No Upload",
       "split-pdf": "Split PDF by Page Range – Free, No Upload",
@@ -1169,6 +1225,7 @@ export const enPages = {
       "id-card-front-back": "Aadhaar Front & Back on One Page – ID Card Print, Free",
       "sign-pdf": "Sign PDF Online – Draw, Type or Upload Your Signature, Free",
       watermark: "Watermark Aadhaar & ID Copies – “Only for KYC”, Free",
+      "pdf-to-text": "PDF to Text – Copy Text from a PDF, Free, No Upload",
       "protect-pdf": "Add Password to PDF – Lock & Protect PDF Free, No Upload",
       "unlock-pdf": "Unlock PDF – Remove Password from PDF, Free, No Upload",
       "batch-compress-images": "Compress Multiple Photos at Once to 50 KB, 100 KB – Free",
@@ -1297,6 +1354,8 @@ export const enPages = {
       "Conversion decodes the image and encodes it again in the new format. Renaming a file’s extension does not convert it, and portals that check file content will reject renamed files.",
       "The input format is detected from the file’s content, not its name.",
       "WebP output depends on your browser. If it is unavailable, the option is disabled rather than silently producing a different format.",
+      "HEIC, AVIF, GIF, BMP, TIFF and SVG files are opened on your device; Chrome, Edge and Firefox download a HEIC reader from this site the first time (about 1.5 MB). The new file carries no location, camera or date details.",
+      "A TIFF scan with several pages: choose the page here, or use [Images to PDF](/tools/images-to-pdf) to keep every page.",
     ],
     "compress-pdf": [
       "PDF compression cannot always reduce size. Text-only PDFs are usually compact already; scanned documents and photos shrink the most.",
@@ -1360,6 +1419,11 @@ export const enPages = {
       "The password is used on this device to lock the file: nothing is uploaded, and the password is not saved. If it is forgotten, the file cannot be opened, so keep the original too.",
       "To take the password off a PDF you can open, use [Unlock PDF](/tools/unlock-pdf).",
     ],
+    "pdf-to-text": [
+      "Only text that is really in the PDF comes out. A scanned page is a picture of text, so it gives none: this tool does not read pictures.",
+      "Some Hindi and other Indian-language PDFs were made with old fonts that store letters in their own way. Their text may come out jumbled, even though the PDF looks right.",
+      "Need the pages as pictures instead? Use [PDF to JPG/PNG](/tools/pdf-to-image). Is the PDF locked? You can type its password here, or make an unlocked copy with [Unlock PDF](/tools/unlock-pdf).",
+    ],
     watermark: [
       "Write who the copy is for and why, for example “Only for KYC at SBI”, and keep the date. If the copy leaks, it is much harder to misuse for something else, such as a SIM card or a loan in your name.",
       "Your photo or PDF is stamped on this device. What you type is not saved: close the page and it is gone.",
@@ -1400,6 +1464,33 @@ export const enPages = {
     nav: "Other common sizes",
   },
 
+  /** "HEIC to JPG"-style pages (lib/tools/conversions.ts). Format names stay in English letters. */
+  conversions: {
+    title: (from: string, to: string) => `${from} to ${to} Converter – Free, No Upload`,
+    heading: (from: string, to: string) => `Convert ${from} to ${to}`,
+    description: (from: string, to: string) =>
+      `Convert ${from} to ${to} in your browser: the file is changed on your device and never uploaded. Free, with no sign-up and no watermark.`,
+    aboutFrom: {
+      heic: "HEIC is the photo format iPhones use, and many forms and websites do not accept it.",
+      avif: "AVIF is a newer picture format some websites use; many forms and apps do not accept it yet.",
+      webp: "WebP pictures come from websites and WhatsApp; many forms want JPG or PNG instead.",
+      png: "PNG keeps every pixel and see-through parts, but photos saved as PNG are large.",
+      jpg: "JPG is the usual format for photos.",
+      gif: "GIF is used for small animations; the first frame is converted.",
+      bmp: "BMP files come from older scanners and Paint, and are very large.",
+      tiff: "TIFF files come from scanners and can hold several pages; you can choose the page.",
+      svg: "SVG is a drawing format for logos and icons; it is drawn at 2048 pixels on the longer side.",
+    },
+    aboutTo: {
+      jpg: "JPG is accepted almost everywhere and makes small files.",
+      png: "PNG keeps sharp edges and see-through parts.",
+      webp: "WebP makes smaller files than JPG at the same quality, though some forms do not accept it.",
+    },
+    onDevice: "The change happens on your device; nothing is uploaded.",
+    common: "Popular conversions:",
+    nav: "Other conversions",
+  },
+
   privacy: {
     title: "Privacy and data handling",
     description: (name: string) =>
@@ -1432,6 +1523,7 @@ export const enPages = {
       pages: { what: "Pages, scripts and styles for this site", when: "When you open a page" },
       pdfjs: { what: "PDF.js helper files (fonts, decoders) from this same site", when: "Only when a PDF needs them for preview" },
       mediapipe: { what: "The photo background tool’s AI files (MediaPipe and two small models, about 3 MB) from this same site", when: "Only when you use Change photo background" },
+      libheif: { what: "A HEIC photo reader (libheif, about 1.5 MB) from this same site", when: "Only when you open an iPhone HEIC photo in a browser that cannot read HEIC itself" },
     } as Record<string, { what: string; when: string }>,
     networkItem: (what: string, when: string, includesFileData: boolean) =>
       `${what} — ${when.toLowerCase()}. ${includesFileData ? "Includes file data." : "Contains none of your data."}`,

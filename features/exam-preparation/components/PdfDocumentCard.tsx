@@ -11,9 +11,9 @@ import { PageArranger, moveTo } from "@/components/workspace/PageArranger";
 import { SelectedFile } from "@/components/workspace/SelectedFile";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import type { DocumentRequirement } from "@/data/exam-requirements/schema";
-import { describeImage } from "@/features/image-tools/ImageInputPanel";
+import { IMAGE_ACCEPT, describeImage, imageName } from "@/features/image-tools/ImageInputPanel";
 import { inspectPdf } from "@/features/pdf-tools/inspect-pdf";
-import { detectBlobFormat, isImageFormat } from "@/lib/file-processing/detect";
+import { detectBlobFormat, isConvertibleFormat, isImageFormat } from "@/lib/file-processing/detect";
 import { ProcessingError, detail, toProcessingError } from "@/lib/file-processing/errors";
 import { formatBytes } from "@/lib/file-processing/format";
 import { inspectImageFile } from "@/lib/file-processing/inspect";
@@ -24,7 +24,7 @@ import { PreparedResult } from "./PreparedResult";
 import { useI18n } from "@/lib/i18n/client";
 
 let pageCounter = 0;
-const ACCEPT = "application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";
+const ACCEPT = `application/pdf,.pdf,${IMAGE_ACCEPT}`;
 
 /** Takes a PDF, or photos/scans of the pages, and produces a PDF within the limits. */
 export function PdfDocumentCard({ requirement, onPrepared }: { requirement: DocumentRequirement; onPrepared: (file: PreparedFile | null) => void }) {
@@ -46,13 +46,13 @@ export function PdfDocumentCard({ requirement, onPrepared }: { requirement: Docu
         if (files.length > 1) throw new ProcessingError("too-many-files", detail("onePdfOrImages"));
         const pdf = await inspectPdf(files[0]!);
         setSource({ kind: "pdf", bytes: pdf.bytes, name: pdf.file.name, label: pdf.file.name, details: t.pdf.input.details(pdf.pageCount, formatBytes(pdf.size)) });
-      } else if (formats.every(isImageFormat)) {
+      } else if (formats.every((format) => isImageFormat(format) || isConvertibleFormat(format))) {
         const images = await Promise.all(files.map((file) => inspectImageFile(file)));
         setSource({
           kind: "images",
           pages: images.map((image) => ({ id: `page-${++pageCounter}`, image, rotation: 0 as Rotation })),
-          label: images.length === 1 ? images[0]!.file.name : e.imagesCount(images.length),
-          details: images.length === 1 ? describeImage(images[0]!, t.image.input.transparency) : e.pagesToCreate(images.length),
+          label: images.length === 1 ? imageName(images[0]!) : e.imagesCount(images.length),
+          details: images.length === 1 ? describeImage(images[0]!, t.image.input) : e.pagesToCreate(images.length),
         });
       } else {
         throw new ProcessingError("unsupported-format", detail("pdfOrImages"));
@@ -113,9 +113,9 @@ export function PdfDocumentCard({ requirement, onPrepared }: { requirement: Docu
           layout={CERTIFICATE_PAGE_LAYOUT}
           pages={source.pages.map((page) => ({
             id: page.id,
-            name: page.image.file.name,
+            name: imageName(page.image),
             status: "ready",
-            details: describeImage(page.image, t.image.input.transparency),
+            details: describeImage(page.image, t.image.input),
             blob: page.image.file,
             width: page.image.width,
             height: page.image.height,

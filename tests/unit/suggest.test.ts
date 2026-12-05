@@ -32,8 +32,19 @@ describe("tools suggested for files dropped on the home page", () => {
     expect(suggestTools(["pdf", "pdf"])).toEqual({ kind: "pdf", count: 2, tools: ["merge-pdf"], oneAtATime: true });
   });
 
+  it("offers iPhone HEIC photos and other pictures every photo tool, Convert image first", () => {
+    const result = suggestTools(["heic"]);
+    if (!("tools" in result)) throw new Error("expected tools");
+    expect(result.tools[0]).toBe("convert-image");
+    // Remove hidden details needs the original file, which these are turned into a copy of.
+    expect(result.tools).not.toContain("remove-metadata");
+    expect([...result.tools].sort()).toEqual(accepting("HEIC"));
+    for (const format of ["avif", "gif", "bmp", "tiff", "svg"] as const) expect(suggestTools([format])).toEqual(result);
+    expect(suggestTools(["jpeg", "heic"])).toEqual({ kind: "image", count: 2, tools: ["id-card-front-back", "images-to-pdf", "batch-compress-images"], oneAtATime: true });
+  });
+
   it("explains files it cannot use", () => {
-    expect(suggestTools(["jpeg", "heic"])).toEqual({ problem: "unsupported", index: 1, format: "heic" });
+    expect(suggestTools(["jpeg", "unknown"])).toEqual({ problem: "unsupported", index: 1, format: "unknown" });
     expect(suggestTools(["unknown"])).toEqual({ problem: "unsupported", index: 0, format: "unknown" });
     expect(suggestTools(["jpeg", "pdf"])).toEqual({ problem: "mixed" });
     expect(suggestTools([])).toEqual({ problem: "empty" });

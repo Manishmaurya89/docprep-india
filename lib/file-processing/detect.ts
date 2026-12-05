@@ -4,10 +4,14 @@ import { type ErrorDetail, detail, renderDetail } from "./errors";
  * Detects file formats from their leading bytes ("magic numbers").
  * Extensions and browser-reported MIME types are never trusted.
  */
-export type DetectedFormat = "jpeg" | "png" | "webp" | "pdf" | "gif" | "bmp" | "heic" | "tiff" | "unknown";
+export type DetectedFormat = "jpeg" | "png" | "webp" | "pdf" | "gif" | "bmp" | "heic" | "avif" | "tiff" | "svg" | "unknown";
+/** Formats the tools work on directly. */
 export type ImageFormat = "jpeg" | "png" | "webp";
+/** Formats that are first turned into a PNG or JPEG on this device (lib/file-processing/import). */
+export type ConvertibleFormat = "heic" | "avif" | "gif" | "bmp" | "tiff" | "svg";
 
 export const IMAGE_FORMATS: readonly ImageFormat[] = ["jpeg", "png", "webp"];
+export const CONVERTIBLE_FORMATS: readonly ConvertibleFormat[] = ["heic", "avif", "gif", "bmp", "tiff", "svg"];
 
 export const MIME_TYPES: Record<ImageFormat | "pdf", string> = {
   jpeg: "image/jpeg",
@@ -30,8 +34,10 @@ export const FORMAT_LABELS: Record<DetectedFormat, string> = {
   pdf: "PDF",
   gif: "GIF",
   bmp: "BMP",
-  heic: "HEIC/HEIF",
+  heic: "HEIC",
+  avif: "AVIF",
   tiff: "TIFF",
+  svg: "SVG",
   unknown: "Unknown",
 };
 
@@ -62,19 +68,52 @@ export function detectFormat(bytes: Uint8Array): DetectedFormat {
   if (bytes.length >= 2 && ascii(bytes, 0, 2) === "BM") return "bmp";
   if (bytes.length >= 4 && (ascii(bytes, 0, 4) === "II*\u0000" || ascii(bytes, 0, 4) === "MM\u0000*")) return "tiff";
   if (bytes.length >= 12 && ascii(bytes, 4, 4) === "ftyp") {
-    const brand = ascii(bytes, 8, 4);
-    if (["heic", "heix", "hevc", "hevx", "mif1", "msf1", "heim", "heis", "avif"].includes(brand)) return "heic";
+    const heif = heifKind(bytes);
+    if (heif) return heif;
   }
   // %PDF- may be preceded by junk bytes; readers accept it within the first 1024 bytes.
   const limit = Math.min(bytes.length - 5, DETECT_HEADER_BYTES - 5);
   for (let i = 0; i <= limit; i++) {
     if (bytes[i] === 0x25 && ascii(bytes, i, 5) === "%PDF-") return "pdf";
   }
+  if (looksLikeSvg(bytes)) return "svg";
   return "unknown";
+}
+
+const HEIC_BRANDS = new Set(["heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1"]);
+const AVIF_BRANDS = new Set(["avif", "avis"]);
+
+/** HEIC (iPhone photos) and AVIF share one container; its brands say which. */
+function heifKind(bytes: Uint8Array): "heic" | "avif" | null {
+  const major = ascii(bytes, 8, 4);
+  const boxSize = ((bytes[0]! << 24) | (bytes[1]! << 16) | (bytes[2]! << 8) | bytes[3]!) >>> 0;
+  const brands = [major];
+  for (let i = 16; i + 4 <= Math.min(bytes.length, boxSize, 256); i += 4) brands.push(ascii(bytes, i, 4));
+  if (AVIF_BRANDS.has(major)) return "avif";
+  if (HEIC_BRANDS.has(major) && major !== "mif1" && major !== "msf1") return "heic";
+  if (brands.some((brand) => AVIF_BRANDS.has(brand))) return "avif";
+  if (brands.some((brand) => HEIC_BRANDS.has(brand))) return "heic";
+  return null;
+}
+
+/** An SVG drawing: text that opens with an <svg> element, after an optional XML declaration, comments or doctype. */
+function looksLikeSvg(bytes: Uint8Array): boolean {
+  let text = ascii(bytes, 0, DETECT_HEADER_BYTES);
+  if (text.startsWith("\u00ef\u00bb\u00bf")) text = text.slice(3);
+  text = text.trimStart();
+  if (!text.startsWith("<")) return false;
+  const svg = text.indexOf("<svg");
+  if (svg === -1) return false;
+  const html = text.search(/<html|<body|<head/i);
+  return html === -1 || html > svg;
 }
 
 export function isImageFormat(format: DetectedFormat): format is ImageFormat {
   return (IMAGE_FORMATS as readonly string[]).includes(format);
+}
+
+export function isConvertibleFormat(format: DetectedFormat): format is ConvertibleFormat {
+  return (CONVERTIBLE_FORMATS as readonly string[]).includes(format);
 }
 
 export async function readBytes(blob: Blob, length?: number): Promise<Uint8Array> {
@@ -90,10 +129,12 @@ export async function detectBlobFormat(blob: Blob): Promise<DetectedFormat> {
 export function unsupportedFormatHintDetail(format: DetectedFormat): ErrorDetail {
   switch (format) {
     case "heic":
-      return detail("hintHeic");
+    case "avif":
     case "gif":
     case "bmp":
     case "tiff":
+    case "svg":
+      // Refused only where the original file is needed (Remove hidden details).
       return detail("hintConvertFirst", { format: FORMAT_LABELS[format] });
     case "pdf":
       return detail("hintUsePdfTools");

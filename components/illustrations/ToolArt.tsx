@@ -297,6 +297,22 @@ function Scene({ icon, target }: { icon: ToolIcon; target?: string }) {
           <rect x="74" y="37" width="15" height="12" rx="2.5" fill={C.blue} />
         </>
       );
+    case "pdf-text":
+      return (
+        <>
+          {/* A PDF page becomes lines of plain text. */}
+          <Doc x={10} y={12} w={26} h={38} />
+          <text x="23" y="44" textAnchor="middle" fontSize="8" fontWeight="700" fill={C.red}>
+            PDF
+          </text>
+          {arrow(41)}
+          <rect x={56} y={14} width={30} height={36} rx="3" fill={C.white} stroke={C.slate} strokeWidth="1.5" />
+          <text x="61" y="25" fontSize="7" fontWeight="700" fill={C.blue}>Aa</text>
+          <rect x={60} y={30} width={22} height="2.5" rx="1.25" fill={C.slate} opacity="0.55" />
+          <rect x={60} y={36} width={22} height="2.5" rx="1.25" fill={C.slate} opacity="0.55" />
+          <rect x={60} y={42} width={14} height="2.5" rx="1.25" fill={C.slate} opacity="0.55" />
+        </>
+      );
     case "watermark":
       return (
         <>

@@ -2,26 +2,27 @@
 
 import { useCallback, useRef, useState } from "react";
 import { type ProcessingError, toProcessingError } from "@/lib/file-processing/errors";
-import { type InspectedImage, inspectImageFile } from "@/lib/file-processing/inspect";
+import { type InspectOptions, type InspectedImage, inspectImageFile } from "@/lib/file-processing/inspect";
 
 /**
  * Holds the selected image and its validated properties. Selecting a new file
  * while a previous one is still being inspected discards the older result.
  */
-export function useImageInput(onChange?: () => void) {
+export function useImageInput(onChange?: () => void, options: Pick<InspectOptions, "convert"> = {}) {
   const [image, setImage] = useState<InspectedImage | null>(null);
   const [error, setError] = useState<ProcessingError | null>(null);
   const [inspecting, setInspecting] = useState(false);
   const sequence = useRef(0);
+  const { convert } = options;
 
   const select = useCallback(
-    async (files: File[]) => {
+    async (files: File[], select: { page?: number } = {}) => {
       const current = ++sequence.current;
       onChange?.();
       setError(null);
       setInspecting(true);
       try {
-        const inspected = await inspectImageFile(files[0]);
+        const inspected = await inspectImageFile(files[0], { convert, page: select.page });
         if (current !== sequence.current) return;
         setImage(inspected);
       } catch (caught) {
@@ -32,7 +33,7 @@ export function useImageInput(onChange?: () => void) {
         if (current === sequence.current) setInspecting(false);
       }
     },
-    [onChange],
+    [convert, onChange],
   );
 
   const clear = useCallback(() => {

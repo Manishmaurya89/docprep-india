@@ -2,8 +2,10 @@
 
 import { type ReactNode, useState } from "react";
 import { cn } from "@/components/ui/cn";
+import { Icon } from "@/components/ui/icons";
+import { GROUP_ICONS, TOOL_GROUPS, type ToolGroup } from "@/lib/tools/registry";
+import { toolIconName } from "./ToolIcon";
 
-export type ToolGroup = "image" | "pdf";
 type Filter = "all" | ToolGroup;
 
 export interface ToolGridItem {
@@ -14,28 +16,39 @@ export interface ToolGridItem {
 }
 
 /**
- * The home page's tool tiles with an "All / Image / PDF" filter. Every tile is
- * in the server HTML; the filter only hides some, so it works before scripts
- * load and search engines see every tool.
+ * The home page's tool tiles with a filter by group (Compress, Convert…).
+ * Every tile is in the server HTML; the filter only hides some, so it works
+ * before scripts load and search engines see every tool. On phones the
+ * chips scroll sideways in one row.
  */
-export function ToolGrid({ items, labels }: { items: ToolGridItem[]; labels: Record<Filter, string> & { filter: string } }) {
+export function ToolGrid({ items, labels }: { items: ToolGridItem[]; labels: { filter: string; all: string; groups: Record<ToolGroup, string> } }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const count = (group: ToolGroup) => items.filter((item) => item.group === group).length;
   return (
     <div className="space-y-4">
-      <div role="group" aria-label={labels.filter} className="flex flex-wrap justify-center gap-2">
-        {(["all", "image", "pdf"] as const).map((id) => (
+      <div
+        role="group"
+        aria-label={labels.filter}
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+      >
+        {(["all", ...TOOL_GROUPS] as const).map((id) => (
           <button
             key={id}
             type="button"
             aria-pressed={filter === id}
             onClick={() => setFilter(id)}
             className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
               filter === id ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface text-fg-muted hover:border-accent/50 hover:text-fg",
             )}
           >
-            {id === "all" ? null : <span aria-hidden="true" className={cn("h-2.5 w-2.5 rounded-full border border-surface", id === "image" ? "bg-cat-image-ink" : "bg-cat-pdf-ink")} />}
-            {labels[id]}
+            {id === "all" ? <Icon name="grid" className="h-4 w-4" /> : <Icon name={toolIconName(GROUP_ICONS[id])} className="h-4 w-4" />}
+            {id === "all" ? labels.all : labels.groups[id]}
+            {id === "all" ? null : (
+              <span aria-hidden="true" className={cn("text-xs tabular-nums", filter === id ? "text-accent-fg/80" : "text-fg-subtle")}>
+                {count(id)}
+              </span>
+            )}
           </button>
         ))}
       </div>

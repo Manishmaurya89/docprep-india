@@ -45,7 +45,8 @@ export interface BatchOptions {
  * removed without touching the picture. Returns null when that is not possible.
  */
 export async function keepAsItIs(image: InspectedImage, options: BatchOptions): Promise<Blob | null> {
-  if (image.format !== options.format || image.size > options.maxBytes) return null;
+  // A HEIC or TIFF opened as a JPEG or PNG is never sent as it is: forms do not take the original.
+  if (image.source || image.format !== options.format || image.size > options.maxBytes) return null;
   const bytes = new Uint8Array(await image.file.arrayBuffer());
   const clean = removeImageDetails(bytes, image.format, image.orientation);
   if (!clean || clean.length > options.maxBytes) return null;
@@ -69,8 +70,8 @@ export async function compressBatch(
   try {
     for (const [index, { id, image }] of photos.entries()) {
       throwIfAborted(signal);
-      onStart?.(index, image.file.name);
-      const base = { id, name: image.file.name, before: image.size, outputName: outputName(image.file.name, "compressed", EXTENSIONS[options.format]) };
+      onStart?.(index, image.source?.name ?? image.file.name);
+      const base = { id, name: image.source?.name ?? image.file.name, before: image.size, outputName: outputName(image.file.name, "compressed", EXTENSIONS[options.format]) };
       try {
         const kept = await keepAsItIs(image, options);
         if (kept) {

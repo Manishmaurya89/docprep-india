@@ -14,10 +14,11 @@ import { handOff } from "@/lib/handoff";
 import { useI18n } from "@/lib/i18n/client";
 import { localizedTools } from "@/lib/tools/localize";
 import { type Suggestion, suggestTools } from "@/lib/tools/suggest";
+import { IMAGE_ACCEPT } from "@/features/image-tools/ImageInputPanel";
 import { useIsMac } from "./SearchDialog";
 import { ToolIcon } from "./ToolIcon";
 
-const ACCEPT = "image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf";
+const ACCEPT = `${IMAGE_ACCEPT},application/pdf,.pdf`;
 
 interface Picked {
   files: File[];

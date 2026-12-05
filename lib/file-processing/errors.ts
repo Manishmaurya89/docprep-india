@@ -28,6 +28,7 @@ export type ProcessingErrorCode =
   | "cancelled"
   | "download-failed"
   | "model-failed"
+  | "decoder-failed"
   | "unknown";
 
 const CODE_TEXT: Record<ProcessingErrorCode, { title: string; hint?: string }> = {
@@ -75,6 +76,10 @@ const CODE_TEXT: Record<ProcessingErrorCode, { title: string; hint?: string }> =
     title: "The photo background tool could not start in this browser.",
     hint: "Reload the page and try again, or use an up-to-date Chrome, Edge, Firefox or Safari. Your photo was not sent anywhere.",
   },
+  "decoder-failed": {
+    title: "The picture reader could not start in this browser.",
+    hint: "Check your internet connection and reload the page, then try again. Your file was not sent anywhere.",
+  },
   unknown: { title: "Processing failed unexpectedly.", hint: "Try again. If it keeps failing, try a different browser." },
 };
 
@@ -88,20 +93,24 @@ const DETAIL_TEXT = {
   fileEmpty: ({ name }: { name: string }) => `"${name}" is empty (0 bytes).`,
   imageTooLarge: ({ name, size, limit }: { name: string; size: string; limit: string }) => `"${name}" is ${size}. The limit for images is ${limit}.`,
   pdfTooLarge: ({ name, size, limit }: { name: string; size: string; limit: string }) => `"${name}" is ${size}. The limit for PDFs is ${limit}.`,
-  notAnImage: ({ name }: { name: string }) => `"${name}" is not a JPEG, PNG or WebP image.`,
+  notAnImage: ({ name }: { name: string }) => `"${name}" is not a picture this site can open.`,
   wrongImageFormat: ({ name, format }: { name: string; format: string }) => `"${name}" is a ${format} file, which this tool does not accept.`,
   imageHeaderDamaged: ({ name, format }: { name: string; format: string }) => `"${name}" looks like ${format} but its header is damaged.`,
   imageUndecodable: ({ name }: { name: string }) => `"${name}" could not be decoded. It may be incomplete or damaged.`,
+  imageConvertFailed: ({ name, format }: { name: string; format: string }) => `"${name}" could not be opened as a ${format} picture. It may be damaged or incomplete.`,
   notAPdfFile: ({ name }: { name: string }) => `"${name}" is not a PDF.`,
   onePdfOrImages: () => "Choose one PDF, or one or more images of the pages.",
-  pdfOrImages: () => "Choose a PDF, or JPEG/PNG/WebP images of the pages.",
+  pdfOrImages: () => "Choose a PDF, or photos or scans of the pages.",
   // Hints for formats people often try
   hintHeic: () =>
-    "HEIC/HEIF photos (the iPhone default) cannot be decoded reliably in all browsers. On iPhone, choose Settings → Camera → Formats → Most Compatible, or share the photo as JPEG.",
-  hintConvertFirst: ({ format }: { format: string }) => `${format} files are not supported. Convert the file to JPEG or PNG first.`,
+    "Some iPhone photos (for example edited or burst photos) are saved in a way this site cannot read yet. Share the photo as JPEG instead, or on iPhone choose Settings → Camera → Formats → Most Compatible.",
+  hintAvifBrowser: () => "Use an up-to-date Chrome, Edge, Firefox or Safari to open AVIF pictures, or save the picture as JPEG or PNG.",
+  hintSvgDrawing: () => "Open the drawing in the app that made it and export it as PNG, then try again.",
+  hintConvertFirst: ({ format }: { format: string }) =>
+    `${format} files are changed into a JPEG or PNG when they are opened, so the details hidden in the original cannot be shown or removed here. Convert image makes that new copy, and it has no hidden details.`,
   hintUsePdfTools: () => "This is a PDF. Use one of the PDF tools instead.",
   hintUnknownFormat: () => "The file content does not match a supported format. Renaming a file's extension does not change its format.",
-  hintChooseImage: () => "Choose a JPEG, PNG or WebP image.",
+  hintChooseImage: () => "Choose a photo or picture: JPEG, PNG, WebP, HEIC (iPhone), AVIF, GIF, BMP, TIFF or SVG.",
   hintNoPdfHeader: () => "The file content does not start with a PDF header. Renaming a file to .pdf does not convert it.",
   // Reading PDFs
   pdfBytesEmpty: ({ name }: { name?: string }) => `${subject(name)} is empty.`,

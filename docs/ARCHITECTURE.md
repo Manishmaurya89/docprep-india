@@ -34,15 +34,17 @@ app/                        Routes, layouts, metadata
 components/
   ui/                       Design system: Button, Card, Alert, Dialog, Field, Slider, Tooltip, ...
   illustrations/            Original inline SVG pictures (hero, steps, privacy flow, documents, tools)
-  layout/                   Header (with privacy chip), footer, trust strip, tool search
+  layout/                   Header (with privacy chip and the Tools menu), footer, trust strip, tool search, tool grid
   workspace/                File dropzone, result panel, stats, download controls
 features/
   image-tools/              Resize, compress, crop/rotate, convert, photo & signature UIs
   pdf-tools/                Merge, split, organise, compress, images→PDF UIs, thumbnails
+  pdf-text/                 PDF to text
   exam-preparation/         Photo & signature maker: requirements form, preparation cards, checklist
 lib/
   file-processing/          Framework-independent processing and validation
-    detect.ts               Magic-byte format detection
+    detect.ts               Magic-byte format detection (also HEIC/AVIF brands, GIF, BMP, TIFF, SVG)
+    import/                 Opens HEIC, AVIF, GIF, BMP, TIFF and SVG as a JPEG or PNG copy (§4.1.1)
     image-metadata.ts       Header parsing (dimensions, alpha, DPI, EXIF orientation)
     metadata/               Hidden details in photos (EXIF, XMP, IPTC, PNG text): find and remove without re-encoding
     inspect.ts              Validation of user-selected files (size, type, decodability)
@@ -50,14 +52,16 @@ lib/
     image/                  Geometry, crop interaction, quality search, canvas pipeline,
                             job runner, worker protocol and session (with fallback)
     pdf/                    pdf-lib operations, page ranges, compression, PDF.js loader, rasterise,
-                            page numbers, passwords (password.ts, the only user of @cantoo/pdf-lib)
+                            page numbers, passwords (password.ts, the only user of @cantoo/pdf-lib),
+                            to-text.ts (PDF to text)
     errors.ts               Typed ProcessingError with user-facing messages
     limits.ts               File size / pixel limits
     download.ts, zip.ts, filenames.ts, object-urls.ts
   privacy/disclosures.ts    Processing-location labels, browser storage and network lists
   theme.ts                  Light / dark / Auto choice, its storage key and the <head> script that applies it
   security/csp.ts           Page CSP (nonce) and worker CSP builders
-  tools/registry.ts         Tool catalogue (slug, category, keywords, processing location)
+  tools/registry.ts         Tool catalogue (slug, category, group, keywords, processing location)
+  tools/conversions.ts      Formats each one can become, the conversion pages and where Quick convert goes
 data/exam-requirements/
   constants.ts              Status and document-type constants (no zod, safe for client bundles)
   schema.ts                 zod schema for a document requirement
@@ -126,6 +130,53 @@ File ──► detectFormat(bytes)          reject anything not JPEG/PNG/WebP
   JPEGs, which is not reported; an IPTC record with real entries, any other
   non-empty resource, or a block that cannot be read is.
 
+#### 4.1.1 Other picture formats
+
+`inspectImageFile` hands HEIC/HEIF, AVIF, GIF, BMP, TIFF and SVG to
+`lib/file-processing/import/` (loaded only when one is opened). Each is
+decoded, drawn on a canvas no larger than the canvas limits (shrunk with an
+alpha-weighted box filter when needed) and saved as a new file: HEIC and AVIF
+as a JPEG at quality 0.97 unless a pixel is see-through, the rest as PNG. The
+copy has no hidden details. The tools then work on it as on any JPEG or PNG;
+`InspectedImage.source` keeps the original's name, format, size and page so
+the page can say "HEIC · opened as JPEG" and name downloads after it.
+
+| Format | Decoder |
+| --- | --- |
+| HEIC/HEIF | The browser's own (Safari), else libheif 1.23.5 compiled to WebAssembly (`libheif-js`, HEVC through libde265), loaded from `/vendor/libheif/<version>/` with a `<script>` tag; its `.wasm` is fetched from the same folder and passed in as `wasmBinary` |
+| AVIF, GIF, BMP | `createImageBitmap` (GIF: the first frame). Sizes in GIF and BMP headers are checked before decoding |
+| TIFF | UTIF.js (`utif`), every page listed (preview thumbnails skipped); the tool lets you pick the page, Images to PDF adds them all |
+| SVG | Parsed with `DOMParser`, given a size (its longer side drawn at 2048 px or more) and drawn from a blob URL in an `<img>`, where the browser fetches nothing it links to and runs no script |
+
+Tools that need the original bytes refuse these formats with
+`convert: false` and point to Convert image: Remove hidden details (the
+details of a HEIC cannot be shown once it is a JPEG), and Compress many photos
+keeps a photo as it is only when it is not a converted one.
+
+`scripts/copy-libheif.mjs` (postinstall, predev, prebuild) copies the
+installed `libheif-js` files and both licences into a folder named after its
+version, which is cached for a year; a unit test keeps `LIBHEIF_VERSION` equal
+to the installed version.
+
+#### 4.1.2 Groups, menu and conversion pages
+
+Every tool has one `group` in the registry (`TOOL_GROUPS`: compress, convert,
+edit-photos, forms-id, organize-pdf, sign-secure), with a title and summary in
+both dictionaries. The home page filters by group, `/tools` has a section per
+group (`/tools#convert`), the footer links to them, and a tool page's
+breadcrumb names its group.
+
+The header's Tools button (`components/layout/ToolsMenu.tsx`) opens a panel
+with every tool by group, Quick convert (from/to selects; `conversionPath`
+picks the page), popular conversions and the tools in "Your tools". It closes
+on Escape (focus returns to the button), a click or tab outside, and
+navigation. Phones get one folding `<details>` per group in the menu.
+
+`lib/tools/conversions.ts` lists 18 conversion pages
+(`/tools/convert-image/heic-to-jpg` and so on, English and Hindi, in the
+sitemap). Each is Convert image with its target chosen, its own title, heading
+and introduction, and links to the others.
+
 ### 4.2 Photo background
 
 ```
@@ -184,6 +235,14 @@ photo or camera frame ──► upright canvas, ≤ ~4 MP
   the page's real size. An optional per-image size limit (JPEG) reuses the
   quality search with a 50% quality floor, then reduces pixels, so text stays
   readable; unreachable limits are reported, not hidden.
+- **PDF to text** (`pdf/to-text.ts`, `features/pdf-text/`): PDF.js's
+  `getTextContent` for each page (also with a password); pieces are joined
+  into lines by where they sit on the page (a new line on an end-of-line mark
+  or when the baseline moves by more than half the text height), blank runs
+  are collapsed, and pages are joined with optional "Page N" headings. Fewer
+  than 10 characters a page is reported as scanned pages, pointing to PDF to
+  JPG. The text is shown read-only, copied with the Clipboard API, or saved as
+  UTF-8 `.txt`.
 - **Sign PDF** (`pdf/sign-layout.ts`, `signature/ink.ts`, `features/sign-pdf/`):
   the signature becomes a PNG with a transparent background, cropped to the
   ink — from pad strokes (kept as points, redrawn as smooth curves), from a

@@ -163,7 +163,7 @@ export function BatchCompressTool() {
                       ) : entry.status === "error" ? (
                         <p className="text-xs text-danger">{entry.error}</p>
                       ) : (
-                        <p className="truncate text-xs text-fg-muted">{describeImage(entry.image!, t.image.input.transparency)}</p>
+                        <p className="truncate text-xs text-fg-muted">{describeImage(entry.image!, t.image.input)}</p>
                       )}
                     </div>
                     <IconButton

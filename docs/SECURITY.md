@@ -12,14 +12,15 @@ compliance statement.
 | Processed outputs | Browser memory; saved to disk only when the user clicks Download. | Same as above. |
 | "Your tools" (names of starred and recently opened tools, e.g. `merge-pdf`) | This browser's local storage, key `docprep.my-tools`. Never sent anywhere; never contains files, file names or typed text. | Until the user clears it (button on `/privacy`) or clears site data. |
 | Light or dark choice (the word `light` or `dark`) | This browser's local storage, key `docprep.theme`, only if the person picks Light or Dark (Auto, the default, stores nothing). Never sent anywhere. | Until the person picks Auto, clears it on `/privacy`, or clears site data. |
-| Passwords typed into Unlock PDF, Add password to PDF or PDF to JPG/PNG | Component state in the open tab, used only to decrypt or encrypt the file on the device. Never stored, logged or put in a URL; the fields ask browsers and password managers not to save them. | Until the page is left or the file is removed. |
+| Passwords typed into Unlock PDF, Add password to PDF, PDF to JPG/PNG or PDF to text | Component state in the open tab, used only to decrypt or encrypt the file on the device. Never stored, logged or put in a URL; the fields ask browsers and password managers not to save them. | Until the page is left or the file is removed. |
 | Anything else | Nothing is collected. No analytics, no cookies, no error reporting service. | — |
 
 **No file upload endpoint exists.** The app has no API routes or server
 actions (a unit test fails if one is added). Every tool in
 `lib/tools/registry.ts` declares `processing: "local"`, and the privacy page
 is generated from that list. Unit tests also fail if application code calls
-`fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket` or `EventSource`, or uses
+`fetch` (other than the HEIC reader's own `.wasm`, from this site),
+`XMLHttpRequest`, `sendBeacon`, `WebSocket` or `EventSource`, or uses
 any browser storage outside `lib/tools/my-tools.ts` (which only ever writes known tool
 slugs; `tests/unit/my-tools.test.ts` checks what it writes) and `lib/theme.ts`
 (only `light` or `dark`; `tests/unit/theme.test.ts`). E2E tests record network
@@ -117,8 +118,8 @@ other origins, and the microphone stays off), `Cross-Origin-Opener-Policy: same-
   use a random owner password that is never shown. Unlocking removes
   protection the user is entitled to remove: it needs the open password, and
   a file locked only against printing or copying is a restriction the PDF
-  standard leaves to the reader app to honour. **PDF to JPG/PNG** also opens
-  password-protected PDFs: it can open a
+  standard leaves to the reader app to honour. **PDF to JPG/PNG** and **PDF
+  to text** also open password-protected PDFs: they can open a
   password-protected PDF (for example e-Aadhaar) with a password the user
   types. The password goes only to PDF.js in the same tab (which keeps it
   for the open document), is cleared from the field after each attempt, is
@@ -130,6 +131,17 @@ other origins, and the microphone stays off), `Cross-Origin-Opener-Policy: same-
   stops as soon as the photo is taken, the camera is closed or the page is
   left (E2E-checked: no `<video>` remains). The saved photo is a fresh JPEG
   with no EXIF, location or camera details.
+- **Other picture formats.** HEIC, AVIF, GIF, BMP, TIFF and SVG are
+  decoded on the device and become a new JPEG or PNG with no hidden details
+  (ARCHITECTURE §4.1.1). Sizes in GIF, BMP and TIFF headers are checked
+  against the pixel limits before decoding. SVG files are parsed with
+  `DOMParser` and drawn only through an `<img>` from a blob URL, where
+  browsers run no script and fetch nothing the drawing links to (an E2E test
+  checks that a linked image is not requested); they are never put into the
+  page. The HEIC reader's `.wasm` is the one `fetch` in application code, to
+  this site's own `/vendor/libheif/` folder with same-origin credentials only;
+  the privacy unit test allows exactly that call, and the privacy page lists
+  the download.
 - **On-device AI.** The person cut-out and face detection run in the page
   with MediaPipe's WebAssembly runtime and two small models, all served from
   our origin and loaded only on that page. The loader inserts its script with
@@ -148,6 +160,8 @@ other origins, and the microphone stays off), `Cross-Origin-Opener-Policy: same-
 | @mediapipe/tasks-vision | Apache-2.0 | Person cut-out and face detection (photo background). Version 1.1.1 chosen over the then-newest 1.2.2 because that was under a week old. Updated by hand (Dependabot skips it): the version constant, copy script and models move together. |
 | MediaPipe selfie segmenter and BlazeFace models | Apache-2.0 (model cards) | Committed in `assets/mediapipe/` with source URLs and SHA-256 |
 | fflate | MIT | ZIP creation |
+| libheif-js 1.23.5 | LGPL-3.0 (libheif; HEVC decoding by libde265, LGPL-3.0) | Opens HEIC photos in browsers that cannot (Chrome, Firefox). Its unmodified `libheif.js` and `libheif.wasm` are served from `/vendor/libheif/<version>/` with both licence files next to them (`scripts/copy-libheif.mjs`), loaded only when such a photo is opened, so it stays a separate, replaceable library. HEVC may be covered by patents in some countries; it is used only to decode a photo the person already has. |
+| utif 3.1.0 (with pako) | MIT; pako MIT and Zlib | Reads TIFF scans. Loaded only when a TIFF is opened. |
 | zod | MIT | Schema validation |
 
 Dev-only: typescript, tailwindcss, eslint (+ eslint-config-next), vitest,

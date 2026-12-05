@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/client";
 import { siteConfig } from "@/lib/site-config";
+import { TOOL_GROUPS } from "@/lib/tools/registry";
 import { BrandMark } from "./Brand";
 import { ThemeSwitch } from "./ThemeSwitch";
 
@@ -23,8 +24,13 @@ export function SiteFooter() {
         <div>
           <h2 className="mb-2 font-semibold text-fg">{t.layout.footerTools}</h2>
           <ul className="space-y-1.5 text-fg-muted">
-            <li><Link className={link} href={href("/tools#image")}>{t.layout.footerImage}</Link></li>
-            <li><Link className={link} href={href("/tools#pdf")}>{t.layout.footerPdf}</Link></li>
+            {TOOL_GROUPS.map((group) => (
+              <li key={group}>
+                <Link className={link} href={href(`/tools#${group}`)}>
+                  {t.groups[group].title}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
         <div>

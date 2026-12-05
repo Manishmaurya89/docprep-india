@@ -72,6 +72,11 @@ Record failures with: page URL, file used, browser and device, what you saw.
 | [ ] | Crop & rotate · same | Rotate right, flip, Reset | Preview rotates/flips; Reset restores the original |
 | [ ] | Convert · `logo-transparent.png` → JPEG | Pick a fill colour | Warning "Transparency will be lost"; transparent areas use the colour |
 | [ ] | Convert · `webp-image.webp` → PNG | — | PNG download, same dimensions |
+| [ ] | Convert · a photo taken on an iPhone (HEIC: Settings → Camera → Formats → High Efficiency; AirDrop or email it as the original), in Chrome on a computer and in Safari on the iPhone | Choose it, **Convert to JPEG** | "HEIC · … · opened as JPEG"; the JPG is upright, colours as in Photos, no location in its info; in Chrome the Network panel shows `libheif.js` and `libheif.wasm` from this site only, nothing else |
+| [ ] | Convert · a multi-page TIFF from a scanner (or Preview → Export as TIFF of a PDF) | Choose page 2 | Caption says "page 2 of N"; the download is that page |
+| [ ] | Convert · an SVG logo (e.g. saved from a company's website) | **Convert to PNG** | A sharp PNG at least 2048 px on its longer side, see-through where the logo is |
+| [ ] | Convert · a GIF sticker from WhatsApp, a BMP from Paint, an AVIF saved from a website | Convert each to JPG | Each converts; the GIF gives its first frame |
+| [ ] | Conversion pages · open `/tools/convert-image/heic-to-jpg` and `/hi/tools/convert-image/webp-to-png` | Choose a file | Heading names the conversion; the target is already chosen; "Other conversions" marks the current one |
 | [ ] | Compress many photos · `large-photo-12mp.jpg`, `photo-portrait.jpg`, `certificate-scan-a4.jpg`, `webp-image.webp` | 100 KB, JPEG, **Compress 4 photos** | Each row shows its size before and after; every JPEG is at most 100 KB; a photo that was already a small JPEG says "Already under the limit: kept as it is"; **Download all (ZIP)** holds 4 files ending `-compressed.jpg` |
 | [ ] | Compress many photos · two photos picked on an iPhone (both may be called `image.jpg`) | 50 KB, **Download all (ZIP)** | Both are in the ZIP, under different names |
 | [ ] | Clean signature photo · `signature-scan.jpg`, then a phone photo of a real signature with a shadow over part of it | **Blue**, **White**, then **Transparent** | Only the ink is left, blue, cropped close; no grey patch from the shadow or ruled lines; JPG on white, PNG with a see-through background (check by placing it on a coloured slide) |
@@ -132,6 +137,9 @@ Record failures with: page URL, file used, browser and device, what you saw.
 | [ ] | Images → PDF · `certificate-scan-a4.jpg` + `large-photo-12mp.jpg` | Drag the second page onto the first (mouse, or the ⠿ grip with a finger); then rotate a page | Previews swap and show "Page 1 / Page 2"; rotation shows immediately; the PDF follows exactly what you see |
 | [ ] | PDF → JPG/PNG · `document-5-pages.pdf` | Defaults (JPG, Standard) | 5 images of 1240 × 1754 px at 150 DPI, each downloadable, plus a ZIP named `document-5-pages-jpg.zip` |
 | [ ] | PDF → JPG/PNG · `password-protected.pdf` | Type a wrong password, then `test1234` | "That password is not correct", then "opened with its password"; the image shows the page content |
+| [ ] | PDF to text · `document-5-pages.pdf`, then a typed bank statement or e-ticket | **Get the text**, **Copy text**, paste in Notes; **Download .txt** | The words in reading order, one line per line of the page, "Page 1"… headings when the box is ticked; the .txt opens with the same text |
+| [ ] | PDF to text · `scanned-certificate.pdf` | **Get the text** | "Little or no text found", with a link to PDF to JPG |
+| [ ] | PDF to text · `password-protected.pdf` | Password `test1234` | Opens, and its text comes out |
 | [ ] | PDF → JPG/PNG · `scanned-certificate.pdf` | JPG, size limit 200 KB | Image ≤ 200 KB, or a clear message that the limit could not be reached |
 | [ ] | PDF → JPG/PNG · your own e-Aadhaar (optional) | Password = first 4 letters of your name in capitals + year of birth | Both pages of the card become images; nothing appears in the browser's network panel |
 
@@ -185,8 +193,17 @@ requirements**, then prepare the file.
   link appears first; every control is reachable with a visible focus ring;
   the file picker opens with Enter or Space.
 - [ ] Open the home page on a phone. **Expected:** the search box and the
-  first tool tiles are on the first screen; "PDF tools" shows only PDF
-  tools; the government forms section is at the bottom.
+  first tool tiles are on the first screen; the group chips (Compress,
+  Convert, …) scroll sideways in one row and each shows only its tools.
+- [ ] On a computer, click **Tools** in the header. **Expected:** a panel
+  with six groups and every tool, Quick convert, Popular and (after opening
+  a tool or two) Your recent tools. Escape closes it and puts focus back on
+  the button; so does a click outside. Quick convert HEIC → JPG opens the
+  HEIC to JPG page. Check it in dark too.
+- [ ] Phone menu: each group folds open; Quick convert works; the menu
+  scrolls when all groups are open, and the page does not scroll sideways.
+- [ ] `/tools`: the group links jump to their sections, below the sticky
+  header; the footer's group links do the same from any page.
 - [ ] Press `/` on the home page. **Expected:** search box focused.
 - [ ] Zoom the browser to 200%. **Expected:** nothing overlaps or is cut off.
 - [ ] Scroll the home page slowly. **Expected:** the shield, cloud and

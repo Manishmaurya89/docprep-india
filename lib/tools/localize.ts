@@ -1,6 +1,6 @@
 import { type Locale, localizePath } from "@/lib/i18n/config";
 import type { UiMessages } from "@/lib/i18n/en";
-import { TOOLS, type ToolDefinition, type ToolSlug } from "./registry";
+import { TOOLS, TOOL_GROUPS, type ToolDefinition, type ToolGroup, type ToolSlug } from "./registry";
 
 /**
  * A tool as shown in `locale`: translated name and summary, a link to the
@@ -20,4 +20,9 @@ export function localizeTool(tool: ToolDefinition, t: UiMessages, locale: Locale
 
 export function localizedTools(t: UiMessages, locale: Locale): ToolDefinition[] {
   return TOOLS.map((tool) => localizeTool(tool, t, locale));
+}
+
+/** Group names in the page's language, e.g. { compress: "Compress", … }. */
+export function groupTitles(t: UiMessages): Record<ToolGroup, string> {
+  return Object.fromEntries(TOOL_GROUPS.map((group) => [group, t.groups[group].title])) as Record<ToolGroup, string>;
 }

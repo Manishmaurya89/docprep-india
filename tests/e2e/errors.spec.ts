@@ -6,14 +6,16 @@ test.describe("input validation", () => {
     await page.goto("/tools/resize-image");
     await page.getByTestId("image-input").setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not really an image") });
     const alert = appAlert(page);
-    await expect(alert).toContainText('"photo.jpg" is not a JPEG, PNG or WebP image.');
+    await expect(alert).toContainText('"photo.jpg" is not a picture this site can open.');
     await expect(alert).toContainText("Renaming a file's extension does not change its format");
   });
 
-  test("explains HEIC photos and empty files", async ({ page }) => {
+  test("explains damaged HEIC photos and empty files", async ({ page }) => {
     await page.goto("/tools/compress-image");
+    // A HEIC header with nothing after it (real HEIC photos open: tests/e2e/converters.spec.ts).
     const heic = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypheic"), Buffer.alloc(32)]);
     await page.getByTestId("image-input").setInputFiles({ name: "IMG_0001.HEIC", mimeType: "image/heic", buffer: heic });
+    await expect(appAlert(page)).toContainText('"IMG_0001.HEIC" could not be opened as a HEIC picture.', { timeout: 30_000 });
     await expect(appAlert(page)).toContainText("Most Compatible");
 
     await page.reload();

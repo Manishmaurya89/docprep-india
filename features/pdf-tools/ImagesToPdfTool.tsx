@@ -25,6 +25,8 @@ import { prepareImageForPdf } from "./prepare-images";
 interface Entry {
   id: string;
   file: File;
+  /** For TIFF scans with several pages: the page, counted from 0. */
+  page?: number;
   status: "checking" | "ready" | "error";
   image?: InspectedImage;
   error?: string;
@@ -48,14 +50,25 @@ export function ImagesToPdfTool() {
     job.reset();
     const fresh: Entry[] = files.slice(0, Math.max(0, LIMITS.maxBatchFiles - entries.length)).map((file): Entry => ({ id: `i-${++entryCounter}`, file, status: "checking", rotation: 0 }));
     setEntries((current) => [...current, ...fresh]);
-    for (const entry of fresh) {
-      inspectImageFile(entry.file)
-        .then((image) => setEntries((current) => current.map((e) => (e.id === entry.id ? { ...e, status: "ready", image } : e))))
-        .catch((error) => {
-          const message = errorText(toProcessingError(error), t.errors).title;
-          setEntries((current) => current.map((e) => (e.id === entry.id ? { ...e, status: "error", error: message } : e)));
+    for (const entry of fresh) inspect(entry);
+  };
+
+  const inspect = (entry: Entry) => {
+    inspectImageFile(entry.file, { page: entry.page })
+      .then((image) => {
+        // A TIFF scan with several pages adds every page, in order, after its first.
+        const pages = entry.page === undefined ? Math.min(image.source?.pages ?? 1, LIMITS.maxBatchFiles) : 1;
+        const more = Array.from({ length: pages - 1 }, (_, i): Entry => ({ id: `i-${++entryCounter}`, file: entry.file, page: i + 1, status: "checking", rotation: 0 }));
+        setEntries((current) => {
+          const added = more.slice(0, Math.max(0, LIMITS.maxBatchFiles - current.length));
+          return current.flatMap((e) => (e.id === entry.id ? [{ ...e, status: "ready" as const, image }, ...added] : [e]));
         });
-    }
+        for (const page of more) inspect(page);
+      })
+      .catch((error) => {
+        const message = errorText(toProcessingError(error), t.errors).title;
+        setEntries((current) => current.map((e) => (e.id === entry.id ? { ...e, status: "error", error: message } : e)));
+      });
   };
   useHandOff("images-to-pdf", add);
 
@@ -105,7 +118,7 @@ export function ImagesToPdfTool() {
                 name: e.file.name,
                 status: e.status,
                 error: e.error,
-                details: e.image ? describeImage(e.image, t.image.input.transparency) : undefined,
+                details: e.image ? describeImage(e.image, t.image.input) : undefined,
                 blob: e.image?.file,
                 width: e.image?.width,
                 height: e.image?.height,

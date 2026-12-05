@@ -17,10 +17,11 @@ import type { Locale } from "@/lib/i18n/config";
 import { pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 import { localizeTool } from "@/lib/tools/localize";
+import { groupTitles } from "@/lib/tools/localize";
 import { type ToolDefinition, homeTiles } from "@/lib/tools/registry";
 
 /** Tools marked "New" on their tile. */
-const NEW_TOOLS = new Set(["photo-background", "id-card-front-back", "sign-pdf", "protect-pdf", "unlock-pdf", "batch-compress-images", "remove-metadata", "pdf-page-numbers", "clean-signature", "watermark"]);
+const NEW_TOOLS = new Set(["photo-background", "id-card-front-back", "sign-pdf", "pdf-to-text", "protect-pdf", "unlock-pdf", "batch-compress-images", "remove-metadata", "pdf-page-numbers", "clean-signature", "watermark"]);
 
 function ToolTile({ tool, newLabel }: { tool: ToolDefinition; newLabel: string }) {
   return (
@@ -79,7 +80,7 @@ export function HomePage({ locale }: { locale: Locale }) {
   const h = t.home;
   const tiles = homeTiles().map((tool) => ({
     id: tool.slug,
-    group: tool.category === "pdf" ? ("pdf" as const) : ("image" as const),
+    group: tool.group,
     tile: <ToolTile tool={localizeTool(tool, t, locale)} newLabel={h.newBadge} />,
   }));
   return (
@@ -99,7 +100,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           <MyToolsRow />
         </div>
         <div className="mt-6 sm:mt-8">
-          <ToolGrid items={tiles} labels={{ filter: h.toolFilter, all: t.layout.nav.tools, image: t.categories.image, pdf: t.categories.pdf }} />
+          <ToolGrid items={tiles} labels={{ filter: h.toolFilter, all: t.layout.nav.tools, groups: groupTitles(t) }} />
         </div>
       </section>
 

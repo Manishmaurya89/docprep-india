@@ -38,8 +38,9 @@ export function ToolShell({
 }) {
   const t = getMessages(locale);
   const tool = localizeTool(base, t, locale);
-  const category = t.categories[tool.category];
-  const categoryHref = localizePath(`/tools#${tool.category}`, locale);
+  // Breadcrumb: the tool's group on the tools page (Compress, Convert…).
+  const category = t.groups[tool.group].title;
+  const categoryHref = localizePath(`/tools#${tool.group}`, locale);
   const page = heading && path ? { ...tool, title: heading, summary: intro ?? tool.summary, href: path } : tool;
   const notes = t.notes[base.slug as ToolSlug];
   return (

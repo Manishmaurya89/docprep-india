@@ -134,7 +134,7 @@ describe("error messages", () => {
     const original = new ProcessingError("unsupported-format", detail("notAnImage", { name: "a.txt" }), { hint: detail("hintUnknownFormat") });
     const copy = fromSerialized(JSON.parse(JSON.stringify(original.toJSON())));
     expect(copy.message).toBe(original.message);
-    expect(errorText(copy, hiUi.errors)).toEqual({ title: '"a.txt" JPEG, PNG या WebP इमेज नहीं है।', hint: hiUi.errors.details.hintUnknownFormat() });
+    expect(errorText(copy, hiUi.errors)).toEqual({ title: '"a.txt" ऐसी फोटो या इमेज नहीं है जिसे यह साइट खोल सके।', hint: hiUi.errors.details.hintUnknownFormat() });
   });
 });
 

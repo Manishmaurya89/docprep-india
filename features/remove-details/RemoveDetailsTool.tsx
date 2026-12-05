@@ -53,7 +53,8 @@ export function RemoveDetailsTool() {
   const text = t.removeDetails;
   const job = useProcessingJob<Result>();
   const { reset } = job;
-  const input = useDocumentInput(reset);
+  // The details live in the original file, so HEIC, TIFF and the like are refused rather than converted.
+  const input = useDocumentInput(reset, { convertImages: false });
   useHandOff("remove-metadata", input.select);
   const { image, pdf } = input;
   const source = image ?? pdf;

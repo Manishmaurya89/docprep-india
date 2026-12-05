@@ -6,3 +6,4 @@
 | `encrypted-pdf.ts` | A genuinely encrypted PDF made with Ghostscript | Generated for these tests |
 | `locked-pdfs.ts` | PDFs locked by pypdf 6.21.1: a 40-bit RC4 password, and restrictions with no password to open | Generated for these tests (synthetic pages and a made-up name) |
 | `jpeg.ts` | Small JPEG byte arrays | Generated for these tests |
+| `pictures.ts` | 96 × 64 gradient as HEIC and AVIF (macOS `sips`), a two-page TIFF, a 24-bit BMP and a GIF (ImageMagick 7, `-strip`) | Generated for these tests from a synthetic gradient; no camera data |

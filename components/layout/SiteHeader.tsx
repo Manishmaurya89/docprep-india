@@ -11,6 +11,7 @@ import { LOCALE_NAMES, LOCALE_TAGS, isTranslated, localizePath, stripLocale } fr
 import { Brand } from "./Brand";
 import { SearchLauncher } from "./SearchDialog";
 import { ThemeSwitch } from "./ThemeSwitch";
+import { ToolsMenu, ToolsMenuMobile } from "./ToolsMenu";
 
 const NAV = [
   { href: "/tools", key: "tools", match: (p: string) => p.startsWith("/tools") },
@@ -87,8 +88,10 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 print:hidden border-b border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
         <Brand href={href("/")} />
+        {/* Wide screens: the Tools menu, then the other links. The menu's panel spans the header (positioned against it). */}
         <nav aria-label={t.layout.mainNav} className="hidden items-center gap-1 md:flex">
-          {links}
+          <ToolsMenu />
+          {links.slice(1)}
         </nav>
         <div className="flex items-center gap-1">
           <SearchLauncher />
@@ -114,8 +117,10 @@ export function SiteHeader() {
           />
         </div>
       </div>
-      <nav id={menuId} aria-label={t.layout.mainNav} hidden={!open} className="border-t border-border px-4 pb-3 pt-2 md:hidden">
+      <nav id={menuId} aria-label={t.layout.mainNav} hidden={!open} className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-border px-4 pb-3 pt-2 md:hidden">
         <div className="flex flex-col gap-1">{links}</div>
+        {/* Built only while the menu is open, like the wide-screen Tools menu. */}
+        {open ? <ToolsMenuMobile /> : null}
         <ThemeSwitch className="mt-3 px-3" />
       </nav>
     </header>

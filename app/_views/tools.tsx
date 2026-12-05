@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CATEGORY_TONE } from "@/components/layout/category-tone";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ToolCard } from "@/components/layout/ToolCard";
 import { ToolSearch } from "@/components/layout/ToolSearch";
+import { toolIconName } from "@/components/layout/ToolIcon";
+import { Icon } from "@/components/ui/icons";
+import { ConvertLinks } from "@/components/workspace/ConvertLinks";
 import { SizeLinks } from "@/components/workspace/SizeLinks";
 import { ToolShell } from "@/components/workspace/ToolShell";
 import { type DocumentType, DOCUMENT_TYPES } from "@/data/exam-requirements/constants";
@@ -22,6 +24,7 @@ import { RemoveDetailsTool } from "@/features/remove-details/RemoveDetailsTool";
 import { BatchCompressTool } from "@/features/batch-compress/BatchCompressTool";
 import { UnlockPdfTool } from "@/features/pdf-password/UnlockPdfTool";
 import { ProtectPdfTool } from "@/features/pdf-password/ProtectPdfTool";
+import { PdfToTextTool } from "@/features/pdf-text/PdfToTextTool";
 import { WatermarkTool } from "@/features/watermark/WatermarkTool";
 import { ExtractTool } from "@/features/pdf-tools/ExtractTool";
 import { ImagesToPdfTool } from "@/features/pdf-tools/ImagesToPdfTool";
@@ -35,7 +38,8 @@ import type { Locale } from "@/lib/i18n/config";
 import { type SearchParams, enumParam, positiveNumberParam } from "@/lib/search-params";
 import { pageMetadata, toolMetadata } from "@/lib/seo";
 import { localizeTool } from "@/lib/tools/localize";
-import { type ToolCategory, type ToolSlug, getTool, toolsByCategory } from "@/lib/tools/registry";
+import { GROUP_ICONS, TOOL_GROUPS, type ToolSlug, getTool, homeTiles, toolsByGroup } from "@/lib/tools/registry";
+import { convertLandingText, CONVERT_LANDING_PAGES, findConvertLanding } from "@/lib/tools/conversions";
 import { type SizeTool, findSizeLanding, sizeLandingText, sizeLandingsFor } from "@/lib/tools/size-landing-pages";
 
 /**
@@ -47,14 +51,13 @@ type SizeProps = { locale: Locale; params: Promise<{ size: string }> };
 
 export const metadataFor = (slug: ToolSlug, locale: Locale): Metadata => toolMetadata(getTool(slug), locale);
 
-const ORDER: ToolCategory[] = ["image", "pdf"];
-
 export function toolsIndexMetadata(locale: Locale): Metadata {
   return pageMetadata({ ...getMessages(locale).seo.tools, path: "/tools", locale });
 }
 
 export function ToolsIndexPage({ locale }: { locale: Locale }) {
   const { t, href } = i18n(locale);
+  const tiles = homeTiles();
   return (
     <>
       <PageHeader locale={locale} title={t.toolsPage.title} description={t.toolsPage.description} crumbs={[{ href: href("/"), label: t.common.home }]} />
@@ -62,26 +65,44 @@ export function ToolsIndexPage({ locale }: { locale: Locale }) {
         <div className="max-w-xl">
           <ToolSearch size="md" />
         </div>
-        {ORDER.map((category, index) => (
-          <section key={category} id={category} aria-labelledby={`${category}-heading`} className="scroll-mt-20 space-y-3">
-            <div className="flex items-baseline gap-3">
-              <span aria-hidden="true" className={`rounded-md px-2 py-0.5 font-mono text-sm font-semibold ${CATEGORY_TONE[category].soft} ${CATEGORY_TONE[category].ink}`}>
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <h2 id={`${category}-heading`} className="text-xl font-bold text-fg">
-                {t.categories[category]}
-              </h2>
-              <span className="text-sm text-fg-subtle">{t.toolsPage.count(toolsByCategory(category).length)}</span>
-            </div>
-            <ul className="grid gap-3 md:grid-cols-2">
-              {toolsByCategory(category).map((tool) => (
-                <li key={tool.slug}>
-                  <ToolCard tool={localizeTool(tool, t, locale)} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {/* Jump links to each group; the sections below have the same ids, so /tools#convert works from anywhere. */}
+        <nav aria-label={t.menu.groupsLabel} className="flex flex-wrap gap-2">
+          {TOOL_GROUPS.map((group) => (
+            <a
+              key={group}
+              href={`#${group}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-sm font-medium text-fg-muted hover:border-accent/50 hover:text-fg"
+            >
+              <Icon name={toolIconName(GROUP_ICONS[group])} className="h-4 w-4" />
+              {t.groups[group].title}
+            </a>
+          ))}
+        </nav>
+        {TOOL_GROUPS.map((group, index) => {
+          const tools = toolsByGroup(group, tiles);
+          return (
+            <section key={group} id={group} aria-labelledby={`${group}-heading`} className="scroll-mt-20 space-y-3">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span aria-hidden="true" className="rounded-md bg-accent-soft px-2 py-0.5 font-mono text-sm font-semibold text-accent">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h2 id={`${group}-heading`} className="text-xl font-bold text-fg">
+                  {t.groups[group].title}
+                </h2>
+                <span className="text-sm text-fg-subtle">{t.toolsPage.count(tools.length)}</span>
+                <p className="w-full text-sm text-fg-muted">{t.groups[group].summary}</p>
+              </div>
+              <ul className="grid gap-3 md:grid-cols-2">
+                {tools.map((tool) => (
+                  <li key={tool.slug}>
+                    <ToolCard tool={localizeTool(tool, t, locale)} />
+                  </li>
+                ))}
+              </ul>
+              {group === "convert" ? <ConvertLinks locale={locale} /> : null}
+            </section>
+          );
+        })}
       </div>
     </>
   );
@@ -136,7 +157,32 @@ export async function ConvertImagePage({ locale, searchParams }: Props) {
   const params = await searchParams;
   return (
     <ToolShell tool={getTool("convert-image")} locale={locale}>
+      <ConvertLinks locale={locale} />
       <ConvertTool initialFormat={enumParam(params.to, ["jpeg", "png", "webp"] as const)} />
+    </ToolShell>
+  );
+}
+
+type ConvertProps = { locale: Locale; params: Promise<{ pair: string }> };
+
+export const convertStaticParams = () => CONVERT_LANDING_PAGES.map((landing) => ({ pair: landing.slug }));
+
+export async function convertMetadata({ locale, params }: ConvertProps): Promise<Metadata> {
+  const landing = findConvertLanding((await params).pair);
+  if (!landing) return {};
+  const text = convertLandingText(landing, locale);
+  return pageMetadata({ title: text.title, description: text.description, path: landing.path, locale });
+}
+
+/** "HEIC to JPG" and the like: Convert image with the target chosen. */
+export async function ConvertPairPage({ locale, params }: ConvertProps) {
+  const landing = findConvertLanding((await params).pair);
+  if (!landing) notFound();
+  const text = convertLandingText(landing, locale);
+  return (
+    <ToolShell tool={getTool("convert-image")} locale={locale} heading={text.heading} intro={text.intro} path={text.path}>
+      <ConvertLinks locale={locale} current={landing.slug} />
+      <ConvertTool key={landing.slug} initialFormat={landing.format} />
     </ToolShell>
   );
 }
@@ -217,6 +263,14 @@ export function ProtectPdfPage({ locale }: { locale: Locale }) {
   return (
     <ToolShell tool={getTool("protect-pdf")} locale={locale}>
       <ProtectPdfTool />
+    </ToolShell>
+  );
+}
+
+export function PdfToTextPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("pdf-to-text")} locale={locale}>
+      <PdfToTextTool />
     </ToolShell>
   );
 }

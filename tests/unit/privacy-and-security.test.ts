@@ -46,9 +46,14 @@ describe("processing disclosures", () => {
 
   it("does not send data from application code", () => {
     // Network calls in app code would contradict the privacy page. PDF.js fetches its
-    // own same-origin assets internally; our code never calls these APIs.
-    const offenders = APP_SOURCES.filter((file) => /\bfetch\(|XMLHttpRequest|sendBeacon|new WebSocket|EventSource\(/.test(readFileSync(file, "utf8")));
-    expect(offenders).toEqual([]);
+    // own same-origin assets internally. Our code makes one request: the HEIC reader's
+    // .wasm file, a GET from this site's /vendor folder (listed on the privacy page).
+    const network = /\bfetch\(|XMLHttpRequest|sendBeacon|new WebSocket|EventSource\(/;
+    const offenders = APP_SOURCES.filter((file) => network.test(readFileSync(file, "utf8"))).map((file) => file.replace(ROOT, "").replaceAll("\\", "/"));
+    expect(offenders).toEqual(["/lib/file-processing/import/libheif.ts"]);
+    const reader = readFileSync(join(ROOT, "lib/file-processing/import/libheif.ts"), "utf8");
+    expect(reader.match(/\bfetch\([^)]*\)/g)).toEqual(['fetch(`${LIBHEIF_BASE}libheif.wasm`, { credentials: "same-origin" })']);
+    expect(reader).toMatch(/LIBHEIF_BASE = `\/vendor\/libheif\//);
   });
 
   it("does not persist files in browser storage", () => {

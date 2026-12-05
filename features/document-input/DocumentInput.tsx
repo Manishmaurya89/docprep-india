@@ -5,7 +5,7 @@ import { FileDropzone } from "@/components/workspace/FileDropzone";
 import { ErrorMessage } from "@/components/workspace/ErrorMessage";
 import { SelectedFile } from "@/components/workspace/SelectedFile";
 import { Spinner } from "@/components/ui/Progress";
-import { IMAGE_ACCEPT, describeImage } from "@/features/image-tools/ImageInputPanel";
+import { IMAGE_ACCEPT, describeImage, imageName } from "@/features/image-tools/ImageInputPanel";
 import { useImageInput } from "@/features/image-tools/useImageInput";
 import { PDF_ACCEPT } from "@/features/pdf-tools/inspect-pdf";
 import { pdfDetails } from "@/features/pdf-tools/PdfInputPanel";
@@ -15,9 +15,12 @@ import { formatBytes } from "@/lib/file-processing/format";
 import { LIMITS } from "@/lib/file-processing/limits";
 import { useI18n } from "@/lib/i18n/client";
 
-/** One drop zone for a photo or a PDF; the file's bytes decide which. */
-export function useDocumentInput(onChange?: () => void) {
-  const photo = useImageInput(onChange);
+/**
+ * One drop zone for a photo or a PDF; the file's bytes decide which.
+ * `convertImages: false` refuses HEIC, TIFF and the like instead of turning them into a JPEG or PNG.
+ */
+export function useDocumentInput(onChange?: () => void, options: { convertImages?: boolean } = {}) {
+  const photo = useImageInput(onChange, { convert: options.convertImages });
   const pdf = usePdfInput(onChange);
   const sequence = useRef(0);
   const { select: selectPhoto, clear: clearPhoto } = photo;
@@ -80,7 +83,7 @@ export function DocumentInputPanel({
   return (
     <div className="space-y-3">
       {image ? (
-        <SelectedFile name={image.file.name} details={describeImage(image, t.image.input.transparency)} icon="image" onRemove={input.clear} disabled={disabled} />
+        <SelectedFile name={imageName(image)} details={describeImage(image, t.image.input)} icon="image" onRemove={input.clear} disabled={disabled} />
       ) : pdf ? (
         <SelectedFile name={pdf.file.name} details={pdfDetails(pdf, t.pdf.input.details)} onRemove={input.clear} disabled={disabled} />
       ) : (

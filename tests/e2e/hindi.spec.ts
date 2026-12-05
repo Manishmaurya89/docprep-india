@@ -31,7 +31,7 @@ test.describe("Hindi site", () => {
     await page.goto("/hi/tools/resize-image");
     await page.getByTestId("image-input").setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not really an image") });
     const alert = appAlert(page);
-    await expect(alert).toContainText('"photo.jpg" JPEG, PNG या WebP इमेज नहीं है।');
+    await expect(alert).toContainText('"photo.jpg" ऐसी फोटो या इमेज नहीं है जिसे यह साइट खोल सके।');
     await expect(alert).toContainText("एक्सटेंशन");
   });
 

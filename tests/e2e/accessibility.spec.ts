@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/tools", "/tools/compress-image", "/tools/merge-pdf", "/tools/photo-signature?w=200&h=230&min=20&max=50", "/privacy"];
+const PAGES = ["/", "/tools", "/tools/compress-image", "/tools/merge-pdf", "/tools/photo-signature?w=200&h=230&min=20&max=50", "/tools/convert-image/heic-to-jpg", "/tools/pdf-to-text", "/privacy"];
 
 test.describe("accessibility", () => {
   for (const path of PAGES) {

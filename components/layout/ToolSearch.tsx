@@ -55,7 +55,7 @@ export function ToolSearch({ size = "lg" }: { size?: "md" | "lg" }) {
                       <span className="block text-sm font-medium text-fg">{tool.title}</span>
                       <span className="block truncate text-xs text-fg-subtle">{tool.summary}</span>
                     </span>
-                    <span className="hidden text-xs text-fg-subtle sm:block">{t.categories[tool.category]}</span>
+                    <span className="hidden text-xs text-fg-subtle sm:block">{t.groups[tool.group].title}</span>
                   </Link>
                 </li>
               ))}
