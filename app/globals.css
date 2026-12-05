@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (light theme only). Colours are chosen for WCAG AA contrast
- * (4.5:1 or better for body text) on both the surface and canvas colours.
+ * Design tokens. Colours are chosen for WCAG AA contrast (4.5:1 or better for
+ * body text) on both the surface and canvas colours, in both themes.
  */
 :root {
   /* Warm paper background with white cards. */
@@ -39,6 +39,82 @@
   --marker-ink: #b45309;
   --shadow: 0 1px 2px rgb(40 30 16 / 0.05), 0 1px 3px rgb(40 30 16 / 0.07);
   color-scheme: light;
+}
+
+/*
+ * Dark theme: when the device asks for it and no light choice was made here,
+ * or when dark was chosen here (lib/theme.ts sets data-theme on <html>).
+ * The two blocks must stay identical (tests/unit/theme.test.ts checks).
+ * Documents, page previews and signature pads stay white, as on paper.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #16140f;
+    --surface: #1f1c17;
+    --surface-muted: #2a2620;
+    --border: #3a352d;
+    --border-strong: #7d7466;
+    --fg: #f2eee6;
+    --fg-muted: #d0c9bc;
+    --fg-subtle: #b2aa9b;
+    --accent: #8fb1ff;
+    --accent-hover: #adc5ff;
+    --accent-fg: #0c1730;
+    --accent-soft: #1c2843;
+    --success: #6fd69b;
+    --success-soft: #13291c;
+    --warning: #f1b562;
+    --warning-soft: #33250f;
+    --danger: #ff9a8f;
+    --danger-soft: #3a1714;
+    --focus: #8fb1ff;
+    --cat-image: #163a32;
+    --cat-image-ink: #9fe3cf;
+    --cat-image-line: #2c5f52;
+    --cat-pdf: #3e1f18;
+    --cat-pdf-ink: #ffb6a3;
+    --cat-pdf-line: #6e3627;
+    --marker: #7a5b10;
+    --marker-soft: #352a0d;
+    --marker-line: #a6842c;
+    --marker-ink: #f3c453;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.45);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --canvas: #16140f;
+  --surface: #1f1c17;
+  --surface-muted: #2a2620;
+  --border: #3a352d;
+  --border-strong: #7d7466;
+  --fg: #f2eee6;
+  --fg-muted: #d0c9bc;
+  --fg-subtle: #b2aa9b;
+  --accent: #8fb1ff;
+  --accent-hover: #adc5ff;
+  --accent-fg: #0c1730;
+  --accent-soft: #1c2843;
+  --success: #6fd69b;
+  --success-soft: #13291c;
+  --warning: #f1b562;
+  --warning-soft: #33250f;
+  --danger: #ff9a8f;
+  --danger-soft: #3a1714;
+  --focus: #8fb1ff;
+  --cat-image: #163a32;
+  --cat-image-ink: #9fe3cf;
+  --cat-image-line: #2c5f52;
+  --cat-pdf: #3e1f18;
+  --cat-pdf-ink: #ffb6a3;
+  --cat-pdf-line: #6e3627;
+  --marker: #7a5b10;
+  --marker-soft: #352a0d;
+  --marker-line: #a6842c;
+  --marker-ink: #f3c453;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
 }
 
 @theme inline {

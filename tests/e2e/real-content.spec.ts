@@ -88,7 +88,7 @@ test.describe("real-content paths", () => {
     await expect(page.getByText(/locked\.pdf" is password-protected or locked against editing/)).toBeVisible();
     await page.goto("/tools/organize-pdf");
     await page.getByTestId("pdf-input").setInputFiles(pdfFile("locked.pdf", GHOSTSCRIPT_ENCRYPTED_PDF));
-    await expect(appAlert(page)).toContainText("Print → Save as PDF");
+    await expect(appAlert(page)).toContainText("Unlock PDF on this site");
   });
 
   test("merged output keeps the order after moving files down", async ({ page }) => {

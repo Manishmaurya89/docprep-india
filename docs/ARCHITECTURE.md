@@ -12,7 +12,8 @@ preserved.
 | --- | --- | --- |
 | Framework | Next.js 16 (App Router) + React 19 + TypeScript 5.9 | TypeScript 7 (native port) was avoided because Next's build-time type check relies on the JS compiler API. |
 | Styling | Tailwind CSS 4, CSS custom properties for theme tokens | System font stack: no web-font download, fast on slow connections. |
-| PDF editing | `pdf-lib` 1.17.1 (MIT) | Stable but unmaintained upstream since 2021; acceptable because it is pure JS with no network or eval. Does not support encryption — encrypted PDFs are rejected with a clear message. |
+| PDF editing | `pdf-lib` 1.17.1 (MIT) | Stable but unmaintained upstream since 2021; acceptable because it is pure JS with no network or eval. Does not support encryption — encrypted PDFs are rejected with a clear message that points to Unlock PDF. |
+| PDF passwords | `@cantoo/pdf-lib` 2.11.1 (MIT), pinned exactly | A maintained pdf-lib fork that can encrypt and decrypt (RC4 and AES). Imported only by `pdf/password.ts`, so it loads (≈580 kB, one lazy chunk) only on Unlock PDF and Add password to PDF. Every file it writes is re-checked with the regular `pdf-lib`; see §4.3 for the two bugs worked around. |
 | PDF rendering | `pdfjs-dist` 6.x (Apache-2.0) | Lazy-loaded only on PDF pages. Worker file served from our own origin (`public/vendor/pdfjs/`, copied by `scripts/copy-pdf-worker.mjs`). |
 | ZIP | `fflate` (MIT, ~8 kB for zip) | Used for "download all". |
 | Schema validation | `zod` 4 | Validates the limits entered in the photo & signature maker. |
@@ -43,15 +44,18 @@ lib/
   file-processing/          Framework-independent processing and validation
     detect.ts               Magic-byte format detection
     image-metadata.ts       Header parsing (dimensions, alpha, DPI, EXIF orientation)
+    metadata/               Hidden details in photos (EXIF, XMP, IPTC, PNG text): find and remove without re-encoding
     inspect.ts              Validation of user-selected files (size, type, decodability)
     size-limits.ts          Conservative KB → bytes interpretation
     image/                  Geometry, crop interaction, quality search, canvas pipeline,
                             job runner, worker protocol and session (with fallback)
-    pdf/                    pdf-lib operations, page ranges, compression, PDF.js loader, rasterise
+    pdf/                    pdf-lib operations, page ranges, compression, PDF.js loader, rasterise,
+                            page numbers, passwords (password.ts, the only user of @cantoo/pdf-lib)
     errors.ts               Typed ProcessingError with user-facing messages
     limits.ts               File size / pixel limits
     download.ts, zip.ts, filenames.ts, object-urls.ts
   privacy/disclosures.ts    Processing-location labels, browser storage and network lists
+  theme.ts                  Light / dark / Auto choice, its storage key and the <head> script that applies it
   security/csp.ts           Page CSP (nonce) and worker CSP builders
   tools/registry.ts         Tool catalogue (slug, category, keywords, processing location)
 data/exam-requirements/
@@ -95,6 +99,32 @@ File ──► detectFormat(bytes)          reject anything not JPEG/PNG/WebP
 - **Cancellation and staleness.** Each job has an `AbortSignal`; the worker
   client terminates the worker on abort. `useProcessingJob` tags each run with
   a sequence number and drops results from superseded runs.
+- **Compress many photos** (`features/batch-compress/compress-batch.ts`):
+  up to `LIMITS.maxBatchFiles` (50) photos, one after another through the
+  same worker session and quality search as the single-photo tool, with one
+  shared size limit and format. A photo already in that format and under the
+  limit is kept as it is, only stripped of its hidden details
+  (`removeImageDetails`), so it is never made worse. Each result is marked
+  met, kept, missed or failed; one failure does not stop the rest. Files are
+  named `<name>-compressed.<ext>`; `createZip` numbers repeated names (phones
+  often call every picked photo `image.jpg`).
+- **Clean signature photo** (`features/clean-signature/clean.ts`): reuses
+  Sign PDF's `signatureFromPhoto` (`extractInk`: paper brightness measured
+  per block, so shadows and ruled lines drop out; ink recoloured; cropped to
+  the ink), then turns it by quarter turns and saves dark ink on white as
+  JPEG, or on transparency as PNG. Its notes point to the photo & signature
+  maker for forms that want exact pixels and KB.
+- **Remove hidden details, photos** (`metadata/image-details.ts`): pure
+  byte parsers list what a JPEG, PNG or WebP carries besides the picture —
+  EXIF (GPS, camera, lens, serial number, dates, owner), XMP, IPTC, comments,
+  PNG text chunks, data appended after the image — and remove it by copying
+  only the picture's own segments or chunks. Nothing is re-encoded, so the
+  pixels are byte-for-byte the same; a JPEG keeps only its orientation so it
+  still shows upright. The output is parsed again and must list nothing.
+  A Photoshop block (APP13) is read resource by resource: Apple's encoder
+  (Safari's canvas, macOS) writes one with an empty IPTC record into many
+  JPEGs, which is not reported; an IPTC record with real entries, any other
+  non-empty resource, or a block that cannot be read is.
 
 ### 4.2 Photo background
 
@@ -195,6 +225,49 @@ photo or camera frame ──► upright canvas, ≤ ~4 MP
   through its `drawOver` hook. Locked PDFs are refused by `loadPdf`; the page
   points to PDF to JPG, which can open them with a password. The words are
   never stored.
+- **Add page numbers** (`pdf/page-numbers.ts`, `addPageNumbers` in
+  `pdf/operations.ts`, `features/page-numbers/`): `numberPages` decides which
+  pages get a number and what it says ("Page 3 of 10", "3 / 10", "Page 3",
+  "3"; any start; optionally not on a cover). `numberOrigin` places it on the
+  page as shown (y down) at a size scaled from A4 by the page's shorter side,
+  and `toUserSpace` maps it through the crop box and /Rotate, so numbers sit
+  upright on rotated pages too. The text is Helvetica (a standard font, so
+  nothing is embedded) and stays selectable and searchable.
+- **Remove hidden details, PDFs** (`readPdfDetails` / `removePdfDetails` in
+  `pdf/operations.ts`, `features/remove-details/`): shows the document
+  information (title, author, subject, keywords, the apps that made it,
+  dates) and XMP, then deletes the Info dictionary, the catalog's and pages'
+  /Metadata and /PieceInfo, and writes the file afresh so older saved
+  versions go too. Pages, text, links, forms and bookmarks are kept; the
+  output is read again and must list nothing.
+- **Unlock PDF and Add password to PDF** (`pdf/password.ts`,
+  `features/pdf-password/`), with `@cantoo/pdf-lib`:
+  - `readPdfLock` tells a plain file, one that opens without a password but
+    limits printing or copying (unlocked without asking anything), and one
+    that needs a password. A wrong password is shown on the password field.
+  - `unlockPdf` opens the file with the password and saves it unencrypted.
+    The fork decrypts the cross-reference stream as if it were encrypted, so
+    it survives as an unreadable object still naming /Encrypt and the
+    document information is lost; it also keeps the object streams it already
+    unpacked. `openWithPassword` deletes those objects and the /Encrypt
+    entry, restores /Info from a second, undecrypted parse, and the file is
+    saved with fresh object streams. The result must load strictly in the
+    regular pdf-lib (which refuses anything encrypted) with the same page
+    count. A digitally signed file gets a warning, since any change breaks
+    the signature.
+  - `protectPdf` encrypts with AES-256. Turning off printing, copying or
+    changes adds a random owner password nobody is told, so a PDF app cannot
+    lift the limits; screen-reader access stays allowed. It always saves with
+    object streams: written one object at a time, the fork encrypts the
+    document information's strings twice. The output must be refused by the
+    regular pdf-lib, read as "needs a password", and reopen with the password
+    with the same page count, title and author.
+  - Passwords are 1–127 printable ASCII characters (`password-rules.ts`), so
+    they can be typed the same way in any PDF app. They are kept only in
+    component state: never
+    stored, logged or put in a URL. The password fields ask browsers and
+    password managers not to save or suggest them. Other PDF tools refuse a
+    locked file with a note pointing to Unlock PDF.
 
 ### 4.4 Photo & signature maker
 
@@ -262,15 +335,31 @@ allowed for this origin on the photo background page only),
 
 - Files live only in memory (`File`/`Blob` objects and object URLs). Object
   URLs are revoked when replaced or unmounted (`useObjectUrl`).
-- Files are never written to browser storage. The only stored value is
+- Files are never written to browser storage. Two values may be stored, both
+  listed on the privacy page with a button to clear each. One is
   "Your tools" (`lib/tools/my-tools.ts`): local storage key
   `docprep.my-tools` holding the slugs of starred and recently opened tools
   (at most 4 recent), checked against the registry on every read and write.
   The privacy page discloses it (from `BROWSER_STORAGE` in
   `lib/privacy/disclosures.ts`) and has a button to clear it. A unit test fails
-  if any other file uses browser storage. React reads it with
+  if any file other than this one and `lib/theme.ts` uses browser storage. React reads it with
   `useSyncExternalStore` and an empty server snapshot, so the server HTML
   never depends on it.
+- The other is the colour theme (`lib/theme.ts`): key `docprep.theme`,
+  holding `light` or `dark` and nothing else; Auto (the default) removes it.
+  Colours are CSS custom properties in `app/globals.css`. Auto needs no
+  script: a `prefers-color-scheme: dark` block applies the dark tokens unless
+  `<html data-theme="light">`, and an identical `[data-theme="dark"]` block
+  applies them on request (`tests/unit/theme.test.ts` keeps the two equal
+  and checks they cover every light token). A saved choice is applied by a
+  one-line inline script in `<head>` (`THEME_SCRIPT`, carrying the CSP nonce
+  from the `x-nonce` request header) before anything is drawn, so the other
+  theme never flashes; it accepts only the two known words. `<html>` has
+  `suppressHydrationWarning` because that attribute is set before React
+  hydrates. The switch (`components/layout/ThemeSwitch.tsx`: header, phone
+  menu, footer) reads the attribute with `useSyncExternalStore` and follows
+  changes made in other tabs. Every dark text and accent pair meets WCAG AA,
+  and the e2e suite runs axe on dark pages.
 - Files can move from one page to a tool in memory during in-app navigation
   (`lib/handoff.ts`): the home page's drop zone (`components/layout/QuickStart.tsx`)
   detects the files' formats from their bytes, suggests tools

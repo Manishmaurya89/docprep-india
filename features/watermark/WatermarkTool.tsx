@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { DocumentArt } from "@/components/illustrations/DocumentArt";
 import { Alert } from "@/components/ui/Alert";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -11,25 +11,17 @@ import { RichText } from "@/components/ui/RichText";
 import { Slider } from "@/components/ui/Slider";
 import { DownloadButton } from "@/components/workspace/DownloadButton";
 import { ErrorMessage } from "@/components/workspace/ErrorMessage";
-import { FileDropzone } from "@/components/workspace/FileDropzone";
 import { ImagePreview } from "@/components/workspace/ImagePreview";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
-import { SelectedFile } from "@/components/workspace/SelectedFile";
 import { StatList } from "@/components/workspace/StatList";
 import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
-import { IMAGE_ACCEPT, describeImage } from "@/features/image-tools/ImageInputPanel";
-import { useImageInput } from "@/features/image-tools/useImageInput";
-import { PDF_ACCEPT } from "@/features/pdf-tools/inspect-pdf";
-import { pdfDetails } from "@/features/pdf-tools/PdfInputPanel";
+import { DocumentInputPanel, useDocumentInput } from "@/features/document-input/DocumentInput";
 import { PdfResult } from "@/features/pdf-tools/PdfResult";
 import { PdfThumbnail } from "@/features/pdf-tools/PdfThumbnail";
 import { usePdfDocument } from "@/features/pdf-tools/usePdfDocument";
-import { usePdfInput } from "@/features/pdf-tools/usePdfInput";
-import { detectBlobFormat } from "@/lib/file-processing/detect";
 import { outputName } from "@/lib/file-processing/filenames";
 import { formatBytes, formatDimensions, formatExactBytes } from "@/lib/file-processing/format";
-import { LIMITS } from "@/lib/file-processing/limits";
 import type { PdfOutput } from "@/lib/file-processing/pdf/operations";
 import { type WatermarkPattern, type WatermarkSize, watermarkDate, watermarkLines } from "@/lib/file-processing/watermark/layout";
 import { handOff } from "@/lib/handoff";
@@ -42,48 +34,6 @@ const FLATTEN_DPI = 150;
 const MAX_TEXT = 80;
 
 type Result = ({ kind: "image"; image: WatermarkedImage } | { kind: "pdf"; output: PdfOutput; flattened: boolean }) & { name: string; pattern: WatermarkPattern };
-
-/** One drop zone for a photo or a PDF; the file's bytes decide which. */
-function useDocumentInput(onChange: () => void) {
-  const photo = useImageInput(onChange);
-  const pdf = usePdfInput(onChange);
-  const sequence = useRef(0);
-  const { select: selectPhoto, clear: clearPhoto } = photo;
-  const { select: selectPdf, clear: clearPdf } = pdf;
-
-  const select = useCallback(
-    async (files: File[]) => {
-      const file = files[0];
-      if (!file) return;
-      const current = ++sequence.current;
-      const format = await detectBlobFormat(file).catch(() => "unknown" as const);
-      if (current !== sequence.current) return;
-      if (format === "pdf") {
-        clearPhoto();
-        void selectPdf([file]);
-      } else {
-        // Anything that is not a PDF is checked as an image, which explains formats it cannot use.
-        clearPdf();
-        void selectPhoto([file]);
-      }
-    },
-    [clearPdf, clearPhoto, selectPdf, selectPhoto],
-  );
-  const clear = useCallback(() => {
-    sequence.current++;
-    clearPhoto();
-    clearPdf();
-  }, [clearPdf, clearPhoto]);
-
-  return {
-    image: photo.image,
-    pdf: pdf.pdf,
-    error: pdf.error ?? photo.error,
-    inspecting: photo.inspecting || pdf.inspecting,
-    select,
-    clear,
-  };
-}
 
 export function WatermarkTool() {
   const { t, locale, href } = useI18n();
@@ -151,34 +101,13 @@ export function WatermarkTool() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
-        {image ? (
-          <SelectedFile name={image.file.name} details={describeImage(image, t.image.input.transparency)} icon="image" onRemove={input.clear} disabled={job.running} />
-        ) : pdf ? (
-          <SelectedFile name={pdf.file.name} details={pdfDetails(pdf, t.pdf.input.details)} onRemove={input.clear} disabled={job.running} />
-        ) : (
-          <FileDropzone
-            accept={`${IMAGE_ACCEPT},${PDF_ACCEPT}`}
-            onFiles={input.select}
-            title={text.inputTitle}
-            description={text.inputText(formatBytes(LIMITS.imageMaxBytes, 0), formatBytes(LIMITS.pdfMaxBytes, 0))}
-            disabled={input.inspecting}
-            inputTestId="watermark-input"
-            art={<DocumentArt type="identity-proof" className="h-16 w-16" />}
-          />
-        )}
-        {input.inspecting ? (
-          <p role="status" className="flex items-center gap-2 text-sm text-fg-muted">
-            <Spinner className="h-4 w-4" /> {t.pdf.input.reading}
-          </p>
-        ) : null}
-        {input.error ? <ErrorMessage error={input.error} /> : null}
+      <DocumentInputPanel input={input} title={text.inputTitle} art={<DocumentArt type="identity-proof" className="h-16 w-16" />} inputTestId="watermark-input" disabled={job.running}>
         {input.error?.code === "pdf-encrypted" ? (
           <Alert tone="info" live={false}>
             <RichText text={text.lockedHint} locale={locale} />
           </Alert>
         ) : null}
-      </div>
+      </DocumentInputPanel>
 
       {hasFile ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">

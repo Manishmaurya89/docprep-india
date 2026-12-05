@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { LOCALE_NAMES, LOCALE_TAGS, isTranslated, localizePath, stripLocale } from "@/lib/i18n/config";
 import { Brand } from "./Brand";
 import { SearchLauncher } from "./SearchDialog";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 const NAV = [
   { href: "/tools", key: "tools", match: (p: string) => p.startsWith("/tools") },
@@ -101,6 +102,7 @@ export function SiteHeader() {
             <span className="hidden sm:inline">{t.layout.privateLong}</span>
           </Link>
           <LanguageSwitch pathname={pathname} />
+          <ThemeSwitch compact className="hidden lg:block" />
           <IconButton
             icon={open ? "x" : "menu"}
             label={open ? t.layout.closeMenu : t.layout.openMenu}
@@ -114,6 +116,7 @@ export function SiteHeader() {
       </div>
       <nav id={menuId} aria-label={t.layout.mainNav} hidden={!open} className="border-t border-border px-4 pb-3 pt-2 md:hidden">
         <div className="flex flex-col gap-1">{links}</div>
+        <ThemeSwitch className="mt-3 px-3" />
       </nav>
     </header>
   );

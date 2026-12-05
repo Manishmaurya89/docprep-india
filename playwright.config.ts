@@ -26,7 +26,7 @@ export default defineConfig({
     {
       name: "mobile-chromium",
       use: { ...devices["Pixel 7"] },
-      testMatch: specs("responsive", "accessibility", "hindi", "home", "quick-start"),
+      testMatch: specs("responsive", "accessibility", "hindi", "home", "quick-start", "theme"),
     },
     // Opt-in: Playwright's Firefox could not launch in the environment where this suite was written
     // ("Could not find profile folder"), so it is not part of the default run. Enable with E2E_FIREFOX=1.
@@ -52,6 +52,12 @@ export default defineConfig({
         "id-card",
         "sign-pdf",
         "watermark",
+        "clean-signature",
+        "page-numbers",
+        "remove-details",
+        "batch-compress",
+        "pdf-password",
+        "theme",
       ),
     },
   ],

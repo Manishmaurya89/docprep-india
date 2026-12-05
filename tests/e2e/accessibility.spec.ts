@@ -12,12 +12,13 @@ test.describe("accessibility", () => {
     });
   }
 
-  test("stays in the light theme even when the system prefers dark", async ({ page }) => {
+  test("follows the device's light or dark setting, and offers a choice (tests/e2e/theme.spec.ts has the rest)", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/");
-    const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(background).toBe("rgb(246, 243, 236)");
-    await expect(page.getByRole("button", { name: /theme/i })).toHaveCount(0);
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(22, 20, 15)");
+    await page.emulateMedia({ colorScheme: "light" });
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(246, 243, 236)");
+    await expect(page.getByRole("contentinfo").getByRole("group", { name: "Theme" })).toBeVisible();
   });
 
   test("illustrations stay still for people who prefer reduced motion", async ({ page }) => {

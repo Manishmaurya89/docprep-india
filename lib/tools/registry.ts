@@ -23,6 +23,12 @@ export type ToolIcon =
   | "pdf-compress"
   | "id-card"
   | "sign"
+  | "clean-sign"
+  | "page-numbers"
+  | "remove-details"
+  | "batch-compress"
+  | "unlock-pdf"
+  | "protect-pdf"
   | "watermark";
 
 export interface ToolDefinition {
@@ -232,6 +238,122 @@ export const TOOLS: readonly ToolDefinition[] = [
     icon: "watermark",
   }),
   tool({
+    slug: "clean-signature",
+    category: "image",
+    keywords: [
+      "signature",
+      "clean signature",
+      "signature background",
+      "remove signature background",
+      "signature white background",
+      "transparent signature",
+      "signature png",
+      "signature scan",
+      "signature photo",
+      "sign on paper",
+    ],
+    accepts: ["JPEG", "PNG", "WebP"],
+    processing: "local",
+    icon: "clean-sign",
+  }),
+  tool({
+    slug: "pdf-page-numbers",
+    category: "pdf",
+    keywords: [
+      "page numbers",
+      "add page numbers",
+      "number pages",
+      "pdf page number",
+      "page 1 of",
+      "bates",
+      "paginate",
+      "footer",
+      "header",
+      "numbering",
+    ],
+    accepts: ["PDF"],
+    processing: "local",
+    icon: "page-numbers",
+  }),
+  tool({
+    slug: "remove-metadata",
+    category: "image",
+    keywords: [
+      "remove metadata",
+      "metadata",
+      "exif",
+      "remove exif",
+      "exif remover",
+      "strip exif",
+      "remove location",
+      "gps location photo",
+      "photo location",
+      "pdf metadata",
+      "pdf author",
+      "hidden details",
+      "privacy",
+    ],
+    accepts: ["JPEG", "PNG", "WebP", "PDF"],
+    processing: "local",
+    icon: "remove-details",
+  }),
+  tool({
+    slug: "batch-compress-images",
+    category: "image",
+    keywords: [
+      "compress multiple images",
+      "batch compress",
+      "bulk compress",
+      "compress many photos",
+      "compress all photos",
+      "multiple photos kb",
+      "reduce size of many images",
+      "documents upload",
+      "zip",
+      "50kb each",
+    ],
+    accepts: ["JPEG", "PNG", "WebP"],
+    processing: "local",
+    icon: "batch-compress",
+  }),
+  tool({
+    slug: "unlock-pdf",
+    category: "pdf",
+    keywords: [
+      "unlock pdf",
+      "remove pdf password",
+      "pdf password remover",
+      "decrypt pdf",
+      "remove restrictions",
+      "aadhaar pdf password",
+      "e-aadhaar password",
+      "bank statement password",
+      "unprotect pdf",
+      "unsecure pdf",
+    ],
+    accepts: ["PDF"],
+    processing: "local",
+    icon: "unlock-pdf",
+  }),
+  tool({
+    slug: "protect-pdf",
+    category: "pdf",
+    keywords: [
+      "protect pdf",
+      "add password to pdf",
+      "lock pdf",
+      "encrypt pdf",
+      "password protect",
+      "secure pdf",
+      "aes 256",
+      "restrict printing",
+      "restrict copying",
+    ],
+    accepts: ["PDF"],
+    processing: "local",
+    icon: "protect-pdf",
+  }),
+  tool({
     slug: "pdf-to-image",
     category: "pdf",
     keywords: [
@@ -289,20 +411,26 @@ export function searchTools(query: string, tools: readonly ToolDefinition[] = TO
 /** Order of the home-page tiles: the most-used jobs first. Tools missing from this list follow in registry order, so a new tool always appears. */
 const TILE_ORDER: ToolSlug[] = [
   "compress-image",
+  "batch-compress-images",
   "photo-background",
   "resize-image",
   "photo-signature",
+  "clean-signature",
   "crop-rotate-image",
   "convert-image",
+  "remove-metadata",
   "images-to-pdf",
   "id-card-front-back",
   "watermark",
   "pdf-to-image",
   "compress-pdf",
+  "unlock-pdf",
+  "protect-pdf",
   "sign-pdf",
   "merge-pdf",
   "split-pdf",
   "organize-pdf",
+  "pdf-page-numbers",
   "extract-pdf-pages",
 ];
 

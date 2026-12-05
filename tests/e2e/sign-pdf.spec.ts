@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { PDFDict, PDFDocument, PDFName, StandardFonts } from "pdf-lib";
 import { makePdf } from "../helpers/pdf";
-import { downloadFrom, hydrated, jpegFile, pdfFile, recordRequests } from "./helpers";
+import { downloadFrom, hydrated, jpegFile, paperPhoto, pdfFile, recordRequests } from "./helpers";
 
 /** How many images (XObjects) each page of a PDF draws. */
 async function imagesPerPage(bytes: Uint8Array): Promise<number[]> {
@@ -28,36 +28,6 @@ async function drawSignature(page: Page) {
   await page.mouse.down();
   for (const [x, y] of [[0.3, 0.3], [0.45, 0.65], [0.6, 0.35], [0.8, 0.55]] as const) await page.mouse.move(...at(x, y), { steps: 5 });
   await page.mouse.up();
-}
-
-/** A photo-like JPEG made in the page: paper (unevenly lit), optionally with a dark scribble on it. */
-async function paperPhoto(page: Page, withSignature: boolean): Promise<Uint8Array> {
-  const base64 = await page.evaluate(async (ink) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 900;
-    canvas.height = 500;
-    const ctx = canvas.getContext("2d")!;
-    const light = ctx.createLinearGradient(0, 0, 900, 0);
-    light.addColorStop(0, "#c9c6bf");
-    light.addColorStop(1, "#f4f2ee");
-    ctx.fillStyle = light;
-    ctx.fillRect(0, 0, 900, 500);
-    if (ink) {
-      ctx.strokeStyle = "#22252b";
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.moveTo(150, 320);
-      ctx.bezierCurveTo(250, 80, 330, 420, 430, 220);
-      ctx.bezierCurveTo(520, 60, 600, 380, 760, 260);
-      ctx.stroke();
-    }
-    const blob: Blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b!), "image/jpeg", 0.9));
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    let binary = "";
-    for (const byte of bytes) binary += String.fromCharCode(byte);
-    return btoa(binary);
-  }, withSignature);
-  return new Uint8Array(Buffer.from(base64, "base64"));
 }
 
 test.describe("sign a PDF", () => {

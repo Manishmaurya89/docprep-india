@@ -219,6 +219,84 @@ function Scene({ icon, target }: { icon: ToolIcon; target?: string }) {
           <path d="M63 44c2-4 3-8.5 5-8.5 1.5 0-.5 7 1.5 7 1.4 0 2.2-3.5 3.4-3.5s.3 3 1.7 3c1 0 1.8-1.4 3.2-1.4" fill="none" stroke={C.blue} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </>
       );
+    case "clean-sign":
+      return (
+        <>
+          {/* A grey, shadowed photo of a signature becomes clean ink on white. */}
+          <rect x="6" y="12" width="34" height="40" rx="3" fill="#d4d0c8" stroke={C.slate} strokeWidth="1.5" />
+          <path d="M6 40l34-14v26H6z" fill="#b9b4aa" opacity="0.6" />
+          <path d="M11 38c2-4 3-9 5-9 1.5 0-.5 7 1.5 7 1.4 0 2.2-3.5 3.4-3.5s.3 3 1.7 3c1 0 1.8-1.4 3.2-1.4" fill="none" stroke="#3b3b44" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          {arrow(43)}
+          <rect x="56" y="12" width="34" height="40" rx="3" fill={C.white} stroke={C.slate} strokeWidth="1.5" />
+          <path d="M61 38c2-4 3-9 5-9 1.5 0-.5 7 1.5 7 1.4 0 2.2-3.5 3.4-3.5s.3 3 1.7 3c1 0 1.8-1.4 3.2-1.4" fill="none" stroke={C.ink} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      );
+    case "page-numbers":
+      return (
+        <>
+          {/* Plain pages become numbered pages. */}
+          <Doc x={6} y={10} w={24} h={34} />
+          <Doc x={14} y={18} w={24} h={34} />
+          {arrow(43)}
+          <Doc x={58} y={10} w={24} h={34} />
+          <Doc x={66} y={18} w={24} h={34} />
+          <text x="70" y="40" textAnchor="middle" fontSize="6" fontWeight="700" fill={C.blue}>1</text>
+          <text x="78" y="48" textAnchor="middle" fontSize="6" fontWeight="700" fill={C.blue}>2</text>
+        </>
+      );
+    case "remove-details":
+      return (
+        <>
+          {/* A photo carrying a location pin and tags becomes the same photo without them. */}
+          <Photo x={6} y={14} w={30} h={36} />
+          <path d="M34 8.5c-3.3 0-6 2.6-6 5.8 0 4.3 6 9.7 6 9.7s6-5.4 6-9.7c0-3.2-2.7-5.8-6-5.8Z" fill={C.red} />
+          <circle cx="34" cy="14.3" r="2.2" fill={C.white} />
+          <rect x="8" y="53" width="18" height="3" rx="1.5" fill={C.slate} />
+          {arrow(43)}
+          <Photo x={58} y={14} w={30} h={36} />
+        </>
+      );
+    case "batch-compress":
+      return (
+        <>
+          {/* Several large photos become several small ones. */}
+          <Photo x={4} y={8} w={24} h={28} />
+          <Photo x={12} y={14} w={24} h={28} />
+          <Pill x={6} y={46} text="3 MB" tone="red" />
+          {arrow(43, 28)}
+          <Photo x={58} y={12} w={20} h={23} />
+          <Photo x={65} y={17} w={20} h={23} />
+          <Pill x={58} y={46} text="50 KB" tone="green" />
+        </>
+      );
+    case "unlock-pdf":
+      return (
+        <>
+          {/* A PDF with a closed padlock becomes the same PDF with it open. */}
+          <Doc x={10} y={14} />
+          <path d="M25 38v-4a4.5 4.5 0 0 1 9 0v4" fill="none" stroke={C.red} strokeWidth="2.2" />
+          <rect x="22" y="37" width="15" height="12" rx="2.5" fill={C.red} />
+          {arrow(43)}
+          <Doc x={62} y={14} />
+          <path d="M77 38v-4a4.5 4.5 0 0 1 8.6-1.8" fill="none" stroke={C.greenDark} strokeWidth="2.2" />
+          <rect x="74" y="37" width="15" height="12" rx="2.5" fill={C.greenDark} />
+        </>
+      );
+    case "protect-pdf":
+      return (
+        <>
+          {/* A PDF and a password make a locked PDF. */}
+          <Doc x={10} y={14} />
+          <rect x="6" y="46" width="30" height="11" rx="5.5" fill={C.white} stroke={C.slate} strokeWidth="1.2" />
+          <text x="21" y="54" textAnchor="middle" fontSize="8" fontWeight="700" fill={C.slate}>
+            ••••
+          </text>
+          {arrow(43)}
+          <Doc x={62} y={14} />
+          <path d="M77 38v-4a4.5 4.5 0 0 1 9 0v4" fill="none" stroke={C.blue} strokeWidth="2.2" />
+          <rect x="74" y="37" width="15" height="12" rx="2.5" fill={C.blue} />
+        </>
+      );
     case "watermark":
       return (
         <>

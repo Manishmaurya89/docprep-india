@@ -1,4 +1,5 @@
 import { enPages } from "@/lib/i18n/en";
+import { THEME_KEY } from "@/lib/theme";
 import { MY_TOOLS_KEY } from "@/lib/tools/my-tools";
 import { TOOLS, type ProcessingLocation, type ToolDefinition } from "@/lib/tools/registry";
 
@@ -19,10 +20,12 @@ export interface StoredItem {
 
 /**
  * Everything persisted in the browser. Files are never persisted: only the
- * names of starred and recently opened tools, for "Your tools".
+ * names of starred and recently opened tools, for "Your tools", and the
+ * colour theme when someone picks light or dark.
  */
 export const BROWSER_STORAGE: readonly StoredItem[] = [
   { key: MY_TOOLS_KEY, location: "localStorage", contents: "Slugs of starred and recently opened tools (lib/tools/my-tools.ts)", includesFileData: false },
+  { key: THEME_KEY, location: "localStorage", contents: "The word light or dark, when chosen instead of following the device (lib/theme.ts)", includesFileData: false },
 ];
 
 export interface NetworkUse {

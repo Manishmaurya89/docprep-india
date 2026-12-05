@@ -16,6 +16,12 @@ import { ResizeTool } from "@/features/image-tools/ResizeTool";
 import { CompressPdfTool } from "@/features/pdf-tools/CompressPdfTool";
 import { IdCardTool } from "@/features/id-card/IdCardTool";
 import { SignPdfTool } from "@/features/sign-pdf/SignPdfTool";
+import { CleanSignatureTool } from "@/features/clean-signature/CleanSignatureTool";
+import { PageNumbersTool } from "@/features/page-numbers/PageNumbersTool";
+import { RemoveDetailsTool } from "@/features/remove-details/RemoveDetailsTool";
+import { BatchCompressTool } from "@/features/batch-compress/BatchCompressTool";
+import { UnlockPdfTool } from "@/features/pdf-password/UnlockPdfTool";
+import { ProtectPdfTool } from "@/features/pdf-password/ProtectPdfTool";
 import { WatermarkTool } from "@/features/watermark/WatermarkTool";
 import { ExtractTool } from "@/features/pdf-tools/ExtractTool";
 import { ImagesToPdfTool } from "@/features/pdf-tools/ImagesToPdfTool";
@@ -163,6 +169,54 @@ export function SignPdfPage({ locale }: { locale: Locale }) {
   return (
     <ToolShell tool={getTool("sign-pdf")} locale={locale}>
       <SignPdfTool />
+    </ToolShell>
+  );
+}
+
+export function CleanSignaturePage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("clean-signature")} locale={locale}>
+      <CleanSignatureTool />
+    </ToolShell>
+  );
+}
+
+export function PageNumbersPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("pdf-page-numbers")} locale={locale}>
+      <PageNumbersTool />
+    </ToolShell>
+  );
+}
+
+export function RemoveDetailsPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("remove-metadata")} locale={locale}>
+      <RemoveDetailsTool />
+    </ToolShell>
+  );
+}
+
+export function BatchCompressPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("batch-compress-images")} locale={locale}>
+      <BatchCompressTool />
+    </ToolShell>
+  );
+}
+
+export function UnlockPdfPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("unlock-pdf")} locale={locale}>
+      <UnlockPdfTool />
+    </ToolShell>
+  );
+}
+
+export function ProtectPdfPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("protect-pdf")} locale={locale}>
+      <ProtectPdfTool />
     </ToolShell>
   );
 }

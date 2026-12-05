@@ -1,9 +1,11 @@
-import { PDFDocument, degrees } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFName, PDFRef, StandardFonts, degrees, rgb } from "pdf-lib";
 import { detectFormat } from "../detect";
 import { ProcessingError, detail, throwIfAborted, toProcessingError } from "../errors";
 import { LIMITS } from "../limits";
+import type { FoundDetail } from "../metadata/image-details";
 import { declaresEncryption } from "./encryption";
 import { type PageLayoutOptions, layoutImagePage } from "./page-layout";
+import { type PageNumberOptions, numberFontSize, numberOrigin, numberPages } from "./page-numbers";
 import { type PageRange, formatRange, rangePageCount } from "./page-ranges";
 import { type LabelBox, type WatermarkOptions, layoutWatermark } from "../watermark/layout";
 import { type PageFrame, type SignatureSpot, imagePlacement, normalizeRotation, shownSize, toUserSpace } from "./sign-layout";
@@ -310,6 +312,100 @@ export async function watermarkPdf(bytes: Uint8Array, stamp: WatermarkStamp, opt
     }
   }
   return saveVerified(doc, pages.length);
+}
+
+/**
+ * Writes a page number on each chosen page, upright as the page is shown, in
+ * Helvetica (one of the fonts every PDF reader has, so nothing is embedded).
+ * The text is real text: it can be selected and searched.
+ */
+export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptions): Promise<PdfOutput> {
+  const doc = await loadPdf(bytes);
+  const pages = doc.getPages();
+  const numbered = numberPages(pages.length, options);
+  if (numbered.length === 0) throw new ProcessingError("invalid-option", detail("nothingToNumber"));
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (const { pageIndex, text } of numbered) {
+    const page = pages[pageIndex]!;
+    const frame = pageFrame(page);
+    const shown = shownSize(frame);
+    const size = numberFontSize(shown, options.size);
+    const origin = numberOrigin(shown, font.widthOfTextAtSize(text, size), size, options);
+    const at = toUserSpace(frame, origin.x / shown.width, origin.y / shown.height);
+    page.drawText(text, { x: at.x, y: at.y, size, font, color: rgb(0.1, 0.1, 0.12), rotate: degrees(frame.rotation) });
+  }
+  return saveVerified(doc, pages.length);
+}
+
+/** "2026-11-30 14:22" in the reader's time zone. */
+function pdfDate(date: Date | undefined): string | undefined {
+  if (!date || Number.isNaN(date.getTime())) return undefined;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+const tidy = (text: string | undefined) => {
+  const value = text?.replace(/\s+/g, " ").trim();
+  return value ? (value.length > 80 ? `${value.slice(0, 79)}…` : value) : undefined;
+};
+
+/** Where a PDF keeps details about itself: the document information, XMP metadata, and private application data. */
+const PRIVATE_KEYS = ["Metadata", "PieceInfo"].map((key) => PDFName.of(key));
+
+function pdfDetailsOf(doc: PDFDocument): FoundDetail[] {
+  const found: FoundDetail[] = [];
+  const read = <T,>(get: () => T): T | undefined => {
+    try {
+      return get();
+    } catch {
+      return undefined;
+    }
+  };
+  const add = (kind: FoundDetail["kind"], value: string | undefined) => value && found.push({ kind, value });
+  add("title", tidy(read(() => doc.getTitle())));
+  add("author", tidy(read(() => doc.getAuthor())));
+  add("subject", tidy(read(() => doc.getSubject())));
+  add("keywords", tidy(read(() => doc.getKeywords())));
+  add("creator", tidy(read(() => doc.getCreator())));
+  add("producer", tidy(read(() => doc.getProducer())));
+  add("created", pdfDate(read(() => doc.getCreationDate())));
+  add("modified", pdfDate(read(() => doc.getModificationDate())));
+  const info = doc.context.lookupMaybe(doc.context.trailerInfo.Info, PDFDict);
+  if (info && !found.length && info.keys().length) found.push({ kind: "other" });
+  const holders = [doc.catalog, ...doc.getPages().map((page) => page.node)];
+  if (holders.some((dict) => dict.has(PDFName.of("Metadata")))) found.push({ kind: "xmp" });
+  if (holders.some((dict) => dict.has(PDFName.of("PieceInfo")))) found.push({ kind: "other" });
+  return found;
+}
+
+/** The details a PDF carries about itself: title, author, the apps that made it, dates, XMP. */
+export async function readPdfDetails(bytes: Uint8Array): Promise<FoundDetail[]> {
+  return pdfDetailsOf(await loadPdf(bytes));
+}
+
+/**
+ * The same PDF without those details. The file is written out afresh, so
+ * older saved versions of it (and their details) are left behind as well.
+ * Pages, text, links, forms and bookmarks are kept.
+ */
+export async function removePdfDetails(bytes: Uint8Array): Promise<PdfOutput & { removed: number }> {
+  const doc = await loadPdf(bytes);
+  const removed = pdfDetailsOf(doc).length;
+  const { context } = doc;
+  if (context.trailerInfo.Info instanceof PDFRef) context.delete(context.trailerInfo.Info);
+  context.trailerInfo.Info = undefined;
+  for (const dict of [doc.catalog, ...doc.getPages().map((page) => page.node)]) {
+    for (const key of PRIVATE_KEYS) {
+      const value = dict.get(key);
+      if (value instanceof PDFRef) context.delete(value);
+      dict.delete(key);
+    }
+  }
+  const output = await saveVerified(doc, doc.getPageCount());
+  if (pdfDetailsOf(await PDFDocument.load(output.bytes, { updateMetadata: false })).length) {
+    throw new ProcessingError("unknown", detail("detailsRemain"));
+  }
+  return { ...output, removed };
 }
 
 const A4_POINTS: [number, number] = [595.28, 841.89];

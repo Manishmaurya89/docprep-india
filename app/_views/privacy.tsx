@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ClearMyTools } from "@/components/layout/MyTools";
+import { ClearTheme } from "@/components/layout/ThemeSwitch";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { RichText } from "@/components/ui/RichText";
@@ -9,6 +10,7 @@ import { getMessages, i18n } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import { BROWSER_STORAGE, NETWORK_USE, allToolsLocal, toolsByProcessing } from "@/lib/privacy/disclosures";
 import { pageMetadata } from "@/lib/seo";
+import { THEME_KEY } from "@/lib/theme";
 import { siteConfig } from "@/lib/site-config";
 import { localizeTool } from "@/lib/tools/localize";
 import { TOOLS } from "@/lib/tools/registry";
@@ -78,14 +80,17 @@ export function PrivacyPage({ locale }: { locale: Locale }) {
 
         <Section id="storage" title={p.storage}>
           <p>{p.memoryOnly}</p>
-          {BROWSER_STORAGE.map((item) => (
-            <div key={item.key} className="space-y-2" data-testid="stored-tools">
-              <p>
-                <RichText text={p.storedTools(item.key)} locale={locale} />
-              </p>
-              <ClearMyTools />
-            </div>
-          ))}
+          {BROWSER_STORAGE.map((item) => {
+            const theme = item.key === THEME_KEY;
+            return (
+              <div key={item.key} className="space-y-2" data-testid={theme ? "stored-theme" : "stored-tools"}>
+                <p>
+                  <RichText text={theme ? p.storedTheme(item.key) : p.storedTools(item.key)} locale={locale} />
+                </p>
+                {theme ? <ClearTheme /> : <ClearMyTools />}
+              </div>
+            );
+          })}
           <p data-testid="no-other-storage">{p.noOtherStorage}</p>
         </Section>
 

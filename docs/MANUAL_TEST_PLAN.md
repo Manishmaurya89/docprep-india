@@ -36,9 +36,15 @@ Record failures with: page URL, file used, browser and device, what you saw.
   process another file in the same tool. **Expected:** it still works —
   processing happens on your device.
 - [ ] DevTools → **Application** → Cookies and Local Storage. **Expected:**
-  no cookies. Local Storage has at most one key, `docprep.my-tools`, listing
-  tool names only (for example `{"starred":[],"recent":["compress-image"]}`).
-  "Clear saved tools" on `/privacy` removes it.
+  no cookies. Local Storage has at most two keys: `docprep.my-tools`, listing
+  tool names only (for example `{"starred":[],"recent":["compress-image"]}`),
+  and, only after picking Light or Dark, `docprep.theme` holding that one
+  word. The two buttons under "Saved in your browser" on `/privacy` remove
+  them.
+- [ ] In Add password to PDF and Unlock PDF, type a password and finish.
+  **Expected:** the password appears in no request in the Network panel, in
+  no URL and nowhere in Local Storage, and the browser does not offer to save
+  it.
 - [ ] On the home page, drop (or choose, or paste with Ctrl+V) a photo.
   **Expected:** the tools that work on photos are listed; picking one opens it
   with the photo already chosen. Two PDFs offer Merge PDFs; a `.txt` file
@@ -66,6 +72,13 @@ Record failures with: page URL, file used, browser and device, what you saw.
 | [ ] | Crop & rotate · same | Rotate right, flip, Reset | Preview rotates/flips; Reset restores the original |
 | [ ] | Convert · `logo-transparent.png` → JPEG | Pick a fill colour | Warning "Transparency will be lost"; transparent areas use the colour |
 | [ ] | Convert · `webp-image.webp` → PNG | — | PNG download, same dimensions |
+| [ ] | Compress many photos · `large-photo-12mp.jpg`, `photo-portrait.jpg`, `certificate-scan-a4.jpg`, `webp-image.webp` | 100 KB, JPEG, **Compress 4 photos** | Each row shows its size before and after; every JPEG is at most 100 KB; a photo that was already a small JPEG says "Already under the limit: kept as it is"; **Download all (ZIP)** holds 4 files ending `-compressed.jpg` |
+| [ ] | Compress many photos · two photos picked on an iPhone (both may be called `image.jpg`) | 50 KB, **Download all (ZIP)** | Both are in the ZIP, under different names |
+| [ ] | Clean signature photo · `signature-scan.jpg`, then a phone photo of a real signature with a shadow over part of it | **Blue**, **White**, then **Transparent** | Only the ink is left, blue, cropped close; no grey patch from the shadow or ruled lines; JPG on white, PNG with a see-through background (check by placing it on a coloured slide) |
+| [ ] | Clean signature photo · same | **Turn** once, then **Set the size and KB for a form** | The signature turns a quarter; the photo & signature maker opens with it already chosen |
+| [ ] | Remove hidden details · a photo taken with your phone with location on | Choose it | "Location (GPS)", "Camera or phone" and "Date taken" listed with their values, and the warning that the photo records where it was taken |
+| [ ] | Remove hidden details · same | **Remove hidden details**, download, then open the copy in the tool again | "No hidden details found"; the picture looks identical, is not rotated, and its file size is a little smaller. On a computer, the file's info (macOS Preview → Tools → Show Inspector) shows no GPS or camera |
+| [ ] | Remove hidden details · a PDF saved from Word with your name as author | Choose it, then remove | "Author", "Made with" and dates listed; the clean copy opens with the same pages and its document properties are empty |
 
 ### 2.1 Photo background (needs a real camera — test on an Android phone and an iPhone)
 
@@ -108,6 +121,13 @@ Record failures with: page URL, file used, browser and device, what you saw.
 | [ ] | Watermark · a Hindi page with a Devanagari phrase, on a phone | Choose a Hindi quick phrase | The stamp shows proper Devanagari (joined letters, matras in place) |
 | [ ] | Watermark · `document-5-pages.pdf` with one rotated page | **Burn it into the pages**, **Once, in the middle** | Every page has one stamp in the middle, rising to the right as seen, also on the rotated page; text can no longer be selected |
 | [ ] | Watermark · a password-protected e-Aadhaar PDF | Open it | A note links to PDF to JPG; after converting there, watermarking the JPG works |
+| [ ] | Page numbers · `document-5-pages.pdf` with one page rotated in Reorder pages | Bottom, Centre, "Page 1 of 5", **Add page numbers** | Every page has its number upright at the bottom centre as you see the page, also the rotated one; the numbers can be selected and searched in a PDF reader |
+| [ ] | Page numbers · same | **Leave the first page without a number**, first number 1, Top, Right | Page 1 has none; page 2 says "Page 1 of 4" at the top right |
+| [ ] | Unlock PDF · `password-protected.pdf` | Type `Test1234`, then `test1234` | "That password does not open …" first; then an unlocked copy that opens without a password in Adobe Reader and the phone's PDF viewer, with the same pages |
+| [ ] | Unlock PDF · your own e-Aadhaar (optional) | Password as for PDF to JPG | The unlocked copy opens with no password; nothing in the Network panel. (The UIDAI digital signature on it shows as no longer valid, as the warning said.) |
+| [ ] | Unlock PDF · a PDF that opens without a password but blocks printing or copying (many bank statements and e-tickets do) | Choose it | "Locked against printing, copying or editing", no password asked; **Remove restrictions** gives a copy that prints |
+| [ ] | Add password to PDF · `document-5-pages.pdf` | Password `Sunrise#2026` twice, untick **Print it**, **Add password** | "Locked with AES-256". Adobe Reader, Chrome and the phone's viewer all ask for the password and open the file with it; Adobe Reader's Document Properties → Security shows printing not allowed |
+| [ ] | Add password to PDF · same file, already protected | Choose the protected copy | A note says it is already locked and points to Unlock PDF |
 | [ ] | ID card front & back · drop both photos on the home page | Choose **ID card front & back on one page** | The first photo is the front, the second the back |
 | [ ] | Images → PDF · `certificate-scan-a4.jpg` + `large-photo-12mp.jpg` | Drag the second page onto the first (mouse, or the ⠿ grip with a finger); then rotate a page | Previews swap and show "Page 1 / Page 2"; rotation shows immediately; the PDF follows exactly what you see |
 | [ ] | PDF → JPG/PNG · `document-5-pages.pdf` | Defaults (JPG, Standard) | 5 images of 1240 × 1754 px at 150 DPI, each downloadable, plus a ZIP named `document-5-pages-jpg.zip` |
@@ -179,3 +199,24 @@ requirements**, then prepare the file.
   dragged with a finger.
 - [ ] With a screen reader (VoiceOver: Cmd+F5 on macOS), prepare one
   document. **Expected:** progress, results and errors are announced.
+
+### 6.1 Light and dark
+
+- [ ] Set the device to dark (macOS: System Settings → Appearance; iPhone:
+  Settings → Display & Brightness) and open the site. **Expected:** dark
+  pages from the first moment, with **Auto** selected in the switch (header
+  on a computer, menu and footer on a phone). Nothing is in Local Storage.
+- [ ] Pick **Light** while the device is dark, then open another tool and
+  reload. **Expected:** light on every page with no dark flash while
+  loading. Pick **Dark** on a light device: same, the other way round.
+- [ ] With Dark chosen, open a tool in a second tab and pick Light there.
+  **Expected:** the first tab turns light too.
+- [ ] In dark, look at: the home page pictures, a tool page's coloured
+  header, a result with before/after previews, a PDF page preview (pages stay
+  white), the Sign PDF signature pad, error and warning boxes.
+  **Expected:** everything readable; no white boxes with white text; focus
+  rings visible.
+- [ ] On `/privacy`, **Forget theme choice**. **Expected:** "Forgotten. The
+  site now follows your device."; the switch shows Auto.
+- [ ] Hindi pages (`/hi`) in dark on a 360 px phone. **Expected:** the switch
+  in the menu reads अपने-आप / हल्की / गहरी and fits.

@@ -58,7 +58,7 @@ const CODE_TEXT: Record<ProcessingErrorCode, { title: string; hint?: string }> =
   "page-range": { title: "The page selection is not valid." },
   "pdf-encrypted": {
     title: "This PDF is password-protected or encrypted.",
-    hint: "If it opens without a password, it is only locked against editing: open it in your browser or PDF viewer, choose Print → Save as PDF to make an unlocked copy, then try again. If it needs a password to open, remove the password in the app that created it first.",
+    hint: "Make an unlocked copy with Unlock PDF on this site first (if the file asks for a password to open, you will need it), then try again.",
   },
   "pdf-malformed": {
     title: "This PDF is damaged or uses a structure that cannot be read.",
@@ -126,6 +126,19 @@ const DETAIL_TEXT = {
   addOneImage: () => "Add at least one image.",
   marginTooLarge: () => "The margin is too large for the page.",
   placeSignature: () => "Place your signature on at least one page.",
+  detailsRemain: () => "Some hidden details could not be removed, so no file was made.",
+  detailsUnreadable: ({ name }: { name?: string }) => `${subject(name, "This file")} is laid out in a way this tool cannot change safely, so it was left as it is.`,
+  // Passwords
+  pdfNeedsPassword: ({ name }: { name?: string }) => `${subject(name, "This PDF")} needs a password to open.`,
+  pdfWrongPassword: ({ name }: { name?: string }) => `That password does not open ${name ? `"${name}"` : "this PDF"}. Check capital letters and try again.`,
+  pdfUnsupportedLock: ({ name }: { name?: string }) =>
+    `${subject(name, "This PDF")} is locked with a certificate or a company security system, not a password, so it can only be opened in the app it was made for.`,
+  pdfNotLocked: ({ name }: { name?: string }) => `${subject(name, "This PDF")} has no password or restrictions to remove.`,
+  pdfStillLocked: () => "The unlocked copy could not be checked, so no file was made.",
+  pdfAlreadyLocked: ({ name }: { name?: string }) => `${subject(name, "This PDF")} already has a password or restrictions. Remove them with Unlock PDF first.`,
+  pdfPasswordCharacters: () => "Use letters, numbers and symbols from an English keyboard, up to 127 characters.",
+  pdfNotProtected: () => "The locked copy could not be checked, so no file was made.",
+  nothingToNumber: () => "There is no page to number: this PDF has one page and the first page is left out.",
   noInkFound: () => "No signature was found in this photo. Use a photo of dark ink on plain white paper, filling most of the picture.",
   // Page numbers typed by the user
   documentHasNoPages: () => "The document has no pages.",

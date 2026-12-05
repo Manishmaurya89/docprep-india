@@ -20,6 +20,12 @@ const MAP: Record<ToolIconName, IconName> = {
   "id-card": "idCard",
   sign: "signature",
   watermark: "watermark",
+  "protect-pdf": "lock",
+  "unlock-pdf": "unlock",
+  "batch-compress": "batchCompress",
+  "remove-details": "removeDetails",
+  "page-numbers": "pageNumbers",
+  "clean-sign": "cleanSign",
 };
 
 /** The tool's icon on its category's colour. */

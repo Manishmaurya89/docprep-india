@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useI18n } from "@/lib/i18n/client";
 import { siteConfig } from "@/lib/site-config";
 import { BrandMark } from "./Brand";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 export function SiteFooter() {
   const { t, href } = useI18n();
@@ -17,6 +18,7 @@ export function SiteFooter() {
             {siteConfig.name}
           </div>
           <p className="max-w-md text-fg-muted">{t.layout.footerText}</p>
+          <ThemeSwitch className="pt-2" />
         </div>
         <div>
           <h2 className="mb-2 font-semibold text-fg">{t.layout.footerTools}</h2>

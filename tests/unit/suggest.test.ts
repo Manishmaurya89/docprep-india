@@ -26,9 +26,9 @@ describe("tools suggested for files dropped on the home page", () => {
   });
 
   it("offers the tools that take several files for several files", () => {
-    expect(suggestTools(["jpeg", "png", "webp"])).toEqual({ kind: "image", count: 3, tools: ["images-to-pdf"], oneAtATime: true });
+    expect(suggestTools(["jpeg", "png", "webp"])).toEqual({ kind: "image", count: 3, tools: ["images-to-pdf", "batch-compress-images"], oneAtATime: true });
     // Two photos are often the two sides of a card.
-    expect(suggestTools(["jpeg", "jpeg"])).toEqual({ kind: "image", count: 2, tools: ["id-card-front-back", "images-to-pdf"], oneAtATime: true });
+    expect(suggestTools(["jpeg", "jpeg"])).toEqual({ kind: "image", count: 2, tools: ["id-card-front-back", "images-to-pdf", "batch-compress-images"], oneAtATime: true });
     expect(suggestTools(["pdf", "pdf"])).toEqual({ kind: "pdf", count: 2, tools: ["merge-pdf"], oneAtATime: true });
   });
 

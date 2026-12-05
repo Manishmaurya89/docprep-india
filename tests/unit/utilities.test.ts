@@ -84,7 +84,7 @@ describe("error mapping", () => {
 
   it("keeps hints and survives worker serialisation", () => {
     const original = new ProcessingError("pdf-encrypted");
-    expect(original.hint).toMatch(/remove the password/);
+    expect(original.hint).toMatch(/Unlock PDF on this site/);
     const copy = fromSerialized(JSON.parse(JSON.stringify(original.toJSON())));
     expect(copy).toBeInstanceOf(ProcessingError);
     expect(copy.code).toBe("pdf-encrypted");

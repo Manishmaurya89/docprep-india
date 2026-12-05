@@ -20,7 +20,7 @@ import { localizeTool } from "@/lib/tools/localize";
 import { type ToolDefinition, homeTiles } from "@/lib/tools/registry";
 
 /** Tools marked "New" on their tile. */
-const NEW_TOOLS = new Set(["photo-background", "id-card-front-back", "sign-pdf", "watermark"]);
+const NEW_TOOLS = new Set(["photo-background", "id-card-front-back", "sign-pdf", "protect-pdf", "unlock-pdf", "batch-compress-images", "remove-metadata", "pdf-page-numbers", "clean-signature", "watermark"]);
 
 function ToolTile({ tool, newLabel }: { tool: ToolDefinition; newLabel: string }) {
   return (

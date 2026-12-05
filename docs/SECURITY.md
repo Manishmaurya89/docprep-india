@@ -11,6 +11,8 @@ compliance statement.
 | Selected files (images, PDFs) | Read into browser memory (`File`, `ArrayBuffer`, `ImageBitmap`, canvas). Processed in the page or a same-origin Web Worker. | Until the tab is closed, the file is replaced, or the user clears it. Object URLs are revoked on replace/unmount. |
 | Processed outputs | Browser memory; saved to disk only when the user clicks Download. | Same as above. |
 | "Your tools" (names of starred and recently opened tools, e.g. `merge-pdf`) | This browser's local storage, key `docprep.my-tools`. Never sent anywhere; never contains files, file names or typed text. | Until the user clears it (button on `/privacy`) or clears site data. |
+| Light or dark choice (the word `light` or `dark`) | This browser's local storage, key `docprep.theme`, only if the person picks Light or Dark (Auto, the default, stores nothing). Never sent anywhere. | Until the person picks Auto, clears it on `/privacy`, or clears site data. |
+| Passwords typed into Unlock PDF, Add password to PDF or PDF to JPG/PNG | Component state in the open tab, used only to decrypt or encrypt the file on the device. Never stored, logged or put in a URL; the fields ask browsers and password managers not to save them. | Until the page is left or the file is removed. |
 | Anything else | Nothing is collected. No analytics, no cookies, no error reporting service. | — |
 
 **No file upload endpoint exists.** The app has no API routes or server
@@ -19,7 +21,8 @@ actions (a unit test fails if one is added). Every tool in
 is generated from that list. Unit tests also fail if application code calls
 `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket` or `EventSource`, or uses
 any browser storage outside `lib/tools/my-tools.ts` (which only ever writes known tool
-slugs; `tests/unit/my-tools.test.ts` checks what it writes). E2E tests record network
+slugs; `tests/unit/my-tools.test.ts` checks what it writes) and `lib/theme.ts`
+(only `light` or `dark`; `tests/unit/theme.test.ts`). E2E tests record network
 traffic during the main journeys and fail if any request leaves the origin or
 carries a body, and check that no cookies are set.
 
@@ -49,6 +52,10 @@ upgrade-insecure-requests   (production only)
   (JPEG 2000, JBIG2). It does not allow JavaScript `eval`.
 - `'unsafe-eval'` is added **only in development**, as required by React's
   dev tooling.
+- The only inline script is the theme script in `<head>` (`THEME_SCRIPT` in
+  `lib/theme.ts`): a fixed string, rendered with the request's nonce, that
+  reads `docprep.theme` and sets `data-theme` on `<html>` if the value is
+  exactly `light` or `dark`. No stored or user text reaches it.
 - `style-src 'unsafe-inline'` is required for server-rendered `style`
   attributes; style injection is a lower-risk vector and no user content is
   rendered as HTML.
@@ -102,7 +109,16 @@ other origins, and the microphone stays off), `Cross-Origin-Opener-Policy: same-
 - PDF.js runs with scripting disabled (no `enableScripting`), with its worker
   served from our origin. pdf-lib does not execute PDF JavaScript.
 - Encrypted PDFs are rejected by the editing tools rather than partially
-  processed. The one exception is **PDF to JPG/PNG**: it can open a
+  processed, with a note pointing to Unlock PDF. **Unlock PDF** and **Add
+  password to PDF** encrypt and decrypt on the device with `@cantoo/pdf-lib`;
+  every output is re-checked (the regular pdf-lib must load an unlocked file
+  strictly and must refuse a protected one, which must reopen with its
+  password). Adding a password uses AES-256; limits on printing or copying
+  use a random owner password that is never shown. Unlocking removes
+  protection the user is entitled to remove: it needs the open password, and
+  a file locked only against printing or copying is a restriction the PDF
+  standard leaves to the reader app to honour. **PDF to JPG/PNG** also opens
+  password-protected PDFs: it can open a
   password-protected PDF (for example e-Aadhaar) with a password the user
   types. The password goes only to PDF.js in the same tab (which keeps it
   for the open document), is cleared from the field after each attempt, is
@@ -127,6 +143,7 @@ other origins, and the microphone stays off), `Cross-Origin-Opener-Policy: same-
 | --- | --- | --- |
 | next, react, react-dom | MIT | Framework |
 | pdf-lib | MIT | PDF editing (pure JS) |
+| @cantoo/pdf-lib | MIT | PDF encryption and decryption (a maintained pdf-lib fork; pure JS, no network or eval). Loaded only on Unlock PDF and Add password to PDF; its output is re-checked with pdf-lib. Two of its bugs are worked around in `lib/file-processing/pdf/password.ts` (see ARCHITECTURE §4.3). |
 | pdfjs-dist | Apache-2.0 | PDF rendering |
 | @mediapipe/tasks-vision | Apache-2.0 | Person cut-out and face detection (photo background). Version 1.1.1 chosen over the then-newest 1.2.2 because that was under a week old. Updated by hand (Dependabot skips it): the version constant, copy script and models move together. |
 | MediaPipe selfie segmenter and BlazeFace models | Apache-2.0 (model cards) | Committed in `assets/mediapipe/` with source URLs and SHA-256 |
@@ -180,9 +197,15 @@ Any future server feature (for example office-document conversion) must:
   embeds upright JPEGs without re-encoding (to keep quality), so their
   metadata segments (EXIF, XMP, IPTC, comments, data after the image) are
   stripped explicitly first (`lib/file-processing/strip-metadata.ts`).
-- pdf-lib does not decrypt PDFs; password-protected PDFs cannot be edited.
-  They can only be turned into images (PDF to JPG/PNG), which PDF.js renders
-  after decrypting them in the browser.
+- pdf-lib does not decrypt PDFs, so the editing tools refuse password-protected
+  PDFs. Unlock PDF makes an unlocked copy first (with the password); PDF to
+  JPG/PNG can also render them after PDF.js decrypts them in the browser.
+- Limits on printing and copying set by Add password to PDF are honoured by
+  most PDF apps, but an app can ignore them; only the open password keeps a
+  file private. The page says so.
+- Remove hidden details removes what the file format records (EXIF, XMP,
+  IPTC, PNG text, PDF document information and XMP). It cannot remove what is
+  visible in the picture or written on the page.
 - PDF to JPG/PNG holds all produced images in memory; the total is capped at
   400 MB (`LIMITS.pdfImagesMaxTotalBytes`) and very large pages are rendered
   at a lower DPI to stay within canvas limits (the UI says so).
