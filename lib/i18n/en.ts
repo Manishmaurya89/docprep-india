@@ -1526,7 +1526,8 @@ export const enPages = {
       libheif: { what: "A HEIC photo reader (libheif, about 1.5 MB) from this same site", when: "Only when you open an iPhone HEIC photo in a browser that cannot read HEIC itself" },
     } as Record<string, { what: string; when: string }>,
     networkItem: (what: string, when: string, includesFileData: boolean) =>
-      `${what} — ${when.toLowerCase()}. ${includesFileData ? "Includes file data." : "Contains none of your data."}`,
+      // Only the first letter: "Only when you open an iPhone HEIC photo" → "only when you open an iPhone HEIC photo".
+      `${what} — ${when.charAt(0).toLowerCase()}${when.slice(1)}. ${includesFileData ? "Includes file data." : "Contains none of your data."}`,
     csp: "The Content Security Policy only allows this page to connect to its own origin. That means scripts on the page cannot send your files to any other website, even by mistake.",
     checkYourself: "You can check this yourself: open your browser’s developer tools, select the Network tab, then process a file. No request will contain it.",
     downloads: "Downloads and metadata",

@@ -120,6 +120,11 @@ describe("dictionaries", () => {
   it("keeps the English registry text in one place", () => {
     for (const tool of TOOLS) expect(tool.title).toBe(enUi.tools[tool.slug as keyof typeof enUi.tools].title);
   });
+
+  it("keeps names like iPhone, HEIC and PDF as written in the privacy page's download list", () => {
+    const line = enPages.privacy.networkItem("A HEIC photo reader", "Only when you open an iPhone HEIC photo", false);
+    expect(line).toBe("A HEIC photo reader — only when you open an iPhone HEIC photo. Contains none of your data.");
+  });
 });
 
 describe("error messages", () => {
