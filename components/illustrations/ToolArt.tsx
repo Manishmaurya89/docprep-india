@@ -29,6 +29,30 @@ function Photo({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   );
 }
 
+/** A small ID card: the front has a photo, the back has lines and a QR code. */
+function IdCard({ x, y, w, h, back = false, stroke = 1.4 }: { x: number; y: number; w: number; h: number; back?: boolean; stroke?: number }) {
+  const photo = h * 0.62;
+  return (
+    <>
+      <rect x={x} y={y} width={w} height={h} rx={h * 0.14} fill={C.white} stroke={C.slate} strokeWidth={stroke} />
+      {back ? (
+        <>
+          <rect x={x + w * 0.1} y={y + h * 0.25} width={w * 0.5} height={h * 0.1} rx={h * 0.05} fill={C.line} />
+          <rect x={x + w * 0.1} y={y + h * 0.48} width={w * 0.38} height={h * 0.1} rx={h * 0.05} fill={C.line} />
+          <rect x={x + w * 0.66} y={y + h * 0.22} width={h * 0.52} height={h * 0.52} fill={C.slate} opacity="0.55" />
+        </>
+      ) : (
+        <>
+          <rect x={x + w * 0.08} y={y + (h - photo) / 2} width={photo * 0.8} height={photo} rx={h * 0.05} fill={C.blueSoft} />
+          <circle cx={x + w * 0.08 + photo * 0.4} cy={y + h * 0.45} r={h * 0.12} fill={C.skin} />
+          <rect x={x + w * 0.45} y={y + h * 0.3} width={w * 0.45} height={h * 0.1} rx={h * 0.05} fill={C.line} />
+          <rect x={x + w * 0.45} y={y + h * 0.52} width={w * 0.32} height={h * 0.1} rx={h * 0.05} fill={C.line} />
+        </>
+      )}
+    </>
+  );
+}
+
 function Doc({ x, y, w = 22, h = 30, fill = C.white, label }: { x: number; y: number; w?: number; h?: number; fill?: string; label?: string }) {
   return (
     <>
@@ -168,6 +192,20 @@ function Scene({ icon, target }: { icon: ToolIcon; target?: string }) {
           <text x="73" y="44" textAnchor="middle" fontSize="8" fontWeight="700" fill={C.red}>
             PDF
           </text>
+        </>
+      );
+    case "id-card":
+      return (
+        <>
+          {/* The two sides of a card become one A4 page with both. */}
+          <g transform="rotate(-6 21 20)">
+            <IdCard x={6} y={10} w={30} h={19} />
+          </g>
+          <IdCard x={10} y={34} w={30} h={19} back />
+          {arrow(43)}
+          <rect x="58" y="7" width="33" height="50" rx="3" fill={C.white} stroke={C.slate} strokeWidth="1.5" />
+          <IdCard x={63} y={14} w={23} h={14.5} stroke={1} />
+          <IdCard x={63} y={35} w={23} h={14.5} back stroke={1} />
         </>
       );
     case "photo-bg":

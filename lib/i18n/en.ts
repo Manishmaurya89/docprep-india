@@ -125,6 +125,11 @@ export const enUi = {
     "extract-pdf-pages": { title: "Extract PDF pages", summary: "Copy selected pages into a new PDF.", keywords: [] as string[] },
     "organize-pdf": { title: "Reorder, rotate & delete pages", summary: "Preview every page, then reorder, rotate or remove pages.", keywords: [] as string[] },
     "images-to-pdf": { title: "Images to PDF", summary: "Turn photos or scans into one PDF with A4, Letter or image-sized pages.", keywords: [] as string[] },
+    "id-card-front-back": {
+      title: "ID card front & back on one page",
+      summary: "Put both sides of Aadhaar, PAN, voter ID or any card on one A4 page, as PDF or JPG.",
+      keywords: [] as string[],
+    },
     "pdf-to-image": {
       title: "PDF to JPG or PNG",
       summary: "Turn PDF pages into images, including password-protected PDFs such as e-Aadhaar.",
@@ -759,6 +764,44 @@ export const enUi = {
     originalAlt: "Your original photo",
     handoffReady: "Your photo is waiting. Enter the size your form asks for, then select Apply: the photo will be filled in.",
   },
+
+  idCard: {
+    front: "Front",
+    back: "Back",
+    frontTitle: "Front side",
+    backTitle: "Back side",
+    backOptional: "Optional. Leave it out for a page with the front only.",
+    chooseFront: "Choose a photo of the front",
+    chooseBack: "Choose a photo of the back",
+    shapeLegend: "Crop shape",
+    shapes: { card: "Card", upright: "Upright", free: "Free" },
+    rotate: "Turn",
+    cropHelp: "Drag the corners to the edges of the card.",
+    pageTitle: "Page",
+    sizeLegend: "Size on the page",
+    sizes: { actual: "Real card size", large: "Large" },
+    sizeHints: {
+      actual: "Prints at 85.6 × 54 mm, like a photocopy of the card.",
+      large: "As wide as the page: easier to read, but bigger than the card.",
+    },
+    outputLegend: "Save as",
+    blackWhite: "Black and white",
+    blackWhiteText: "Looks like a photocopy and makes a smaller file.",
+    previewLabel: "How the page will look",
+    create: "Make the page",
+    needFront: "Add a photo of the front to make the page.",
+    creating: "Making the page…",
+    resultTitle: "Your page",
+    resultAlt: "The A4 page with your card",
+    download: (format: string) => `Download ${format}`,
+    page: "Page",
+    cardOnPaper: "Card on paper",
+    fileSize: "File size",
+    savedAs: "Saved as",
+    colour: "Colour",
+    smaller: "Make it smaller for a KB limit",
+    smallerText: "Opens the compress tool with this file.",
+  },
 };
 
 export type UiMessages = typeof enUi;
@@ -811,6 +854,7 @@ export const enPages = {
       "extract-pdf-pages": "Extract Pages from PDF – Free, No Upload",
       "organize-pdf": "Rearrange, Rotate & Delete PDF Pages – Free",
       "images-to-pdf": "JPG to PDF – Combine Photos into One PDF, Free",
+      "id-card-front-back": "Aadhaar Front & Back on One Page – ID Card Print, Free",
       "pdf-to-image": "PDF to JPG & PNG – Convert PDF Pages to Images, Free",
       "photo-background": "Change Photo Background to White, Blue or Red – Live Camera, Free, No Upload",
     },
@@ -959,6 +1003,12 @@ export const enPages = {
     "images-to-pdf": [
       "Phone photos are rotated upright automatically. WebP images are converted because PDF does not support them.",
       "JPEG and PNG images are embedded without re-compressing, so quality is kept. Use [Compress PDF](/tools/compress-pdf) afterwards if the file is too large.",
+    ],
+    "id-card-front-back": [
+      "Photograph each side from straight above, on a dark table, in good light. Then drag the crop corners to the edges of the card.",
+      "“Real card size” prints the card at 85.6 × 54 mm, like a photocopy, which is what banks and offices usually expect. Choose “Large” when the page will only be read on screen.",
+      "Have an e-Aadhaar PDF? Turn its page into a JPG with [PDF to JPG](/tools/pdf-to-image), add that same JPG as both the front and the back, and crop each side.",
+      "Your card photos stay on this device, and the page keeps no location or camera details. To meet a KB limit, the button under your page opens [Compress PDF](/tools/compress-pdf) or [Compress image](/tools/compress-image) with it.",
     ],
     "pdf-to-image": [
       "Each selected page becomes one image, made on this device. 150 DPI suits most online forms; choose High (300 DPI) for printing or very small text.",

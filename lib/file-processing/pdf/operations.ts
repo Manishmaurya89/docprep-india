@@ -204,6 +204,27 @@ export async function imagesToPdf(images: PdfImageInput[], options: ImagesToPdfO
   return saveVerified(output, images.length);
 }
 
+/**
+ * Draws several images on one page at given places (points from the page's
+ * top-left corner), e.g. both sides of an ID card. Images must be upright
+ * JPEG or PNG.
+ */
+export async function imagesOnOnePage(
+  images: (PdfImageInput & { rect: { x: number; y: number; width: number; height: number } })[],
+  page: [number, number],
+): Promise<PdfOutput> {
+  if (images.length === 0) throw new ProcessingError("no-file", detail("addOneImage"));
+  const output = await newDocument();
+  const [pageWidth, pageHeight] = page;
+  const target = output.addPage([pageWidth, pageHeight]);
+  for (const image of images) {
+    const embedded = image.format === "jpeg" ? await output.embedJpg(image.bytes) : await output.embedPng(image.bytes);
+    const { x, y, width, height } = image.rect;
+    target.drawImage(embedded, { x, y: pageHeight - y - height, width, height });
+  }
+  return saveVerified(output, 1);
+}
+
 const A4_POINTS: [number, number] = [595.28, 841.89];
 
 /**

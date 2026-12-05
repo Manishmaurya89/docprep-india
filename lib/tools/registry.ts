@@ -20,7 +20,8 @@ export type ToolIcon =
   | "images-pdf"
   | "pdf-image"
   | "photo-bg"
-  | "pdf-compress";
+  | "pdf-compress"
+  | "id-card";
 
 export interface ToolDefinition {
   slug: string;
@@ -161,6 +162,28 @@ export const TOOLS: readonly ToolDefinition[] = [
     icon: "images-pdf",
   }),
   tool({
+    slug: "id-card-front-back",
+    category: "pdf",
+    keywords: [
+      "aadhaar front and back",
+      "aadhaar both sides",
+      "aadhaar print",
+      "front and back on one page",
+      "both sides",
+      "id card",
+      "pan card",
+      "voter id",
+      "driving licence",
+      "ration card",
+      "kyc",
+      "photocopy",
+      "xerox",
+    ],
+    accepts: ["JPEG", "PNG", "WebP"],
+    processing: "local",
+    icon: "id-card",
+  }),
+  tool({
     slug: "pdf-to-image",
     category: "pdf",
     keywords: [
@@ -224,6 +247,7 @@ const TILE_ORDER: ToolSlug[] = [
   "crop-rotate-image",
   "convert-image",
   "images-to-pdf",
+  "id-card-front-back",
   "pdf-to-image",
   "compress-pdf",
   "merge-pdf",

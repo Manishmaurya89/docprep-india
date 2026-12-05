@@ -42,6 +42,7 @@ const paths = {
   split: "M12 3v6m0 0-5 5v7m5-12 5 5v7",
   extract: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5ZM9 14l3 3 3-3m-3 3v-6",
   organize: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  idCard: "M5 2h14v20H5zM8 5h8v5.5H8zM8 13.5h8V19H8z",
   imagesPdf: "M3 7h11v13H3zM7 3h11a2 2 0 0 1 2 2v11M3 16l3-3 3 3 2-2 3 3",
   pdfImage: "M10 3H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h1M10 3l4 4v4M10 3v4h4M10 11h11v10H10zM10 19l3-3 2 2 2-2 4 4M18 14h.01",
   camera: "M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",

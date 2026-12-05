@@ -98,6 +98,9 @@ Record failures with: page URL, file used, browser and device, what you saw.
 | [ ] | Compress · `document-5-pages.pdf` | Recommended | Either a small reduction or "No reduction achieved" — never a false claim |
 | [ ] | Compress · `scanned-certificate.pdf` | Maximum | Warning that text stops being selectable; much smaller file |
 | [ ] | Images → PDF · `photo-portrait.jpg`, `photo-phone-rotated.jpg`, `webp-image.webp` | A4, Auto | Each image is shown on its page as it will print; the PDF has 3 pages; the phone photo is upright |
+| [ ] | ID card front & back · phone photos of both sides of a real card | Drag the crop corners to the card's edges on each side, **Real card size**, PDF | One A4 page, front above back; printed on A4 at 100% scale, each side measures 85.6 × 54 mm with a ruler |
+| [ ] | ID card front & back · same | **Large**, JPG, **Black and white** | 1654 × 2339 px grey JPG; both sides as wide as the page margins |
+| [ ] | ID card front & back · drop both photos on the home page | Choose **ID card front & back on one page** | The first photo is the front, the second the back |
 | [ ] | Images → PDF · `certificate-scan-a4.jpg` + `large-photo-12mp.jpg` | Drag the second page onto the first (mouse, or the ⠿ grip with a finger); then rotate a page | Previews swap and show "Page 1 / Page 2"; rotation shows immediately; the PDF follows exactly what you see |
 | [ ] | PDF → JPG/PNG · `document-5-pages.pdf` | Defaults (JPG, Standard) | 5 images of 1240 × 1754 px at 150 DPI, each downloadable, plus a ZIP named `document-5-pages-jpg.zip` |
 | [ ] | PDF → JPG/PNG · `password-protected.pdf` | Type a wrong password, then `test1234` | "That password is not correct", then "opened with its password"; the image shows the page content |

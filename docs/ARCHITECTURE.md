@@ -154,6 +154,15 @@ photo or camera frame ──► upright canvas, ≤ ~4 MP
   the page's real size. An optional per-image size limit (JPEG) reuses the
   quality search with a 50% quality floor, then reduces pixels, so text stays
   readable; unreachable limits are reported, not hidden.
+- **ID card front & back** (`pdf/id-card-layout.ts`, `features/id-card/`):
+  each side is cropped and turned in the shared `CropEditor`, then rendered
+  by `processImage` as an upright JPEG of at most 300 DPI at its printed size
+  (never enlarged; optionally grayscale). `layoutCardSides` places the sides
+  one above the other on A4 inside 15 mm margins: "real card size" makes the
+  longer side 85.6 mm (ISO/IEC 7810 ID-1), "large" uses the page width. The
+  PDF is one page drawn with `imagesOnOnePage`; the JPG (and the preview of
+  either) is drawn on a 200 DPI canvas (1654 × 2339 px), verified and given
+  its DPI, so it prints at A4. Re-encoding removes the photos' EXIF data.
 
 ### 4.4 Photo & signature maker
 

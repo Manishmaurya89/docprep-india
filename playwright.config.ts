@@ -49,6 +49,7 @@ export default defineConfig({
         "hindi",
         "home",
         "quick-start",
+        "id-card",
       ),
     },
   ],

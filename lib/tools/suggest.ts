@@ -12,9 +12,10 @@ export type Suggestion =
   | { problem: "empty" };
 
 /** Most common jobs first. */
-const ONE_IMAGE: ToolSlug[] = ["compress-image", "resize-image", "photo-background", "photo-signature", "crop-rotate-image", "convert-image", "images-to-pdf"];
+const ONE_IMAGE: ToolSlug[] = ["compress-image", "resize-image", "photo-background", "photo-signature", "crop-rotate-image", "convert-image", "images-to-pdf", "id-card-front-back"];
 const ONE_PDF: ToolSlug[] = ["compress-pdf", "pdf-to-image", "organize-pdf", "split-pdf", "extract-pdf-pages", "merge-pdf"];
-/** Tools that take several files at once. */
+/** Tools that take several files at once. Two photos are often the two sides of a card. */
+const TWO_IMAGES: ToolSlug[] = ["id-card-front-back", "images-to-pdf"];
 const MANY_IMAGES: ToolSlug[] = ["images-to-pdf"];
 const MANY_PDFS: ToolSlug[] = ["merge-pdf"];
 
@@ -26,5 +27,5 @@ export function suggestTools(formats: readonly DetectedFormat[]): Suggestion {
   if (pdfs > 0 && pdfs < formats.length) return { problem: "mixed" };
   const count = formats.length;
   if (pdfs) return { kind: "pdf", count, tools: count === 1 ? ONE_PDF : MANY_PDFS, oneAtATime: count > 1 };
-  return { kind: "image", count, tools: count === 1 ? ONE_IMAGE : MANY_IMAGES, oneAtATime: count > 1 };
+  return { kind: "image", count, tools: count === 1 ? ONE_IMAGE : count === 2 ? TWO_IMAGES : MANY_IMAGES, oneAtATime: count > 1 };
 }

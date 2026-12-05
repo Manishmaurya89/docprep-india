@@ -14,6 +14,7 @@ import { ConvertTool } from "@/features/image-tools/ConvertTool";
 import { CropRotateTool } from "@/features/image-tools/CropRotateTool";
 import { ResizeTool } from "@/features/image-tools/ResizeTool";
 import { CompressPdfTool } from "@/features/pdf-tools/CompressPdfTool";
+import { IdCardTool } from "@/features/id-card/IdCardTool";
 import { ExtractTool } from "@/features/pdf-tools/ExtractTool";
 import { ImagesToPdfTool } from "@/features/pdf-tools/ImagesToPdfTool";
 import { MergeTool } from "@/features/pdf-tools/MergeTool";
@@ -144,6 +145,14 @@ export function ExtractPagesPage({ locale }: { locale: Locale }) {
   return (
     <ToolShell tool={getTool("extract-pdf-pages")} locale={locale}>
       <ExtractTool />
+    </ToolShell>
+  );
+}
+
+export function IdCardPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("id-card-front-back")} locale={locale}>
+      <IdCardTool />
     </ToolShell>
   );
 }

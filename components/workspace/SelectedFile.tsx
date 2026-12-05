@@ -26,7 +26,8 @@ export function SelectedFile({
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-surface-muted text-fg-muted">
         <Icon name={icon} />
       </span>
-      <div className="min-w-0 flex-1">
+      {/* At least 10rem for the name, so in a narrow space the buttons move to the next line instead of squeezing it. */}
+      <div className="min-w-0 flex-1 basis-40">
         <p className="truncate text-sm font-medium text-fg" title={name}>
           {name}
         </p>
