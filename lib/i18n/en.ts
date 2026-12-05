@@ -1030,7 +1030,7 @@ export const enUi = {
     locationWarning: "This photo records the place where it was taken.",
     present: "Present",
     keptImage: "Kept: the picture itself, its colours and print size, and which way up it goes.",
-    keptPdf: "Kept: the pages, text, links, forms and bookmarks.",
+    keptPdf: "Kept: the pages, text, links, forms, bookmarks and attached files. Comments keep the names of the people who wrote them.",
     button: "Remove hidden details",
     running: "Removing…",
     resultTitle: "Clean copy",
@@ -1341,7 +1341,7 @@ export const enPages = {
       "Need a different page order first? Use [Reorder pages](/tools/organize-pdf). To join files before numbering them, use [Merge PDFs](/tools/merge-pdf).",
     ],
     "remove-metadata": [
-      "Phone photos usually record where and when they were taken and which phone took them. PDFs often carry the author’s name and the apps used to make them. Anyone who gets the file can read these.",
+      "Phone photos usually record where and when they were taken and which phone took them. PDFs often carry the author’s name and the apps used to make them, and photos placed in a PDF keep their camera details. Anyone who gets the file can read these.",
       "Photos are cleaned without being saved again, so the picture stays exactly the same, and phone photos still show the right way up. The file is checked and cleaned on this device; nothing is uploaded.",
       "Tools here that make a new picture, such as [Compress image](/tools/compress-image) or [Resize](/tools/resize-image), already leave these details out. A locked PDF needs [Unlock PDF](/tools/unlock-pdf) first; for an e-Aadhaar, which loses its signature when unlocked, make a JPG with [PDF to JPG](/tools/pdf-to-image) instead.",
     ],

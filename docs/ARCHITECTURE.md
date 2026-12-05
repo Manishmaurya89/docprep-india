@@ -236,10 +236,16 @@ photo or camera frame ──► upright canvas, ≤ ~4 MP
 - **Remove hidden details, PDFs** (`readPdfDetails` / `removePdfDetails` in
   `pdf/operations.ts`, `features/remove-details/`): shows the document
   information (title, author, subject, keywords, the apps that made it,
-  dates) and XMP, then deletes the Info dictionary, the catalog's and pages'
-  /Metadata and /PieceInfo, and writes the file afresh so older saved
-  versions go too. Pages, text, links, forms and bookmarks are kept; the
-  output is read again and must list nothing.
+  dates), XMP, and what the camera wrote into JPEG photos on the pages. It
+  then drops the Info dictionary, deletes /Metadata and /PieceInfo from
+  every dictionary in the file (images, fonts and forms too, not only the
+  catalog and pages), strips EXIF, XMP and IPTC from DCT-only image streams
+  without touching their pixels, and deletes every object no longer
+  reachable from the catalog: pdf-lib writes out everything it parsed, so
+  details older saves left behind would otherwise be copied. Pages, text,
+  links, forms, bookmarks, comments (with their authors' names) and attached
+  files are kept, and the page says so; the output is read again and must
+  list nothing.
 - **Unlock PDF and Add password to PDF** (`pdf/password.ts`,
   `features/pdf-password/`), with `@cantoo/pdf-lib`:
   - `readPdfLock` tells a plain file, one that opens without a password but

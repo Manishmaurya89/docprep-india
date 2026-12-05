@@ -1,12 +1,12 @@
 import { crc32 } from "node:zlib";
-import { PDFDocument, PDFName } from "pdf-lib";
+import { PDFDocument, PDFName, PDFRawStream, type PDFRef, PDFString } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { readImageMetadata } from "@/lib/file-processing/image-metadata";
 import { findImageDetails, readTiffDetails, removeImageDetails } from "@/lib/file-processing/metadata/image-details";
 import { readPdfDetails, removePdfDetails } from "@/lib/file-processing/pdf/operations";
 import { stripJpegMetadata } from "@/lib/file-processing/strip-metadata";
 import { GRADIENT_JPEG_64x48 } from "../fixtures/jpeg";
-import { PHONE_EXIF, buildTiff } from "../helpers/exif";
+import { PHONE_EXIF, buildTiff, withExif } from "../helpers/exif";
 import { gradientPng } from "../helpers/png";
 
 const bytesOf = (text: string) => [...new TextEncoder().encode(text)];
@@ -175,5 +175,37 @@ describe("PDF details", () => {
     const reloaded = await PDFDocument.load(clean.bytes, { updateMetadata: false });
     expect(reloaded.getAuthor()).toBeUndefined();
     expect(reloaded.catalog.has(PDFName.of("Metadata"))).toBe(false);
+  });
+
+  it("also cleans photos on the pages, XMP on any object, and what older saves left behind", async () => {
+    const photo = withExif(CLEAN_JPEG, PHONE_EXIF);
+    const first = await PDFDocument.create();
+    const page = first.addPage([300, 300]);
+    page.drawImage(await first.embedJpg(photo), { x: 10, y: 10, width: 64, height: 48 });
+    const doc = await PDFDocument.load(await first.save());
+    const [imageRef, image] = doc.context.enumerateIndirectObjects().find(([, object]) => object instanceof PDFRawStream && object.dict.get(PDFName.of("Subtype")) === PDFName.of("Image"))! as [PDFRef, PDFRawStream];
+    image.dict.set(PDFName.of("Metadata"), doc.context.register(doc.context.flateStream("<x:xmpmeta>Asha Verma</x:xmpmeta>", { Type: "Metadata", Subtype: "XML" })));
+    // An earlier save's document information, no longer used but still in the file.
+    doc.context.register(doc.context.obj({ Author: PDFString.of("Old Owner") }));
+    const bytes = await doc.save({ useObjectStreams: false });
+    expect(Buffer.from(bytes).includes("Old Owner")).toBe(true);
+
+    const found = await readPdfDetails(bytes);
+    expect(found).toEqual(expect.arrayContaining([{ kind: "xmp" }, ...EXPECTED]));
+
+    const clean = await removePdfDetails(bytes);
+    expect(await readPdfDetails(clean.bytes)).toEqual([]);
+    const reloaded = await PDFDocument.load(clean.bytes, { updateMetadata: false });
+    const objects = reloaded.context.enumerateIndirectObjects().map(([, object]) => object);
+    expect(objects.filter((object) => object.toString().includes("Old Owner"))).toEqual([]);
+    expect(objects.filter((object) => object instanceof PDFRawStream && object.dict.get(PDFName.of("Type")) === PDFName.of("Metadata"))).toEqual([]);
+    // The photo is still there, without its camera details, its picture byte-for-byte the same.
+    const cleanImage = reloaded.context.lookup(imageRef);
+    expect(cleanImage).toBeInstanceOf(PDFRawStream);
+    const jpeg = (cleanImage as PDFRawStream).contents;
+    expect(Buffer.from(jpeg).includes("SM-A525F")).toBe(false);
+    expect(findImageDetails(jpeg, "jpeg")).toEqual([]);
+    const sof = (b: Uint8Array) => b.subarray(b.findIndex((byte, i) => byte === 0xff && b[i + 1] === 0xc0));
+    expect(Buffer.compare(sof(jpeg), sof(CLEAN_JPEG))).toBe(0);
   });
 });

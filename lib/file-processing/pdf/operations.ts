@@ -1,8 +1,8 @@
-import { PDFDict, PDFDocument, PDFName, PDFRef, StandardFonts, degrees, rgb } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFName, type PDFObject, PDFRawStream, PDFRef, PDFStream, StandardFonts, degrees, rgb } from "pdf-lib";
 import { detectFormat } from "../detect";
 import { ProcessingError, detail, throwIfAborted, toProcessingError } from "../errors";
 import { LIMITS } from "../limits";
-import type { FoundDetail } from "../metadata/image-details";
+import { type FoundDetail, findImageDetails, removeImageDetails } from "../metadata/image-details";
 import { declaresEncryption } from "./encryption";
 import { type PageLayoutOptions, layoutImagePage } from "./page-layout";
 import { type PageNumberOptions, numberFontSize, numberOrigin, numberPages } from "./page-numbers";
@@ -349,8 +349,59 @@ const tidy = (text: string | undefined) => {
   return value ? (value.length > 80 ? `${value.slice(0, 79)}…` : value) : undefined;
 };
 
-/** Where a PDF keeps details about itself: the document information, XMP metadata, and private application data. */
-const PRIVATE_KEYS = ["Metadata", "PieceInfo"].map((key) => PDFName.of(key));
+const METADATA = PDFName.of("Metadata");
+const PIECE_INFO = PDFName.of("PieceInfo");
+/** Where a PDF keeps details besides the document information: XMP metadata and private application data. */
+const PRIVATE_KEYS = [METADATA, PIECE_INFO];
+
+/** Every dictionary written out inside `object`, itself included (references are not followed). */
+function directDicts(object: PDFObject, out: PDFDict[] = []): PDFDict[] {
+  const dict = object instanceof PDFStream ? object.dict : object;
+  if (dict instanceof PDFDict) {
+    out.push(dict);
+    for (const [, value] of dict.entries()) directDicts(value, out);
+  } else if (object instanceof PDFArray) {
+    for (const value of object.asArray()) directDicts(value, out);
+  }
+  return out;
+}
+
+/** Every dictionary in the file: the catalog and pages, but also images, fonts, forms and anything else. */
+function allDicts(doc: PDFDocument): PDFDict[] {
+  return doc.context.enumerateIndirectObjects().flatMap(([, object]) => directDicts(object));
+}
+
+/** Photos placed in the PDF as JPEG data, which keeps whatever the camera wrote into it (location, phone, dates). */
+function embeddedJpegs(doc: PDFDocument): { ref: PDFRef; stream: PDFRawStream }[] {
+  const dct = PDFName.of("DCTDecode");
+  return doc.context.enumerateIndirectObjects().flatMap(([ref, object]) => {
+    if (!(object instanceof PDFRawStream) || object.dict.get(PDFName.of("Subtype")) !== PDFName.of("Image")) return [];
+    const filter = object.dict.lookup(PDFName.of("Filter"));
+    const jpeg = filter === dct || (filter instanceof PDFArray && filter.size() === 1 && filter.get(0) === dct);
+    return jpeg ? [{ ref, stream: object }] : [];
+  });
+}
+
+/**
+ * Deletes every object the document no longer uses. pdf-lib writes out all
+ * it parsed, so without this, details that older saves left behind (an
+ * earlier author, an old XMP packet) would be copied into the new file.
+ */
+function dropUnused(doc: PDFDocument): void {
+  const used = new Set<string>();
+  const stack: (PDFObject | undefined)[] = [doc.context.trailerInfo.Root];
+  while (stack.length) {
+    const object = stack.pop();
+    if (object instanceof PDFRef) {
+      if (used.has(object.tag)) continue;
+      used.add(object.tag);
+      stack.push(doc.context.lookup(object));
+    } else if (object instanceof PDFStream) stack.push(object.dict);
+    else if (object instanceof PDFDict) for (const [, value] of object.entries()) stack.push(value);
+    else if (object instanceof PDFArray) stack.push(...object.asArray());
+  }
+  for (const [ref] of doc.context.enumerateIndirectObjects()) if (!used.has(ref.tag)) doc.context.delete(ref);
+}
 
 function pdfDetailsOf(doc: PDFDocument): FoundDetail[] {
   const found: FoundDetail[] = [];
@@ -372,35 +423,49 @@ function pdfDetailsOf(doc: PDFDocument): FoundDetail[] {
   add("modified", pdfDate(read(() => doc.getModificationDate())));
   const info = doc.context.lookupMaybe(doc.context.trailerInfo.Info, PDFDict);
   if (info && !found.length && info.keys().length) found.push({ kind: "other" });
-  const holders = [doc.catalog, ...doc.getPages().map((page) => page.node)];
-  if (holders.some((dict) => dict.has(PDFName.of("Metadata")))) found.push({ kind: "xmp" });
-  if (holders.some((dict) => dict.has(PDFName.of("PieceInfo")))) found.push({ kind: "other" });
+  const dicts = allDicts(doc);
+  if (dicts.some((dict) => dict.has(METADATA) || dict.get(PDFName.of("Type")) === METADATA)) found.push({ kind: "xmp" });
+  if (dicts.some((dict) => dict.has(PIECE_INFO))) found.push({ kind: "other" });
+  // What the camera wrote into photos on the pages, each kind and value once.
+  const seen = new Set(found.map((item) => `${item.kind}:${item.value ?? ""}`));
+  for (const { stream } of embeddedJpegs(doc)) {
+    for (const item of findImageDetails(stream.contents, "jpeg")) {
+      const key = `${item.kind}:${item.value ?? ""}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        found.push(item);
+      }
+    }
+  }
   return found;
 }
 
-/** The details a PDF carries about itself: title, author, the apps that made it, dates, XMP. */
+/** The details a PDF carries: title, author, the apps that made it, dates, XMP, and what photos on its pages record. */
 export async function readPdfDetails(bytes: Uint8Array): Promise<FoundDetail[]> {
   return pdfDetailsOf(await loadPdf(bytes));
 }
 
 /**
- * The same PDF without those details. The file is written out afresh, so
- * older saved versions of it (and their details) are left behind as well.
- * Pages, text, links, forms and bookmarks are kept.
+ * The same PDF without those details: the document information, XMP and
+ * private application data on any object, and the camera details inside
+ * photos on its pages (their pixels are not touched). Objects nothing uses
+ * any more, such as what older saves left behind, are dropped. Pages, text,
+ * links, forms, bookmarks, comments and attachments are kept.
  */
 export async function removePdfDetails(bytes: Uint8Array): Promise<PdfOutput & { removed: number }> {
   const doc = await loadPdf(bytes);
   const removed = pdfDetailsOf(doc).length;
   const { context } = doc;
-  if (context.trailerInfo.Info instanceof PDFRef) context.delete(context.trailerInfo.Info);
   context.trailerInfo.Info = undefined;
-  for (const dict of [doc.catalog, ...doc.getPages().map((page) => page.node)]) {
-    for (const key of PRIVATE_KEYS) {
-      const value = dict.get(key);
-      if (value instanceof PDFRef) context.delete(value);
-      dict.delete(key);
-    }
+  for (const dict of allDicts(doc)) for (const key of PRIVATE_KEYS) dict.delete(key);
+  for (const { ref, stream } of embeddedJpegs(doc)) {
+    if (!findImageDetails(stream.contents, "jpeg").length) continue;
+    // A PDF ignores a JPEG's orientation tag, so nothing needs to stay.
+    const clean = removeImageDetails(stream.contents, "jpeg");
+    if (!clean) throw new ProcessingError("unknown", detail("detailsRemain"));
+    context.assign(ref, PDFRawStream.of(stream.dict, clean));
   }
+  dropUnused(doc);
   const output = await saveVerified(doc, doc.getPageCount());
   if (pdfDetailsOf(await PDFDocument.load(output.bytes, { updateMetadata: false })).length) {
     throw new ProcessingError("unknown", detail("detailsRemain"));

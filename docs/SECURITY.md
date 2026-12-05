@@ -204,8 +204,11 @@ Any future server feature (for example office-document conversion) must:
   most PDF apps, but an app can ignore them; only the open password keeps a
   file private. The page says so.
 - Remove hidden details removes what the file format records (EXIF, XMP,
-  IPTC, PNG text, PDF document information and XMP). It cannot remove what is
-  visible in the picture or written on the page.
+  IPTC, PNG text, PDF document information and XMP on any object, camera
+  details in JPEG photos on PDF pages, and objects older saves left behind).
+  It cannot remove what is visible in the picture or written on the page, and
+  it keeps comments (with their authors' names) and attached files as they
+  are; the page says so.
 - PDF to JPG/PNG holds all produced images in memory; the total is capped at
   400 MB (`LIMITS.pdfImagesMaxTotalBytes`) and very large pages are rendered
   at a lower DPI to stay within canvas limits (the UI says so).
