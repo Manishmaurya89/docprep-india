@@ -5,6 +5,7 @@ import { LIMITS } from "../limits";
 import { declaresEncryption } from "./encryption";
 import { type PageLayoutOptions, layoutImagePage } from "./page-layout";
 import { type PageRange, formatRange, rangePageCount } from "./page-ranges";
+import { type PageFrame, type SignatureSpot, imagePlacement, normalizeRotation } from "./sign-layout";
 
 /**
  * PDF operations built on pdf-lib. All functions take and return bytes so they
@@ -223,6 +224,50 @@ export async function imagesOnOnePage(
     target.drawImage(embedded, { x, y: pageHeight - y - height, width, height });
   }
   return saveVerified(output, 1);
+}
+
+export interface SignaturePlacement {
+  /** 0-based page index. */
+  pageIndex: number;
+  spot: SignatureSpot;
+}
+
+/** The part of a page a viewer shows: the crop box, cut to the media box (as PDF.js does), and its rotation. */
+function pageFrame(page: ReturnType<PDFDocument["getPage"]>): PageFrame {
+  const media = page.getMediaBox();
+  const crop = page.getCropBox();
+  const x = Math.max(media.x, crop.x);
+  const y = Math.max(media.y, crop.y);
+  const right = Math.min(media.x + media.width, crop.x + crop.width);
+  const top = Math.min(media.y + media.height, crop.y + crop.height);
+  const visible = right > x && top > y ? { x, y, width: right - x, height: top - y } : media;
+  return { ...visible, rotation: normalizeRotation(page.getRotation().angle) };
+}
+
+/**
+ * Draws a signature image (PNG, usually with a transparent background) on the
+ * chosen pages of the PDF itself, so everything else — text, form fields,
+ * links, bookmarks — stays as it was. One image is shared by all pages.
+ */
+export async function signPdf(
+  bytes: Uint8Array,
+  signature: { png: Uint8Array; width: number; height: number },
+  placements: SignaturePlacement[],
+): Promise<PdfOutput> {
+  if (placements.length === 0) throw new ProcessingError("invalid-option", detail("placeSignature"));
+  const doc = await loadPdf(bytes);
+  const pages = doc.getPages();
+  for (const { pageIndex } of placements) {
+    if (!pages[pageIndex]) throw new ProcessingError("page-range", detail("pageMissingOfCount", { page: pageIndex + 1, count: pages.length }));
+  }
+  const image = await doc.embedPng(signature.png);
+  const aspect = signature.width / signature.height;
+  for (const { pageIndex, spot } of placements) {
+    const page = pages[pageIndex]!;
+    const { rotate, ...box } = imagePlacement(pageFrame(page), spot, aspect);
+    page.drawImage(image, { ...box, rotate: degrees(rotate) });
+  }
+  return saveVerified(doc, pages.length);
 }
 
 const A4_POINTS: [number, number] = [595.28, 841.89];

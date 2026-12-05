@@ -125,6 +125,8 @@ const DETAIL_TEXT = {
   removedEveryPage: () => "You removed every page. Keep at least one page.",
   addOneImage: () => "Add at least one image.",
   marginTooLarge: () => "The margin is too large for the page.",
+  placeSignature: () => "Place your signature on at least one page.",
+  noInkFound: () => "No signature was found in this photo. Use a photo of dark ink on plain white paper, filling most of the picture.",
   // Page numbers typed by the user
   documentHasNoPages: () => "The document has no pages.",
   enterPageOrRange: () => "Enter at least one page or range, for example 1-3, 5.",

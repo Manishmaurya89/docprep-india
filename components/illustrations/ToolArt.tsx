@@ -208,6 +208,17 @@ function Scene({ icon, target }: { icon: ToolIcon; target?: string }) {
           <IdCard x={63} y={35} w={23} h={14.5} back stroke={1} />
         </>
       );
+    case "sign":
+      return (
+        <>
+          <Doc x={10} y={8} w={30} h={46} />
+          <path d="M14 46h22" stroke={C.slate} strokeWidth="1.2" strokeDasharray="2 2" />
+          {arrow(43)}
+          <Doc x={58} y={8} w={30} h={46} />
+          <path d="M62 46h22" stroke={C.slate} strokeWidth="1.2" />
+          <path d="M63 44c2-4 3-8.5 5-8.5 1.5 0-.5 7 1.5 7 1.4 0 2.2-3.5 3.4-3.5s.3 3 1.7 3c1 0 1.8-1.4 3.2-1.4" fill="none" stroke={C.blue} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      );
     case "photo-bg":
       return (
         <>

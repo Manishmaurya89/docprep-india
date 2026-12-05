@@ -18,6 +18,7 @@ const MAP: Record<ToolIconName, IconName> = {
   "photo-bg": "photoBg",
   "pdf-compress": "pdfCompress",
   "id-card": "idCard",
+  sign: "signature",
 };
 
 /** The tool's icon on its category's colour. */

@@ -21,7 +21,8 @@ export type ToolIcon =
   | "pdf-image"
   | "photo-bg"
   | "pdf-compress"
-  | "id-card";
+  | "id-card"
+  | "sign";
 
 export interface ToolDefinition {
   slug: string;
@@ -184,6 +185,29 @@ export const TOOLS: readonly ToolDefinition[] = [
     icon: "id-card",
   }),
   tool({
+    slug: "sign-pdf",
+    category: "pdf",
+    keywords: [
+      "sign pdf",
+      "add signature to pdf",
+      "signature on pdf",
+      "put signature",
+      "e-sign",
+      "esign",
+      "electronic signature",
+      "fill and sign",
+      "draw signature",
+      "type signature",
+      "sign document",
+      "sign form",
+      "self attested",
+      "self attest",
+    ],
+    accepts: ["PDF"],
+    processing: "local",
+    icon: "sign",
+  }),
+  tool({
     slug: "pdf-to-image",
     category: "pdf",
     keywords: [
@@ -250,6 +274,7 @@ const TILE_ORDER: ToolSlug[] = [
   "id-card-front-back",
   "pdf-to-image",
   "compress-pdf",
+  "sign-pdf",
   "merge-pdf",
   "split-pdf",
   "organize-pdf",

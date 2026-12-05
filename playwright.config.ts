@@ -50,6 +50,7 @@ export default defineConfig({
         "home",
         "quick-start",
         "id-card",
+        "sign-pdf",
       ),
     },
   ],

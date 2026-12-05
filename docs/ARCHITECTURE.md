@@ -154,6 +154,20 @@ photo or camera frame ──► upright canvas, ≤ ~4 MP
   the page's real size. An optional per-image size limit (JPEG) reuses the
   quality search with a 50% quality floor, then reduces pixels, so text stays
   readable; unreachable limits are reported, not hidden.
+- **Sign PDF** (`pdf/sign-layout.ts`, `signature/ink.ts`, `features/sign-pdf/`):
+  the signature becomes a PNG with a transparent background, cropped to the
+  ink — from pad strokes (kept as points, redrawn as smooth curves), from a
+  typed name in a handwriting font already on the device (nothing is
+  downloaded), or from a photo, where `extractInk` measures the paper's
+  brightness per 48 px block (so shadows do not count as ink), turns
+  darkness into alpha and recolours the ink. People place it on the page as
+  PDF.js shows it; a spot is stored as fractions of that shown page and
+  `imagePlacement` maps it into user space for the crop box and any /Rotate,
+  turning the image so it reads upright. `signPdf` draws one shared image on
+  the chosen pages of the loaded document itself (pdf-lib wraps the existing
+  content in q/Q), so text, forms and bookmarks are kept. A `/ByteRange` in
+  the bytes means an existing digital signature, which any change
+  invalidates; the page warns first. The signature is never stored.
 - **ID card front & back** (`pdf/id-card-layout.ts`, `features/id-card/`):
   each side is cropped and turned in the shared `CropEditor`, then rendered
   by `processImage` as an upright JPEG of at most 300 DPI at its printed size

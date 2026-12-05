@@ -98,6 +98,10 @@ Record failures with: page URL, file used, browser and device, what you saw.
 | [ ] | Compress · `document-5-pages.pdf` | Recommended | Either a small reduction or "No reduction achieved" — never a false claim |
 | [ ] | Compress · `scanned-certificate.pdf` | Maximum | Warning that text stops being selectable; much smaller file |
 | [ ] | Images → PDF · `photo-portrait.jpg`, `photo-phone-rotated.jpg`, `webp-image.webp` | A4, Auto | Each image is shown on its page as it will print; the PDF has 3 pages; the phone photo is upright |
+| [ ] | Sign PDF · `document-5-pages.pdf`, on a phone | Draw a signature with a finger, drag it onto a line, resize it from its corner, **Sign PDF** | The page scrolls when touched outside the signature; the downloaded PDF shows the signature where it was placed, in Adobe Reader and the phone's PDF viewer |
+| [ ] | Sign PDF · a photo of a real signature on paper (in shade on one side) | **Photo**, then **Blue** | Only the ink remains, blue, cropped tightly; no grey patches from the shadow |
+| [ ] | Sign PDF · a PDF with rotated pages (rotate one in Reorder pages first) | Put the signature on the rotated page | Upright on the rotated page, in the place it was put |
+| [ ] | Sign PDF · a digitally signed PDF (e.g. from DigiLocker) | Open it | Warning that its digital signature will show as invalid |
 | [ ] | ID card front & back · phone photos of both sides of a real card | Drag the crop corners to the card's edges on each side, **Real card size**, PDF | One A4 page, front above back; printed on A4 at 100% scale, each side measures 85.6 × 54 mm with a ruler |
 | [ ] | ID card front & back · same | **Large**, JPG, **Black and white** | 1654 × 2339 px grey JPG; both sides as wide as the page margins |
 | [ ] | ID card front & back · drop both photos on the home page | Choose **ID card front & back on one page** | The first photo is the front, the second the back |

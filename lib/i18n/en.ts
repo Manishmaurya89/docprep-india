@@ -125,6 +125,11 @@ export const enUi = {
     "extract-pdf-pages": { title: "Extract PDF pages", summary: "Copy selected pages into a new PDF.", keywords: [] as string[] },
     "organize-pdf": { title: "Reorder, rotate & delete pages", summary: "Preview every page, then reorder, rotate or remove pages.", keywords: [] as string[] },
     "images-to-pdf": { title: "Images to PDF", summary: "Turn photos or scans into one PDF with A4, Letter or image-sized pages.", keywords: [] as string[] },
+    "sign-pdf": {
+      title: "Sign PDF",
+      summary: "Draw, type or photograph your signature and place it on any page of a PDF.",
+      keywords: [] as string[],
+    },
     "id-card-front-back": {
       title: "ID card front & back on one page",
       summary: "Put both sides of Aadhaar, PAN, voter ID or any card on one A4 page, as PDF or JPG.",
@@ -802,6 +807,45 @@ export const enUi = {
     smaller: "Make it smaller for a KB limit",
     smallerText: "Opens the compress tool with this file.",
   },
+
+  signPdf: {
+    signatureTitle: "Your signature",
+    signatureText: "Made on this device and never saved.",
+    modeLegend: "Make it by",
+    modes: { draw: "Drawing", type: "Typing", photo: "Photo" },
+    padLabel: "Signature pad: draw your signature here with a finger, stylus or mouse",
+    padHint: "Sign here",
+    undo: "Undo",
+    clear: "Clear",
+    nameLabel: "Your name",
+    nameHint: "Written in a handwriting-style font that is already on your device.",
+    nameSample: "Your Name",
+    photoTitle: "Choose a photo of your signature",
+    photoText: "Sign with a dark pen on plain white paper and take the photo from above. The paper is removed, leaving only the ink.",
+    finding: "Finding your signature…",
+    inkLegend: "Ink colour",
+    inks: { black: "Black", blue: "Blue" },
+    previewAlt: "Your signature",
+    placeTitle: "Place it",
+    placeText: "Drag the signature to move it, and its round corner to resize it.",
+    boxLabel: (page: number) => `Your signature on page ${page}`,
+    boxHelp: "With the keyboard: focus the signature, then use the arrow keys to move it and Shift + arrow keys to resize it.",
+    pageOf: (page: number, count: number) => `Page ${page} of ${count}`,
+    previous: "Previous page",
+    next: "Next page",
+    addHere: "Put it on this page",
+    removeHere: "Remove from this page",
+    addEvery: "Put it on every page",
+    placedOn: (count: number, pages: string): string => (count === 1 ? `On page ${pages}.` : `On pages ${pages}.`),
+    notPlaced: "Not on any page yet.",
+    needSignature: "Make your signature to place it.",
+    signedWarning:
+      "This PDF carries a digital signature, for example from DigiLocker or the office that issued it. Adding your signature changes the file, so that digital signature will then show as invalid. Sign it only if the place you send it to accepts that.",
+    button: "Sign PDF",
+    running: "Signing…",
+    resultTitle: "Signed PDF",
+    signedPreview: (page: number) => `Page ${page} with your signature`,
+  },
 };
 
 export type UiMessages = typeof enUi;
@@ -855,6 +899,7 @@ export const enPages = {
       "organize-pdf": "Rearrange, Rotate & Delete PDF Pages – Free",
       "images-to-pdf": "JPG to PDF – Combine Photos into One PDF, Free",
       "id-card-front-back": "Aadhaar Front & Back on One Page – ID Card Print, Free",
+      "sign-pdf": "Sign PDF Online – Draw, Type or Upload Your Signature, Free",
       "pdf-to-image": "PDF to JPG & PNG – Convert PDF Pages to Images, Free",
       "photo-background": "Change Photo Background to White, Blue or Red – Live Camera, Free, No Upload",
     },
@@ -1003,6 +1048,12 @@ export const enPages = {
     "images-to-pdf": [
       "Phone photos are rotated upright automatically. WebP images are converted because PDF does not support them.",
       "JPEG and PNG images are embedded without re-compressing, so quality is kept. Use [Compress PDF](/tools/compress-pdf) afterwards if the file is too large.",
+    ],
+    "sign-pdf": [
+      "Your signature is made and placed on this device. It is never uploaded or saved: close the page and it is gone.",
+      "This puts a picture of your signature on the page, like signing a printout. It is not a digital signature certificate (DSC) or Aadhaar eSign, which some filings, such as company or tax returns, ask for.",
+      "For a photo, sign with a dark pen on plain white paper, let the signature fill most of the picture and avoid shadows. Choose the ink colour your form asks for; blue is common for bank forms.",
+      "To sign a photo or scan, turn it into a PDF first with [Images to PDF](/tools/images-to-pdf). Need the signed PDF under a size limit? Use [Compress PDF](/tools/compress-pdf).",
     ],
     "id-card-front-back": [
       "Photograph each side from straight above, on a dark table, in good light. Then drag the crop corners to the edges of the card.",
