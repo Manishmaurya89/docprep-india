@@ -22,7 +22,8 @@ export type ToolIcon =
   | "photo-bg"
   | "pdf-compress"
   | "id-card"
-  | "sign";
+  | "sign"
+  | "watermark";
 
 export interface ToolDefinition {
   slug: string;
@@ -208,6 +209,29 @@ export const TOOLS: readonly ToolDefinition[] = [
     icon: "sign",
   }),
   tool({
+    slug: "watermark",
+    category: "image",
+    keywords: [
+      "watermark",
+      "add watermark",
+      "watermark aadhaar",
+      "watermark pdf",
+      "watermark photo",
+      "aadhaar copy",
+      "only for kyc",
+      "for kyc purpose only",
+      "kyc",
+      "pan card copy",
+      "id proof copy",
+      "self attested copy",
+      "misuse",
+      "stamp text",
+    ],
+    accepts: ["JPEG", "PNG", "WebP", "PDF"],
+    processing: "local",
+    icon: "watermark",
+  }),
+  tool({
     slug: "pdf-to-image",
     category: "pdf",
     keywords: [
@@ -272,6 +296,7 @@ const TILE_ORDER: ToolSlug[] = [
   "convert-image",
   "images-to-pdf",
   "id-card-front-back",
+  "watermark",
   "pdf-to-image",
   "compress-pdf",
   "sign-pdf",

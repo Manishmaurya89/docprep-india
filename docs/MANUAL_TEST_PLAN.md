@@ -104,6 +104,10 @@ Record failures with: page URL, file used, browser and device, what you saw.
 | [ ] | Sign PDF · a digitally signed PDF (e.g. from DigiLocker) | Open it | Warning that its digital signature will show as invalid |
 | [ ] | ID card front & back · phone photos of both sides of a real card | Drag the crop corners to the card's edges on each side, **Real card size**, PDF | One A4 page, front above back; printed on A4 at 100% scale, each side measures 85.6 × 54 mm with a ruler |
 | [ ] | ID card front & back · same | **Large**, JPG, **Black and white** | 1654 × 2339 px grey JPG; both sides as wide as the page margins |
+| [ ] | Watermark · a phone photo of a real card | Type "Only for KYC at SBI", keep the date, **Download JPG** | Words and today's date tilted across the whole card, readable on both light and dark parts; the card's own details still readable; photo not turned sideways |
+| [ ] | Watermark · a Hindi page with a Devanagari phrase, on a phone | Choose a Hindi quick phrase | The stamp shows proper Devanagari (joined letters, matras in place) |
+| [ ] | Watermark · `document-5-pages.pdf` with one rotated page | **Burn it into the pages**, **Once, in the middle** | Every page has one stamp in the middle, rising to the right as seen, also on the rotated page; text can no longer be selected |
+| [ ] | Watermark · a password-protected e-Aadhaar PDF | Open it | A note links to PDF to JPG; after converting there, watermarking the JPG works |
 | [ ] | ID card front & back · drop both photos on the home page | Choose **ID card front & back on one page** | The first photo is the front, the second the back |
 | [ ] | Images → PDF · `certificate-scan-a4.jpg` + `large-photo-12mp.jpg` | Drag the second page onto the first (mouse, or the ⠿ grip with a finger); then rotate a page | Previews swap and show "Page 1 / Page 2"; rotation shows immediately; the PDF follows exactly what you see |
 | [ ] | PDF → JPG/PNG · `document-5-pages.pdf` | Defaults (JPG, Standard) | 5 images of 1240 × 1754 px at 150 DPI, each downloadable, plus a ZIP named `document-5-pages-jpg.zip` |

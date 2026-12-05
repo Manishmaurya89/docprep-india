@@ -12,6 +12,11 @@ export interface RasterizeOptions {
   quality: number;
   signal?: AbortSignal;
   onProgress?: (done: number, total: number) => void;
+  /**
+   * Draws on each page after it is rendered, before it is saved. `shown` is
+   * the page's size in points as it is shown; `scale` is canvas pixels per point.
+   */
+  drawOver?: (ctx: CanvasRenderingContext2D, shown: { width: number; height: number }, scale: number) => void;
 }
 
 function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Uint8Array> {
@@ -41,6 +46,11 @@ export async function rasterizePdf(bytes: Uint8Array, options: RasterizeOptions)
       canvas.width = Math.max(1, Math.floor(viewport.width));
       canvas.height = Math.max(1, Math.floor(viewport.height));
       await page.render({ canvas, viewport, background: "#ffffff" }).promise;
+      if (options.drawOver) {
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new ProcessingError("out-of-memory");
+        options.drawOver(ctx, { width: pointsViewport.width, height: pointsViewport.height }, canvas.width / pointsViewport.width);
+      }
       const jpeg = await canvasToJpeg(canvas, options.quality);
       canvas.width = 0;
       canvas.height = 0;

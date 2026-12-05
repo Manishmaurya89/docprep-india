@@ -177,6 +177,24 @@ photo or camera frame ──► upright canvas, ≤ ~4 MP
   PDF is one page drawn with `imagesOnOnePage`; the JPG (and the preview of
   either) is drawn on a 200 DPI canvas (1654 × 2339 px), verified and given
   its DPI, so it prints at A4. Re-encoding removes the photos' EXIF data.
+- **Watermark ID copies** (`watermark/layout.ts`, `features/watermark/`):
+  the label (the words, then an optional dd-mm-yyyy date line) is measured in
+  ems with the device's own bold system font, so Hindi works and nothing is
+  downloaded. `layoutWatermark` works on the page as shown (y down): the font
+  size is a share of √(width × height), so the result looks the same at any
+  resolution, shrunk until the 30°-tilted label fits; "across the page" tiles
+  copies in staggered rows from the page centre (at most `MAX_COPIES`),
+  "once" puts one large copy in the middle. The same layout drives the
+  canvas preview, photos (drawn into the pixels at full size, or the
+  largest a phone canvas allows; JPEG unless the photo has transparency;
+  verified; DPI kept; no EXIF) and PDFs. `watermarkPdf` embeds the label once
+  as a PNG with its strength baked into the alpha and draws it on every page
+  of the loaded document, mapping centres through `toUserSpace` and adding
+  the page's /Rotate to the tilt. "Burn it into the pages" instead renders
+  each page with `rasterizePdf` (150 DPI) and draws the label on the canvas
+  through its `drawOver` hook. Locked PDFs are refused by `loadPdf`; the page
+  points to PDF to JPG, which can open them with a password. The words are
+  never stored.
 
 ### 4.4 Photo & signature maker
 

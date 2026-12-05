@@ -219,6 +219,18 @@ function Scene({ icon, target }: { icon: ToolIcon; target?: string }) {
           <path d="M63 44c2-4 3-8.5 5-8.5 1.5 0-.5 7 1.5 7 1.4 0 2.2-3.5 3.4-3.5s.3 3 1.7 3c1 0 1.8-1.4 3.2-1.4" fill="none" stroke={C.blue} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </>
       );
+    case "watermark":
+      return (
+        <>
+          {/* A card becomes the same card with "only for KYC" lines across it. */}
+          <IdCard x={6} y={20} w={34} h={22} />
+          {arrow(43)}
+          <IdCard x={57} y={20} w={34} h={22} />
+          <g stroke={C.red} strokeWidth="2" strokeLinecap="round" opacity="0.8">
+            <path d="M58 39l15-8.5M75 29.5l14-8M60 46l14-8M76 37l13-7.5M57 31.5l11-6.3" />
+          </g>
+        </>
+      );
     case "photo-bg":
       return (
         <>

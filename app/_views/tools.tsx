@@ -16,6 +16,7 @@ import { ResizeTool } from "@/features/image-tools/ResizeTool";
 import { CompressPdfTool } from "@/features/pdf-tools/CompressPdfTool";
 import { IdCardTool } from "@/features/id-card/IdCardTool";
 import { SignPdfTool } from "@/features/sign-pdf/SignPdfTool";
+import { WatermarkTool } from "@/features/watermark/WatermarkTool";
 import { ExtractTool } from "@/features/pdf-tools/ExtractTool";
 import { ImagesToPdfTool } from "@/features/pdf-tools/ImagesToPdfTool";
 import { MergeTool } from "@/features/pdf-tools/MergeTool";
@@ -162,6 +163,14 @@ export function SignPdfPage({ locale }: { locale: Locale }) {
   return (
     <ToolShell tool={getTool("sign-pdf")} locale={locale}>
       <SignPdfTool />
+    </ToolShell>
+  );
+}
+
+export function WatermarkPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("watermark")} locale={locale}>
+      <WatermarkTool />
     </ToolShell>
   );
 }

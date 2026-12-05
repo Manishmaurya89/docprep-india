@@ -12,8 +12,8 @@ export type Suggestion =
   | { problem: "empty" };
 
 /** Most common jobs first. */
-const ONE_IMAGE: ToolSlug[] = ["compress-image", "resize-image", "photo-background", "photo-signature", "crop-rotate-image", "convert-image", "images-to-pdf", "id-card-front-back"];
-const ONE_PDF: ToolSlug[] = ["compress-pdf", "sign-pdf", "pdf-to-image", "organize-pdf", "split-pdf", "extract-pdf-pages", "merge-pdf"];
+const ONE_IMAGE: ToolSlug[] = ["compress-image", "resize-image", "photo-background", "photo-signature", "crop-rotate-image", "convert-image", "images-to-pdf", "id-card-front-back", "watermark"];
+const ONE_PDF: ToolSlug[] = ["compress-pdf", "sign-pdf", "watermark", "pdf-to-image", "organize-pdf", "split-pdf", "extract-pdf-pages", "merge-pdf"];
 /** Tools that take several files at once. Two photos are often the two sides of a card. */
 const TWO_IMAGES: ToolSlug[] = ["id-card-front-back", "images-to-pdf"];
 const MANY_IMAGES: ToolSlug[] = ["images-to-pdf"];

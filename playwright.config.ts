@@ -51,6 +51,7 @@ export default defineConfig({
         "quick-start",
         "id-card",
         "sign-pdf",
+        "watermark",
       ),
     },
   ],

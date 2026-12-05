@@ -5,7 +5,8 @@ import { LIMITS } from "../limits";
 import { declaresEncryption } from "./encryption";
 import { type PageLayoutOptions, layoutImagePage } from "./page-layout";
 import { type PageRange, formatRange, rangePageCount } from "./page-ranges";
-import { type PageFrame, type SignatureSpot, imagePlacement, normalizeRotation } from "./sign-layout";
+import { type LabelBox, type WatermarkOptions, layoutWatermark } from "../watermark/layout";
+import { type PageFrame, type SignatureSpot, imagePlacement, normalizeRotation, shownSize, toUserSpace } from "./sign-layout";
 
 /**
  * PDF operations built on pdf-lib. All functions take and return bytes so they
@@ -266,6 +267,47 @@ export async function signPdf(
     const page = pages[pageIndex]!;
     const { rotate, ...box } = imagePlacement(pageFrame(page), spot, aspect);
     page.drawImage(image, { ...box, rotate: degrees(rotate) });
+  }
+  return saveVerified(doc, pages.length);
+}
+
+export interface WatermarkStamp {
+  /** The label as a PNG: its ink, at the strength chosen, on a transparent background. */
+  png: Uint8Array;
+  /** The label's size in ems (multiples of its font size). */
+  box: LabelBox;
+}
+
+/**
+ * Stamps a tilted label across every page, on top of what is there, laid out
+ * on each page as it is shown (its /Rotate included). The label is one image
+ * shared by all pages; text, links and form fields stay as they were.
+ */
+export async function watermarkPdf(bytes: Uint8Array, stamp: WatermarkStamp, options: WatermarkOptions): Promise<PdfOutput> {
+  const doc = await loadPdf(bytes);
+  const image = await doc.embedPng(stamp.png);
+  const pages = doc.getPages();
+  for (const page of pages) {
+    const frame = pageFrame(page);
+    const shown = shownSize(frame);
+    const layout = layoutWatermark(shown, stamp.box, options);
+    // Tilted as seen, so the page's clockwise /Rotate is added to the counter-clockwise tilt.
+    const turn = layout.angle + frame.rotation;
+    const cos = Math.cos((turn * Math.PI) / 180);
+    const sin = Math.sin((turn * Math.PI) / 180);
+    const halfW = layout.width / 2;
+    const halfH = layout.height / 2;
+    for (const centre of layout.centres) {
+      const at = toUserSpace(frame, centre.x / shown.width, centre.y / shown.height);
+      // drawImage turns the image about its bottom-left corner, so start from where that corner lands.
+      page.drawImage(image, {
+        x: at.x - (halfW * cos - halfH * sin),
+        y: at.y - (halfW * sin + halfH * cos),
+        width: layout.width,
+        height: layout.height,
+        rotate: degrees(turn),
+      });
+    }
   }
   return saveVerified(doc, pages.length);
 }

@@ -19,6 +19,7 @@ const MAP: Record<ToolIconName, IconName> = {
   "pdf-compress": "pdfCompress",
   "id-card": "idCard",
   sign: "signature",
+  watermark: "watermark",
 };
 
 /** The tool's icon on its category's colour. */
