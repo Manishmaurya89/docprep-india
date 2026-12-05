@@ -8,6 +8,7 @@ import { SegmentedControl, TextField } from "@/components/ui/Field";
 import { DownloadButton } from "@/components/workspace/DownloadButton";
 import { ErrorMessage } from "@/components/workspace/ErrorMessage";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
+import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import { ProcessingError, errorText } from "@/lib/file-processing/errors";
 import { useI18n } from "@/lib/i18n/client";
@@ -27,6 +28,7 @@ export function SplitTool() {
   const job = useProcessingJob<{ parts: SplitPart[]; zip: Blob | null }>();
   const { reset } = job;
   const input = usePdfInput(reset);
+  useHandOff("split-pdf", input.select);
   const { pdf } = input;
   const [mode, setMode] = useState<Mode>("ranges");
   const [ranges, setRanges] = useState("");

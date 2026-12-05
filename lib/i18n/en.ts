@@ -84,6 +84,9 @@ export const enUi = {
     placeholder: 'Search tools — try "50 KB", "merge", "signature"',
     found: (count: number) => `${count} tool${s(count)} found`,
     noMatch: (query: string) => `No tool matches “${query}”. Try a task such as “resize”, “compress” or “PDF”.`,
+    yours: "Your tools",
+    all: "All tools",
+    keys: { move: "move", open: "open", close: "close" },
   },
 
   share: {
@@ -135,6 +138,38 @@ export const enUi = {
   },
 
   dropzone: { chooseFile: "Choose file", chooseFiles: "Choose files", local: "Opened on your device — not uploaded" },
+
+  /** The home page's drop zone, which suggests tools for the files given to it. */
+  quickStart: {
+    label: "Start with your file",
+    title: "Drop a photo or PDF here",
+    text: "We will show the tools that can work on it.",
+    paste: "or paste",
+    reading: "Checking the file…",
+    photos: (count: number) => (count === 1 ? "1 photo" : `${count} photos`),
+    pdfs: (count: number) => (count === 1 ? "1 PDF" : `${count} PDFs`),
+    question: (count: number): string => (count === 1 ? "What do you want to do with it?" : "What do you want to do with them?"),
+    oneAtATime: {
+      image: "The other photo tools work on one photo at a time.",
+      pdf: "The other PDF tools work on one PDF at a time.",
+    },
+    mixed: "Choose photos or PDFs, not both at once.",
+    unsupported: (name: string) => `“${name}” is not a photo or PDF that these tools can open.`,
+  },
+
+  /** Starred and recently opened tools, kept only in this browser (lib/tools/my-tools.ts). */
+  myTools: {
+    title: "Your tools",
+    starred: "Starred",
+    recent: "Opened recently",
+    clear: "Clear",
+    clearLabel: "Clear your tools from this browser",
+    star: "Add to your tools",
+    savedHere: "Saved only in this browser",
+    clearAll: "Clear saved tools",
+    cleared: "Cleared. Nothing is saved now.",
+    nothingSaved: "Nothing is saved right now.",
+  },
 
   list: {
     moveUp: (name: string) => `Move ${name} up`,
@@ -722,7 +757,7 @@ export const enUi = {
     another: "Use another photo",
     resultAlt: "Your photo with the new background",
     originalAlt: "Your original photo",
-    handoffReady: "Your photo with the new background is waiting. Enter the size your form asks for, then select Apply: the photo will be filled in.",
+    handoffReady: "Your photo is waiting. Enter the size your form asks for, then select Apply: the photo will be filled in.",
   },
 };
 
@@ -795,7 +830,7 @@ export const enPages = {
     items: {
       device: { title: "Files never leave your device", text: "Processed in your browser, not on a server" },
       uploads: { title: "No uploads", text: "This site has no upload endpoint at all" },
-      account: { title: "No sign-up or login", text: "Nothing to register, nothing stored" },
+      account: { title: "No sign-up or login", text: "Nothing to register, no account" },
       free: { title: "Free, no watermark", text: "Your file is exactly what you download" },
     },
     check: "How you can check this yourself",
@@ -821,6 +856,8 @@ export const enPages = {
   home: {
     badge: "Free · Private · No sign-up",
     heading: "Edit your photos and PDFs, right in your browser",
+    /** Part of `heading` shown with a highlighter mark. */
+    headingMark: "right in your browser",
     intro: "Compress, resize, crop, convert, merge and split — free, on your phone or computer. Nothing is uploaded and there is nothing to install.",
     toolFilter: "Show tools",
     newBadge: "New",
@@ -870,7 +907,7 @@ export const enPages = {
     privacyLink: "Read exactly how your files are handled, and how to check it yourself",
   },
 
-  toolsPage: { title: "All tools", description: "Every tool processes files on your device." },
+  toolsPage: { title: "All tools", description: "Every tool processes files on your device.", count: (count: number) => `${count} tool${s(count)}` },
 
   /** "Good to know" notes under each tool. `[label](/path)` is a link. */
   notes: {
@@ -973,7 +1010,9 @@ export const enPages = {
       "Image work runs in a background thread (a Web Worker) of this page, or on the page itself if your browser does not support that. PDF previews are drawn by PDF.js, also inside your browser. Change photo background finds the person and the face with small AI models that also run inside your browser; its live photo uses your camera only after your browser asks you, only on that page, and the camera picture is never recorded or sent.",
     storage: "What is kept in your browser",
     memoryOnly: "Files are held in memory only while the page is open. They are not written to browser storage, and closing or reloading the tab discards them.",
-    noStorage: "Nothing else is saved in your browser: no cookies, no local storage, no settings.",
+    storedTools: (key: string) =>
+      `To show “Your tools”, this browser keeps the names of the tools you starred or opened last (such as “merge-pdf”) in local storage, under \`${key}\`. It never holds files, file names or anything you type, and it is never sent anywhere.`,
+    noOtherStorage: "Nothing else is saved in your browser: no cookies and no settings. The language comes only from the page address (/hi).",
     network: "What the site downloads",
     networkUse: {
       pages: { what: "Pages, scripts and styles for this site", when: "When you open a page" },

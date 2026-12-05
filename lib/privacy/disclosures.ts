@@ -1,4 +1,5 @@
 import { enPages } from "@/lib/i18n/en";
+import { MY_TOOLS_KEY } from "@/lib/tools/my-tools";
 import { TOOLS, type ProcessingLocation, type ToolDefinition } from "@/lib/tools/registry";
 
 /**
@@ -8,14 +9,21 @@ import { TOOLS, type ProcessingLocation, type ToolDefinition } from "@/lib/tools
 export const PROCESSING_LABELS: Record<ProcessingLocation, { badge: string; description: string }> = enPages.privacy.processing;
 
 export interface StoredItem {
-  name: string;
-  location: string;
+  /** The storage key. */
+  key: string;
+  location: "localStorage";
+  /** What it holds, in plain words (the privacy page uses the dictionaries' wording). */
   contents: string;
-  purpose: string;
+  includesFileData: false;
 }
 
-/** Everything persisted in the browser. Currently nothing; files are never persisted. */
-export const BROWSER_STORAGE: readonly StoredItem[] = [];
+/**
+ * Everything persisted in the browser. Files are never persisted: only the
+ * names of starred and recently opened tools, for "Your tools".
+ */
+export const BROWSER_STORAGE: readonly StoredItem[] = [
+  { key: MY_TOOLS_KEY, location: "localStorage", contents: "Slugs of starred and recently opened tools (lib/tools/my-tools.ts)", includesFileData: false },
+];
 
 export interface NetworkUse {
   /** Key of the description in the dictionaries (`privacy.networkUse`). */

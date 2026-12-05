@@ -9,6 +9,7 @@ import { Slider } from "@/components/ui/Slider";
 import { ErrorMessage } from "@/components/workspace/ErrorMessage";
 import { ImagePreview } from "@/components/workspace/ImagePreview";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
+import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import { FORMAT_LABELS, type ImageFormat } from "@/lib/file-processing/detect";
 import { formatBytes, formatDimensions } from "@/lib/file-processing/format";
@@ -27,6 +28,7 @@ export function ConvertTool({ initialFormat }: { initialFormat?: ImageFormat }) 
   const job = useProcessingJob<ImageToolResult>();
   const { reset } = job;
   const input = useImageInput(reset);
+  useHandOff("convert-image", input.select);
   const { image } = input;
   const [format, setFormat] = useState<ImageFormat | null>(initialFormat ?? null);
   const [quality, setQuality] = useState(92);

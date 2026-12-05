@@ -9,6 +9,7 @@ import { Slider } from "@/components/ui/Slider";
 import { ErrorMessage } from "@/components/workspace/ErrorMessage";
 import { ImagePreview } from "@/components/workspace/ImagePreview";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
+import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import type { ImageFormat } from "@/lib/file-processing/detect";
 import { ProcessingError } from "@/lib/file-processing/errors";
@@ -30,6 +31,7 @@ export function ResizeTool({ initialWidth, initialHeight }: { initialWidth?: num
   const job = useProcessingJob<ImageToolResult>();
   const { reset } = job;
   const input = useImageInput(reset);
+  useHandOff("resize-image", input.select);
   const { image } = input;
 
   const [mode, setMode] = useState<Mode>("pixels");

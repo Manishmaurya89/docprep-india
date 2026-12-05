@@ -7,6 +7,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { cn } from "@/components/ui/cn";
 import { ErrorMessage } from "@/components/workspace/ErrorMessage";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
+import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import { outputName } from "@/lib/file-processing/filenames";
 import type { PageRotation, PdfOutput } from "@/lib/file-processing/pdf/operations";
@@ -35,6 +36,7 @@ export function OrganizeTool() {
   const [pages, setPages] = useState<PageState[]>([]);
   const [announcement, setAnnouncement] = useState("");
   const input = usePdfInput(reset);
+  useHandOff("organize-pdf", input.select);
   const { pdf } = input;
   const preview = usePdfDocument(pdf?.bytes ?? null);
 

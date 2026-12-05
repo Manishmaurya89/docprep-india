@@ -73,7 +73,8 @@ test("every tool page shows the privacy banner and the home page shows the promi
     await expect(strip.getByText(promise)).toBeVisible();
   }
   await page.goto("/privacy");
-  await expect(page.getByTestId("no-storage")).toContainText("no cookies, no local storage");
+  await expect(page.getByTestId("stored-tools")).toContainText("It never holds files, file names or anything you type, and it is never sent anywhere.");
+  await expect(page.getByTestId("no-other-storage")).toContainText("no cookies and no settings");
 });
 
 test("the server refuses every request that could carry data", async ({ request }) => {

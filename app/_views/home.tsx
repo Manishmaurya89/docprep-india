@@ -5,9 +5,12 @@ import { PrivacyFlow } from "@/components/illustrations/PrivacyFlow";
 import { ChooseArt, DownloadArt, PrepareArt } from "@/components/illustrations/StepArt";
 import { ToolArt } from "@/components/illustrations/ToolArt";
 import { type UseCase, UseCaseArt } from "@/components/illustrations/UseCaseArt";
+import { CATEGORY_TONE } from "@/components/layout/category-tone";
+import { MyToolsRow } from "@/components/layout/MyTools";
+import { QuickStart } from "@/components/layout/QuickStart";
 import { ToolGrid } from "@/components/layout/ToolGrid";
-import { ToolSearch } from "@/components/layout/ToolSearch";
 import { TrustStrip } from "@/components/layout/TrustStrip";
+import { cn } from "@/components/ui/cn";
 import { Icon } from "@/components/ui/icons";
 import { getMessages, i18n } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
@@ -21,10 +24,13 @@ const NEW_TOOLS = new Set(["photo-background"]);
 
 function ToolTile({ tool, newLabel }: { tool: ToolDefinition; newLabel: string }) {
   return (
-    <Link href={tool.href} className="lift group relative flex h-full flex-col gap-2 rounded-xl border border-border bg-surface p-3 hover:border-accent/50 sm:p-4">
-      <ToolArt icon={tool.icon} className="h-14 w-auto self-start sm:h-16" />
-      <span className="leading-snug font-semibold text-fg group-hover:text-accent">{tool.title}</span>
-      <span className="hidden text-sm text-fg-muted sm:block">{tool.summary}</span>
+    <Link href={tool.href} className="lift group relative flex h-full flex-col gap-2.5 rounded-xl border border-border bg-surface p-2.5 hover:border-accent/50 sm:p-3">
+      {/* The picture sits on its category's colour: mint for photos, coral for PDFs. */}
+      <span className={cn("flex items-center rounded-lg px-2.5 py-2", CATEGORY_TONE[tool.category].soft)}>
+        <ToolArt icon={tool.icon} className="h-14 w-auto sm:h-16" />
+      </span>
+      <span className="px-0.5 leading-snug font-semibold text-fg group-hover:text-accent">{tool.title}</span>
+      <span className="hidden px-0.5 text-sm text-fg-muted sm:block">{tool.summary}</span>
       {/* After the title in reading order (so the link reads "Change photo background … New"), shown in the corner. */}
       {NEW_TOOLS.has(tool.slug) ? (
         <span className="absolute top-2.5 right-2.5 rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">{newLabel}</span>
@@ -42,6 +48,19 @@ const USE_CASES: { id: UseCase; links: string[] }[] = [
   { id: "insurance", links: ["/tools/images-to-pdf", "/tools/merge-pdf"] },
   { id: "office", links: ["/tools/split-pdf", "/tools/organize-pdf", "/tools/convert-image"] },
 ];
+
+/** `text` with its `mark` part shown under a highlighter stroke. */
+function MarkedHeading({ text, mark }: { text: string; mark: string }) {
+  const at = text.indexOf(mark);
+  if (!mark || at === -1) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="marker">{mark}</span>
+      {text.slice(at + mark.length)}
+    </>
+  );
+}
 
 const STEPS = [
   { id: "choose", art: <ChooseArt /> },
@@ -66,21 +85,20 @@ export function HomePage({ locale }: { locale: Locale }) {
   return (
     <div>
       {/* The tools come first: open the page, pick a tool, start editing. */}
-      <section aria-labelledby="home-heading" className="mx-auto max-w-6xl px-4 pt-8 pb-10 sm:px-6 lg:pt-12">
+      <section aria-labelledby="home-heading" className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-8 lg:pt-12">
         <div className="mx-auto max-w-3xl space-y-4 text-center">
           <p className="inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1 text-sm font-medium text-success">
             <Icon name="shield" className="h-4 w-4" />
             {h.badge}
           </p>
-          <h1 id="home-heading" className="text-3xl font-semibold tracking-tight text-fg sm:text-[2.6rem] sm:leading-[1.15]">
-            {h.heading}
+          <h1 id="home-heading" className="text-[2rem] leading-[1.12] font-bold tracking-tight text-fg sm:text-5xl">
+            <MarkedHeading text={h.heading} mark={h.headingMark} />
           </h1>
           <p className="mx-auto max-w-2xl text-base text-fg-muted sm:text-lg">{h.intro}</p>
-          <div className="mx-auto max-w-xl text-left">
-            <ToolSearch />
-          </div>
+          <QuickStart />
+          <MyToolsRow />
         </div>
-        <div className="mt-8">
+        <div className="mt-6 sm:mt-8">
           <ToolGrid items={tiles} labels={{ filter: h.toolFilter, all: t.layout.nav.tools, image: t.categories.image, pdf: t.categories.pdf }} />
         </div>
       </section>

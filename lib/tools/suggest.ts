@@ -1,0 +1,30 @@
+import { type DetectedFormat, isImageFormat } from "@/lib/file-processing/detect";
+import type { ToolSlug } from "./registry";
+
+/**
+ * Which tools to offer for files dropped on the home page. Formats come from
+ * the files' bytes (lib/file-processing/detect.ts), never from their names.
+ */
+export type Suggestion =
+  | { kind: "image" | "pdf"; count: number; tools: ToolSlug[]; oneAtATime: boolean }
+  | { problem: "unsupported"; index: number; format: DetectedFormat }
+  | { problem: "mixed" }
+  | { problem: "empty" };
+
+/** Most common jobs first. */
+const ONE_IMAGE: ToolSlug[] = ["compress-image", "resize-image", "photo-background", "photo-signature", "crop-rotate-image", "convert-image", "images-to-pdf"];
+const ONE_PDF: ToolSlug[] = ["compress-pdf", "pdf-to-image", "organize-pdf", "split-pdf", "extract-pdf-pages", "merge-pdf"];
+/** Tools that take several files at once. */
+const MANY_IMAGES: ToolSlug[] = ["images-to-pdf"];
+const MANY_PDFS: ToolSlug[] = ["merge-pdf"];
+
+export function suggestTools(formats: readonly DetectedFormat[]): Suggestion {
+  if (formats.length === 0) return { problem: "empty" };
+  const unsupported = formats.findIndex((format) => format !== "pdf" && !isImageFormat(format));
+  if (unsupported !== -1) return { problem: "unsupported", index: unsupported, format: formats[unsupported]! };
+  const pdfs = formats.filter((format) => format === "pdf").length;
+  if (pdfs > 0 && pdfs < formats.length) return { problem: "mixed" };
+  const count = formats.length;
+  if (pdfs) return { kind: "pdf", count, tools: count === 1 ? ONE_PDF : MANY_PDFS, oneAtATime: count > 1 };
+  return { kind: "image", count, tools: count === 1 ? ONE_IMAGE : MANY_IMAGES, oneAtATime: count > 1 };
+}

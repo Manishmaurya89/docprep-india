@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CATEGORY_TONE } from "@/components/layout/category-tone";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ToolCard } from "@/components/layout/ToolCard";
 import { ToolSearch } from "@/components/layout/ToolSearch";
@@ -52,11 +53,17 @@ export function ToolsIndexPage({ locale }: { locale: Locale }) {
         <div className="max-w-xl">
           <ToolSearch size="md" />
         </div>
-        {ORDER.map((category) => (
+        {ORDER.map((category, index) => (
           <section key={category} id={category} aria-labelledby={`${category}-heading`} className="scroll-mt-20 space-y-3">
-            <h2 id={`${category}-heading`} className="text-lg font-semibold text-fg">
-              {t.categories[category]}
-            </h2>
+            <div className="flex items-baseline gap-3">
+              <span aria-hidden="true" className={`rounded-md px-2 py-0.5 font-mono text-sm font-semibold ${CATEGORY_TONE[category].soft} ${CATEGORY_TONE[category].ink}`}>
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <h2 id={`${category}-heading`} className="text-xl font-bold text-fg">
+                {t.categories[category]}
+              </h2>
+              <span className="text-sm text-fg-subtle">{t.toolsPage.count(toolsByCategory(category).length)}</span>
+            </div>
             <ul className="grid gap-3 md:grid-cols-2">
               {toolsByCategory(category).map((tool) => (
                 <li key={tool.slug}>

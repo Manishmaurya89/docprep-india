@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { TOOLS } from "@/lib/tools/registry";
+import { suggestTools } from "@/lib/tools/suggest";
+
+const accepting = (format: string) =>
+  TOOLS.filter((tool) => tool.accepts.includes(format))
+    .map((tool) => tool.slug)
+    .sort();
+
+describe("tools suggested for files dropped on the home page", () => {
+  it("offers every tool that opens a photo, most common jobs first", () => {
+    const result = suggestTools(["jpeg"]);
+    expect(result).toMatchObject({ kind: "image", count: 1, oneAtATime: false });
+    if (!("tools" in result)) throw new Error("expected tools");
+    expect(result.tools[0]).toBe("compress-image");
+    expect([...result.tools].sort()).toEqual(accepting("JPEG"));
+    expect(suggestTools(["png"])).toEqual(result);
+    expect(suggestTools(["webp"])).toEqual(result);
+  });
+
+  it("offers every tool that opens a PDF", () => {
+    const result = suggestTools(["pdf"]);
+    if (!("tools" in result)) throw new Error("expected tools");
+    expect(result.tools[0]).toBe("compress-pdf");
+    expect([...result.tools].sort()).toEqual(accepting("PDF"));
+  });
+
+  it("offers the tools that take several files for several files", () => {
+    expect(suggestTools(["jpeg", "png", "webp"])).toEqual({ kind: "image", count: 3, tools: ["images-to-pdf"], oneAtATime: true });
+    expect(suggestTools(["pdf", "pdf"])).toEqual({ kind: "pdf", count: 2, tools: ["merge-pdf"], oneAtATime: true });
+  });
+
+  it("explains files it cannot use", () => {
+    expect(suggestTools(["jpeg", "heic"])).toEqual({ problem: "unsupported", index: 1, format: "heic" });
+    expect(suggestTools(["unknown"])).toEqual({ problem: "unsupported", index: 0, format: "unknown" });
+    expect(suggestTools(["jpeg", "pdf"])).toEqual({ problem: "mixed" });
+    expect(suggestTools([])).toEqual({ problem: "empty" });
+  });
+});

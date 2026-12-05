@@ -30,10 +30,11 @@ export function ToolGrid({ items, labels }: { items: ToolGridItem[]; labels: Rec
             aria-pressed={filter === id}
             onClick={() => setFilter(id)}
             className={cn(
-              "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+              "inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
               filter === id ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface text-fg-muted hover:border-accent/50 hover:text-fg",
             )}
           >
+            {id === "all" ? null : <span aria-hidden="true" className={cn("h-2.5 w-2.5 rounded-full border border-surface", id === "image" ? "bg-cat-image-ink" : "bg-cat-pdf-ink")} />}
             {labels[id]}
           </button>
         ))}

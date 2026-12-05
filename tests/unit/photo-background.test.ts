@@ -15,7 +15,7 @@ import {
   prominentFaces,
 } from "@/lib/file-processing/background/framing";
 import { blendMasks, boxBlur, coverage, guidedFilter, luminance, maskToRgba, resizeMask, sharpenMask } from "@/lib/file-processing/background/mask";
-import { handOff, peekHandOff, takeHandOff } from "@/lib/handoff";
+import { handOff, peekHandOff, takeHandOff, takeHandOffFiles } from "@/lib/handoff";
 
 /** Straightforward O(n·r²) box mean, to check the fast version against. */
 function naiveBox(src: Float32Array, width: number, height: number, r: number): Float32Array {
@@ -222,6 +222,14 @@ describe("handing a photo to another tool", () => {
     handOff(file, "photo-signature");
     vi.advanceTimersByTime(11 * 60 * 1000);
     expect(takeHandOff("photo-signature")).toBeNull();
+  });
+
+  it("passes several files at once, in order (the home page's drop zone)", () => {
+    const files = [new File(["a"], "a.pdf"), new File(["b"], "b.pdf")];
+    handOff(files, "merge-pdf");
+    expect(takeHandOffFiles("compress-pdf")).toEqual([]);
+    expect(takeHandOffFiles("merge-pdf")).toEqual(files);
+    expect(takeHandOffFiles("merge-pdf")).toEqual([]);
   });
 });
 

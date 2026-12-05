@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icons";
 import { useI18n } from "@/lib/i18n/client";
 import { LOCALE_NAMES, LOCALE_TAGS, isTranslated, localizePath, stripLocale } from "@/lib/i18n/config";
 import { Brand } from "./Brand";
+import { SearchLauncher } from "./SearchDialog";
 
 const NAV = [
   { href: "/tools", key: "tools", match: (p: string) => p.startsWith("/tools") },
@@ -89,12 +90,14 @@ export function SiteHeader() {
           {links}
         </nav>
         <div className="flex items-center gap-1">
+          <SearchLauncher />
           <Link
             href={href("/privacy")}
             className="mr-1 inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success hover:underline"
           >
             <Icon name="shield" className="h-4 w-4" />
-            <span className="sm:hidden">{t.layout.privateShort}</span>
+            {/* Icon only on the narrowest phones, so the header fits; the name stays for screen readers. */}
+            <span className="max-[379px]:sr-only sm:hidden">{t.layout.privateShort}</span>
             <span className="hidden sm:inline">{t.layout.privateLong}</span>
           </Link>
           <LanguageSwitch pathname={pathname} />

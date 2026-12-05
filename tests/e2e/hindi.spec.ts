@@ -35,7 +35,7 @@ test.describe("Hindi site", () => {
     await expect(alert).toContainText("एक्सटेंशन");
   });
 
-  test("language switch keeps the page and its presets, and stores nothing", async ({ page, context }) => {
+  test("language switch keeps the page and its presets, and stores only tool names", async ({ page, context }) => {
     await page.goto("/tools/compress-image?target=20&unit=KB");
     await page.getByTestId("language-switch").click();
     await expect(page).toHaveURL(/\/hi\/tools\/compress-image\?target=20&unit=KB$/);
@@ -48,7 +48,9 @@ test.describe("Hindi site", () => {
     await expect(page.getByLabel("Maximum file size")).toHaveValue("20");
 
     expect(await context.cookies()).toEqual([]);
-    expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+    // Only "Your tools" is kept: the name of the tool opened here (the language lives in the URL alone).
+    await expect.poll(() => page.evaluate(() => ({ ...localStorage }))).toEqual({ "docprep.my-tools": JSON.stringify({ starred: [], recent: ["compress-image"] }) });
   });
 
   test("links within Hindi pages stay in Hindi", async ({ page }) => {

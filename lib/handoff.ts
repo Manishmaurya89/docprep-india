@@ -1,13 +1,14 @@
 /**
- * Passes a file from one tool to another, in memory, during in-app
- * navigation — for example a photo with a new background to the photo &
- * signature maker. Nothing is stored: a reload or closing the tab drops it,
- * and it expires after a few minutes if the other tool never picks it up.
+ * Passes files from one page to a tool, in memory, during in-app navigation:
+ * for example a photo with a new background to the photo & signature maker,
+ * or files dropped on the home page to the tool picked for them. Nothing is
+ * stored: a reload or closing the tab drops them, and they expire after a few
+ * minutes if the tool never picks them up.
  */
 const EXPIRES_MS = 10 * 60 * 1000;
 
 interface Pending {
-  file: File;
+  files: File[];
   to: string;
   at: number;
 }
@@ -20,28 +21,34 @@ interface Pending {
 const SLOT = "__docprepHandoff";
 const store = globalThis as typeof globalThis & { [SLOT]?: Pending | null };
 
-export function handOff(file: File, to: string): void {
-  store[SLOT] = { file, to, at: Date.now() };
+/** Leaves `files` for the tool `to` (a tool slug) to pick up after navigation. */
+export function handOff(files: File | File[], to: string): void {
+  store[SLOT] = { files: Array.isArray(files) ? [...files] : [files], to, at: Date.now() };
 }
 
-function current(to: string): File | null {
+function current(to: string): File[] {
   const pending = store[SLOT];
-  if (!pending || pending.to !== to) return null;
+  if (!pending || pending.to !== to) return [];
   if (Date.now() - pending.at > EXPIRES_MS) {
     store[SLOT] = null;
-    return null;
+    return [];
   }
-  return pending.file;
+  return pending.files;
 }
 
-/** The waiting file, without taking it. */
+/** The first waiting file, without taking it. */
 export function peekHandOff(to: string): File | null {
-  return current(to);
+  return current(to)[0] ?? null;
 }
 
-/** Takes the waiting file (it is then gone). */
+/** Takes every waiting file (they are then gone). */
+export function takeHandOffFiles(to: string): File[] {
+  const files = current(to);
+  if (files.length) store[SLOT] = null;
+  return files;
+}
+
+/** Takes the first waiting file (all of them are then gone). */
 export function takeHandOff(to: string): File | null {
-  const file = current(to);
-  if (file) store[SLOT] = null;
-  return file;
+  return takeHandOffFiles(to)[0] ?? null;
 }

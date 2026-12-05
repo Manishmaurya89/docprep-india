@@ -1,5 +1,10 @@
 import { readFileSync } from "node:fs";
-import { type Download, type Page, expect } from "@playwright/test";
+import { type Download, type Locator, type Page, expect } from "@playwright/test";
+
+/** Waits until React has attached its handlers to the element: input given before that is lost (seen on CI's slow WebKit). */
+export async function hydrated(locator: Locator) {
+  await expect.poll(() => locator.evaluate((element) => Object.keys(element).some((key) => key.startsWith("__reactProps")))).toBe(true);
+}
 
 export async function readDownload(download: Download): Promise<Uint8Array> {
   const path = await download.path();

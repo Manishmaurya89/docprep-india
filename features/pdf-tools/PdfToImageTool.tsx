@@ -14,6 +14,7 @@ import { FileDropzone } from "@/components/workspace/FileDropzone";
 import { ImagePreview } from "@/components/workspace/ImagePreview";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
 import { SelectedFile } from "@/components/workspace/SelectedFile";
+import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import { ProcessingError, errorText } from "@/lib/file-processing/errors";
 import { baseName } from "@/lib/file-processing/filenames";
@@ -59,6 +60,7 @@ export function PdfToImageTool() {
   const job = useProcessingJob<Conversion>();
   const { reset } = job;
   const input = useUnlockablePdf(reset);
+  useHandOff("pdf-to-image", input.select);
   const { pdf, locked } = input;
   const [password, setPassword] = useState("");
   const [format, setFormat] = useState<PageImageFormat>("jpeg");

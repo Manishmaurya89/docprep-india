@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ClearMyTools } from "@/components/layout/MyTools";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/Badge";
+import { RichText } from "@/components/ui/RichText";
 import { getMessages, i18n } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import { BROWSER_STORAGE, NETWORK_USE, allToolsLocal, toolsByProcessing } from "@/lib/privacy/disclosures";
@@ -76,17 +78,15 @@ export function PrivacyPage({ locale }: { locale: Locale }) {
 
         <Section id="storage" title={p.storage}>
           <p>{p.memoryOnly}</p>
-          {BROWSER_STORAGE.length ? (
-            <ul className="list-disc space-y-1 pl-5">
-              {BROWSER_STORAGE.map((item) => (
-                <li key={item.name}>
-                  <code className="font-mono text-sm text-fg">{item.name}</code> in {item.location}: {item.contents}. {item.purpose}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p data-testid="no-storage">{p.noStorage}</p>
-          )}
+          {BROWSER_STORAGE.map((item) => (
+            <div key={item.key} className="space-y-2" data-testid="stored-tools">
+              <p>
+                <RichText text={p.storedTools(item.key)} locale={locale} />
+              </p>
+              <ClearMyTools />
+            </div>
+          ))}
+          <p data-testid="no-other-storage">{p.noOtherStorage}</p>
         </Section>
 
         <Section id="network" title={p.network}>

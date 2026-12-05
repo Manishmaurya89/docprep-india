@@ -8,6 +8,7 @@ import { SelectField, TextField } from "@/components/ui/Field";
 import { Slider } from "@/components/ui/Slider";
 import { ErrorMessage } from "@/components/workspace/ErrorMessage";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
+import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import type { ImageFormat } from "@/lib/file-processing/detect";
 import { formatDimensions } from "@/lib/file-processing/format";
@@ -39,6 +40,7 @@ export function CropRotateTool() {
   const job = useProcessingJob<ImageToolResult>();
   const { reset } = job;
   const input = useImageInput(reset);
+  useHandOff("crop-rotate-image", input.select);
   const { image } = input;
 
   const [rotation, setRotation] = useState<Rotation>(0);

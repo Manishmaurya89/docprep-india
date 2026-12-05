@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BROWSER_STORAGE, NETWORK_USE, PROCESSING_LABELS, allToolsLocal, toolsByProcessing } from "@/lib/privacy/disclosures";
 import { buildContentSecurityPolicy, buildWorkerContentSecurityPolicy, createNonce, servedOverHttps } from "@/lib/security/csp";
+import { MY_TOOLS_KEY } from "@/lib/tools/my-tools";
 import { TOOLS } from "@/lib/tools/registry";
 
 const ROOT = join(__dirname, "..", "..");
@@ -30,7 +31,9 @@ describe("processing disclosures", () => {
 
   it("never lists file data in network use or browser storage", () => {
     expect(NETWORK_USE.every((use) => !use.includesFileData)).toBe(true);
-    expect(BROWSER_STORAGE).toEqual([]);
+    // Only "Your tools" (tool names) is kept in the browser.
+    expect(BROWSER_STORAGE.map((item) => item.key)).toEqual([MY_TOOLS_KEY]);
+    expect(BROWSER_STORAGE.every((item) => !item.includesFileData)).toBe(true);
   });
 
   it("has no API routes or server actions that could receive files", () => {
@@ -48,9 +51,10 @@ describe("processing disclosures", () => {
   });
 
   it("does not persist files in browser storage", () => {
-    const storageApi = /\b(?:localStorage|sessionStorage)\.(?:setItem|getItem|removeItem)|indexedDB\.open|caches\.open/;
+    // The one place that may use storage keeps tool names only (tests/unit/my-tools.test.ts checks what it writes).
+    const storageApi = /\b(?:localStorage|sessionStorage)\s*[.[]|\.(?:setItem|getItem|removeItem)\(|indexedDB\.open|caches\.open|document\.cookie/;
     const storageUsers = APP_SOURCES.filter((file) => storageApi.test(readFileSync(file, "utf8")));
-    expect(storageUsers.map((file) => file.replace(ROOT, ""))).toEqual([]);
+    expect(storageUsers.map((file) => file.replace(ROOT, "").replaceAll("\\", "/"))).toEqual(["/lib/tools/my-tools.ts"]);
   });
 });
 

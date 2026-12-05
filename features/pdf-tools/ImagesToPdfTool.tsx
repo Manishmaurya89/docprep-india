@@ -10,6 +10,7 @@ import { DocumentArt } from "@/components/illustrations/DocumentArt";
 import { FileDropzone } from "@/components/workspace/FileDropzone";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
 import { PageArranger, moveTo } from "@/components/workspace/PageArranger";
+import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import { describeImage, IMAGE_ACCEPT } from "@/features/image-tools/ImageInputPanel";
 import { errorText, toProcessingError } from "@/lib/file-processing/errors";
@@ -56,6 +57,7 @@ export function ImagesToPdfTool() {
         });
     }
   };
+  useHandOff("images-to-pdf", add);
 
   const ready = entries.filter((e) => e.status === "ready" && e.image);
   const blocked = entries.some((e) => e.status !== "ready");

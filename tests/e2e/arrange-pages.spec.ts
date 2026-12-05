@@ -23,7 +23,8 @@ test.describe("arranging pages before creating a PDF", () => {
     await expect(page.getByRole("img", { name: "Page 1: aadhaar back.png" })).toBeVisible();
     await expect(page.getByRole("img", { name: "Page 2: aadhaar front.png" })).toBeVisible();
 
-    // Drag the front page onto the first slot.
+    // Drag the front page onto the first slot (scrolled into view first: the mouse only reaches the visible window).
+    await pages(page).nth(1).scrollIntoViewIfNeeded();
     const from = await pages(page).nth(1).getByRole("img").boundingBox();
     const to = await pages(page).nth(0).getByRole("img").boundingBox();
     await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2);

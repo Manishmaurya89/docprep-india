@@ -13,6 +13,7 @@ uploaded.**
 | --- | --- |
 | Image tools | Resize (pixels or %, aspect lock, no upscaling by default) · Compress to a target size (iterative, measured) · Crop & rotate (freeform or fixed ratio, keyboard and touch) · Convert JPEG/PNG/WebP (re-encoding, transparency warning) · Photo & signature maker (exact size, KB range, validation report) · Change photo background (white, blue, red or any colour; live from the camera with the new background shown before the photo is taken, or from a photo; passport-size framing around the face; all on the device with MediaPipe) |
 | PDF tools | Merge · Split by ranges / every N pages · Extract pages · Reorder, rotate, delete with previews · Compress (structural, image recompression, or rasterise) · Images to PDF · PDF to JPG/PNG (also password-protected PDFs such as e-Aadhaar) |
+| Finding tools | Home page drop zone: drop, choose or paste photos or PDFs and get the tools that work on them, with the files already loaded · Tool search on every page (Ctrl+K, ⌘K or "/") · "Your tools": starred and recently opened tools, kept only in this browser (tool names only; clearable on the privacy page) |
 
 ## Quick start
 

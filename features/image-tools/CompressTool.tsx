@@ -8,6 +8,7 @@ import { Checkbox, SelectField, TextField } from "@/components/ui/Field";
 import { ErrorMessage } from "@/components/workspace/ErrorMessage";
 import { ImagePreview } from "@/components/workspace/ImagePreview";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
+import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import { maxKBToBytes } from "@/lib/file-processing/size-limits";
 import type { ImageFormat } from "@/lib/file-processing/detect";
@@ -36,6 +37,7 @@ export function CompressTool({ initialTarget, initialUnit }: { initialTarget?: n
   const job = useProcessingJob<ImageToolResult & { targetBytes: number; targetLabel: string }>();
   const { reset } = job;
   const input = useImageInput(reset);
+  useHandOff("compress-image", input.select);
   const { image } = input;
 
   const [target, setTarget] = useState(String(initialTarget ?? 100));

@@ -8,6 +8,7 @@ import { DocumentArt } from "@/components/illustrations/DocumentArt";
 import { FileDropzone } from "@/components/workspace/FileDropzone";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
 import { ReorderableList, moveItem } from "@/components/workspace/ReorderableList";
+import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import { errorText, toProcessingError } from "@/lib/file-processing/errors";
 import { useI18n } from "@/lib/i18n/client";
@@ -48,6 +49,7 @@ export function MergeTool() {
         });
     }
   };
+  useHandOff("merge-pdf", add);
 
   const ready = entries.filter((e) => e.status === "ready" && e.pdf);
   const hasErrors = entries.some((e) => e.status === "error");

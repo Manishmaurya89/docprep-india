@@ -16,7 +16,7 @@ test.describe("accessibility", () => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/");
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(background).toBe("rgb(245, 246, 248)");
+    expect(background).toBe("rgb(246, 243, 236)");
     await expect(page.getByRole("button", { name: /theme/i })).toHaveCount(0);
   });
 
@@ -39,10 +39,14 @@ test.describe("accessibility", () => {
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();
 
+    // "/" opens the tool search from anywhere; Escape closes it and gives focus back.
     await page.keyboard.press("/");
-    await expect(page.getByRole("searchbox", { name: "Search tools" })).toBeFocused();
+    const search = page.getByRole("combobox", { name: "Search tools" });
+    await expect(search).toBeFocused();
     await page.keyboard.type("merge");
-    await expect(page.getByRole("link", { name: /Merge PDFs/ }).first()).toBeVisible();
+    await expect(page.getByRole("option", { name: /Merge PDFs/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(search).toBeHidden();
 
     await page.goto("/tools/resize-image");
     const input = page.getByTestId("image-input");

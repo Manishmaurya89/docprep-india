@@ -113,6 +113,10 @@ describe("dictionaries", () => {
     }
   });
 
+  it("marks words that are really in the home heading", () => {
+    for (const t of [getMessages("en"), getMessages("hi")]) expect(t.home.heading).toContain(t.home.headingMark);
+  });
+
   it("keeps the English registry text in one place", () => {
     for (const tool of TOOLS) expect(tool.title).toBe(enUi.tools[tool.slug as keyof typeof enUi.tools].title);
   });

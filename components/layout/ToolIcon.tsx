@@ -1,5 +1,7 @@
+import { cn } from "@/components/ui/cn";
 import { Icon, type IconName } from "@/components/ui/icons";
-import type { ToolIcon as ToolIconName } from "@/lib/tools/registry";
+import type { ToolCategory, ToolIcon as ToolIconName } from "@/lib/tools/registry";
+import { CATEGORY_TONE } from "./category-tone";
 
 const MAP: Record<ToolIconName, IconName> = {
   resize: "resize",
@@ -17,9 +19,11 @@ const MAP: Record<ToolIconName, IconName> = {
   "pdf-compress": "pdfCompress",
 };
 
-export function ToolIcon({ icon, className }: { icon: ToolIconName; className?: string }) {
+/** The tool's icon on its category's colour. */
+export function ToolIcon({ icon, category, className }: { icon: ToolIconName; category?: ToolCategory; className?: string }) {
+  const tone = category ? CATEGORY_TONE[category] : null;
   return (
-    <span className={className ?? "flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent"}>
+    <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-md", tone ? `${tone.soft} ${tone.ink}` : "bg-accent-soft text-accent", className)}>
       <Icon name={MAP[icon]} className="h-5 w-5" />
     </span>
   );

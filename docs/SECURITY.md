@@ -10,6 +10,7 @@ compliance statement.
 | --- | --- | --- |
 | Selected files (images, PDFs) | Read into browser memory (`File`, `ArrayBuffer`, `ImageBitmap`, canvas). Processed in the page or a same-origin Web Worker. | Until the tab is closed, the file is replaced, or the user clears it. Object URLs are revoked on replace/unmount. |
 | Processed outputs | Browser memory; saved to disk only when the user clicks Download. | Same as above. |
+| "Your tools" (names of starred and recently opened tools, e.g. `merge-pdf`) | This browser's local storage, key `docprep.my-tools`. Never sent anywhere; never contains files, file names or typed text. | Until the user clears it (button on `/privacy`) or clears site data. |
 | Anything else | Nothing is collected. No analytics, no cookies, no error reporting service. | — |
 
 **No file upload endpoint exists.** The app has no API routes or server
@@ -17,7 +18,8 @@ actions (a unit test fails if one is added). Every tool in
 `lib/tools/registry.ts` declares `processing: "local"`, and the privacy page
 is generated from that list. Unit tests also fail if application code calls
 `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket` or `EventSource`, or uses
-any browser storage (the site stores nothing in the browser). E2E tests record network
+any browser storage outside `lib/tools/my-tools.ts` (which only ever writes known tool
+slugs; `tests/unit/my-tools.test.ts` checks what it writes). E2E tests record network
 traffic during the main journeys and fail if any request leaves the origin or
 carries a body, and check that no cookies are set.
 

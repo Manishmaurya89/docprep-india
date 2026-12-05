@@ -13,6 +13,7 @@ import { ErrorMessage } from "@/components/workspace/ErrorMessage";
 import { FileDropzone } from "@/components/workspace/FileDropzone";
 import { ImagePreview } from "@/components/workspace/ImagePreview";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
+import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import { IMAGE_ACCEPT } from "@/features/image-tools/ImageInputPanel";
 import type { Cutout } from "@/lib/file-processing/background/cutout";
@@ -88,6 +89,7 @@ export function PhotoBackgroundTool() {
       setInputError(toProcessingError(error));
     }
   };
+  useHandOff("photo-background", (files) => void onFiles(files));
 
   // Re-draw whenever the colour, shape or face size changes. Only drawing and JPEG encoding: the models ran once.
   useEffect(() => {

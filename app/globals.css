@@ -5,14 +5,15 @@
  * (4.5:1 or better for body text) on both the surface and canvas colours.
  */
 :root {
-  --canvas: #f5f6f8;
+  /* Warm paper background with white cards. */
+  --canvas: #f6f3ec;
   --surface: #ffffff;
-  --surface-muted: #eff1f4;
-  --border: #dadfe6;
-  --border-strong: #b9c1cc;
-  --fg: #111827;
-  --fg-muted: #444d5c;
-  --fg-subtle: #5f6878;
+  --surface-muted: #f2eee6;
+  --border: #e2dcd1;
+  --border-strong: #bdb5a7;
+  --fg: #1c1a17;
+  --fg-muted: #4a453e;
+  --fg-subtle: #5f594f;
   --accent: #1d4ed8;
   --accent-hover: #1e3fae;
   --accent-fg: #ffffff;
@@ -24,7 +25,19 @@
   --danger: #b4231b;
   --danger-soft: #fdeeed;
   --focus: #2563eb;
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
+  /* One soft colour per tool category; the ink colours pass AA on their own background. */
+  --cat-image: #d8efe8;
+  --cat-image-ink: #0d5c4e;
+  --cat-image-line: #a6d9cb;
+  --cat-pdf: #fde2da;
+  --cat-pdf-ink: #9b311c;
+  --cat-pdf-line: #f2b6a6;
+  /* Highlighter yellow: the hero's marked words and starred tools. */
+  --marker: #ffdf7e;
+  --marker-soft: #fff4d1;
+  --marker-line: #f0c75a;
+  --marker-ink: #b45309;
+  --shadow: 0 1px 2px rgb(40 30 16 / 0.05), 0 1px 3px rgb(40 30 16 / 0.07);
   color-scheme: light;
 }
 
@@ -48,6 +61,16 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-focus: var(--focus);
+  --color-cat-image: var(--cat-image);
+  --color-cat-image-ink: var(--cat-image-ink);
+  --color-cat-image-line: var(--cat-image-line);
+  --color-cat-pdf: var(--cat-pdf);
+  --color-cat-pdf-ink: var(--cat-pdf-ink);
+  --color-cat-pdf-line: var(--cat-pdf-line);
+  --color-marker: var(--marker);
+  --color-marker-soft: var(--marker-soft);
+  --color-marker-line: var(--marker-line);
+  --color-marker-ink: var(--marker-ink);
   --shadow-card: var(--shadow);
   /* System fonts only (no downloads, strict CSP). The Devanagari faces that ship with
      Windows, macOS/iOS and Android come after the Latin ones, so Hindi text uses them. */
@@ -116,6 +139,14 @@
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* A highlighter stroke behind words; it wraps with the text. */
+.marker {
+  background-image: linear-gradient(to bottom, transparent 52%, var(--marker) 52%, var(--marker) 90%, transparent 90%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.08em;
 }
 
 /*

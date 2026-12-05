@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ToolArt } from "@/components/illustrations/ToolArt";
 import { JsonLd } from "@/components/layout/JsonLd";
+import { StarTool } from "@/components/layout/MyTools";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { RichText } from "@/components/ui/RichText";
 import { getMessages } from "@/lib/i18n";
@@ -54,6 +55,8 @@ export function ToolShell({
           ...(path ? [{ href: tool.href, label: tool.title }] : []),
         ]}
         aside={<ToolArt icon={tool.icon} target={artTarget} className="hidden h-24 w-36 sm:block" />}
+        actions={<StarTool slug={base.slug as ToolSlug} />}
+        tone={tool.category}
       />
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         {/* Only local tools exist today; a server tool must replace this with its own disclosure. */}

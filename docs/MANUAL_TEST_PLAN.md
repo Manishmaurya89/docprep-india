@@ -36,7 +36,15 @@ Record failures with: page URL, file used, browser and device, what you saw.
   process another file in the same tool. **Expected:** it still works —
   processing happens on your device.
 - [ ] DevTools → **Application** → Cookies and Local Storage. **Expected:**
-  both empty — the site stores nothing in your browser.
+  no cookies. Local Storage has at most one key, `docprep.my-tools`, listing
+  tool names only (for example `{"starred":[],"recent":["compress-image"]}`).
+  "Clear saved tools" on `/privacy` removes it.
+- [ ] On the home page, drop (or choose, or paste with Ctrl+V) a photo.
+  **Expected:** the tools that work on photos are listed; picking one opens it
+  with the photo already chosen. Two PDFs offer Merge PDFs; a `.txt` file
+  renamed to `.jpg` is refused with an explanation.
+- [ ] Press Ctrl+K (⌘K on a Mac) or "/" on any page. **Expected:** the tool
+  search opens; arrow keys and Enter open a tool; Esc closes it.
 - [ ] DevTools → Network → select the page document → Headers.
   **Expected:** `Content-Security-Policy` includes `connect-src 'self'`.
 - [ ] Read `/privacy`. **Expected:** says all tools process files on your

@@ -8,6 +8,7 @@ import { SegmentedControl, SelectField, TextField } from "@/components/ui/Field"
 import { cn } from "@/components/ui/cn";
 import { ErrorMessage } from "@/components/workspace/ErrorMessage";
 import { ProcessingIndicator } from "@/components/workspace/ProcessingIndicator";
+import { useHandOff } from "@/components/workspace/hooks/useHandOff";
 import { useProcessingJob } from "@/components/workspace/hooks/useProcessingJob";
 import { outputName } from "@/lib/file-processing/filenames";
 import { formatBytes, formatExactBytes } from "@/lib/file-processing/format";
@@ -40,6 +41,7 @@ export function CompressPdfTool({ initialTargetKB }: { initialTargetKB?: number 
   const job = useProcessingJob<CompressPdfOutcome>();
   const { reset } = job;
   const input = usePdfInput(reset);
+  useHandOff("compress-pdf", input.select);
   const { pdf } = input;
   const [goal, setGoal] = useState<Goal>(initialTargetKB ? "size" : "level");
   const [level, setLevel] = useState<Level>("recommended");

@@ -197,7 +197,7 @@ allowed for this origin on the photo background page only),
   comes only from the URL: `proxy.ts` sets an `x-locale` request header from
   the path so the root layout can render `<html lang="hi-IN">`, and the client
   `I18nProvider` (`lib/i18n/client.tsx`) derives it from `usePathname()`.
-  Nothing is stored. The header's language switch is a plain link to the same
+  The language is never stored. The header's language switch is a plain link to the same
   page in the other language (presets in the query string are kept).
 - Text lives in typed dictionaries: `lib/i18n/en.ts` defines the shape and
   `lib/i18n/hi.ts` must match it (TypeScript, plus `tests/unit/i18n.test.ts`).
@@ -221,8 +221,23 @@ allowed for this origin on the photo background page only),
 
 - Files live only in memory (`File`/`Blob` objects and object URLs). Object
   URLs are revoked when replaced or unmounted (`useObjectUrl`).
-- Nothing is written to browser storage (the site has a single light theme,
-  so there is no preference to remember).
+- Files are never written to browser storage. The only stored value is
+  "Your tools" (`lib/tools/my-tools.ts`): local storage key
+  `docprep.my-tools` holding the slugs of starred and recently opened tools
+  (at most 4 recent), checked against the registry on every read and write.
+  The privacy page discloses it (from `BROWSER_STORAGE` in
+  `lib/privacy/disclosures.ts`) and has a button to clear it. A unit test fails
+  if any other file uses browser storage. React reads it with
+  `useSyncExternalStore` and an empty server snapshot, so the server HTML
+  never depends on it.
+- Files can move from one page to a tool in memory during in-app navigation
+  (`lib/handoff.ts`): the home page's drop zone (`components/layout/QuickStart.tsx`)
+  detects the files' formats from their bytes, suggests tools
+  (`lib/tools/suggest.ts`), and hands the files to the one picked; each tool
+  picks them up with `useHandOff(slug, …)`. A reload drops them.
+- The header's tool search (`components/layout/SearchDialog.tsx`) opens with
+  Ctrl+K, ⌘K or "/" on every page: a native `<dialog>` with a combobox and
+  listbox, listing "Your tools" first.
 - No cookies, analytics, or third-party requests.
 
 ## 7. Illustrations and motion
