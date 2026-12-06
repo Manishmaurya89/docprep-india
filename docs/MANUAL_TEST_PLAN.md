@@ -227,7 +227,7 @@ requirements**, then prepare the file.
 - [ ] Press `/` on the home page. **Expected:** search box focused.
 - [ ] Zoom the browser to 200%. **Expected:** nothing overlaps or is cut off.
 - [ ] Scroll the home page slowly. **Expected:** the shield, cloud and
-  signature in the picture beside "Made for every online form" drift a little; cards slide up as they
+  signature in the picture beside "For every form and upload" drift a little; cards slide up as they
   appear. Turn on "Reduce motion" (macOS: Accessibility → Display; iPhone:
   Accessibility → Motion) and reload. **Expected:** everything stays still.
 - [ ] Every tool page shows the green "Your file stays on this device"

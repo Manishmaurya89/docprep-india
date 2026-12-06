@@ -5,6 +5,7 @@ import { ClearMyTools } from "@/components/layout/MyTools";
 import { ClearTheme } from "@/components/layout/ThemeSwitch";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/Badge";
+import { ExternalLink } from "@/components/ui/ExternalLink";
 import { RichText } from "@/components/ui/RichText";
 import { getMessages, i18n } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
@@ -103,6 +104,12 @@ export function PrivacyPage({ locale }: { locale: Locale }) {
           </ul>
           <p>{p.csp}</p>
           <p>{p.checkYourself}</p>
+          <p>
+            {p.sourceText}{" "}
+            <ExternalLink href={siteConfig.sourceUrl} newTabLabel={t.layout.newTab} className="font-medium text-accent hover:underline">
+              {p.sourceLink}
+            </ExternalLink>
+          </p>
         </Section>
 
         <Section id="downloads" title={p.downloads}>

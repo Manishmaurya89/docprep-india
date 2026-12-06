@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ExternalLink } from "@/components/ui/ExternalLink";
 import { useI18n } from "@/lib/i18n/client";
 import { siteConfig } from "@/lib/site-config";
 import { TOOL_GROUPS } from "@/lib/tools/registry";
@@ -37,6 +38,11 @@ export function SiteFooter() {
           <h2 className="mb-2 font-semibold text-fg">{t.layout.footerAbout}</h2>
           <ul className="space-y-1.5 text-fg-muted">
             <li><Link className={link} href={href("/privacy")}>{t.layout.footerPrivacy}</Link></li>
+            <li>
+              <ExternalLink className={link} href={siteConfig.sourceUrl} newTabLabel={t.layout.newTab}>
+                {t.layout.footerSource}
+              </ExternalLink>
+            </li>
           </ul>
         </div>
       </div>

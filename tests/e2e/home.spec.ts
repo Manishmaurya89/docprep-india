@@ -20,7 +20,7 @@ test.describe("home page", () => {
 
     // Form help comes after the tools.
     const gridTop = await top(grid);
-    const formsTop = await top(page.getByRole("heading", { name: "Made for every online form" }));
+    const formsTop = await top(page.getByRole("heading", { name: "For every form and upload" }));
     expect(gridTop).toBeLessThan(formsTop);
   });
 
@@ -58,5 +58,22 @@ test.describe("home page", () => {
     await page.getByRole("group", { name: "टूल दिखाएं" }).getByRole("button", { name: /^फॉर्मेट बदलें/ }).click();
     await expect(grid.getByRole("link")).toHaveCount(toolsByGroup("convert").length);
     await expect(grid.getByRole("link", { name: /^PDF से टेक्स्ट/ })).toHaveAttribute("href", "/hi/tools/pdf-to-text");
+  });
+
+  test("links to the public code, in a new tab, from the privacy section and the footer", async ({ page }) => {
+    const code = "https://github.com/Manishmaurya89/docprep-india";
+    await page.goto("/");
+    // The forms section names no KYC or loans: it is for every country.
+    await expect(page.getByRole("region", { name: "For every form and upload" })).not.toContainText(/KYC|loan/i);
+    for (const link of [
+      page.getByRole("link", { name: "The code is public — read it on GitHub (opens in a new tab)" }),
+      page.getByRole("contentinfo").getByRole("link", { name: "Code on GitHub (opens in a new tab)" }),
+    ]) {
+      await expect(link).toHaveAttribute("href", code);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    await page.goto("/hi/privacy");
+    await expect(page.getByRole("link", { name: "GitHub पर कोड पढ़ें (नए टैब में खुलता है)" })).toHaveAttribute("href", code);
   });
 });

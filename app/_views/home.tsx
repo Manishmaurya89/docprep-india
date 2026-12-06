@@ -11,6 +11,7 @@ import { QuickStart } from "@/components/layout/QuickStart";
 import { ToolGrid } from "@/components/layout/ToolGrid";
 import { TrustStrip } from "@/components/layout/TrustStrip";
 import { cn } from "@/components/ui/cn";
+import { ExternalLink } from "@/components/ui/ExternalLink";
 import { Icon } from "@/components/ui/icons";
 import { getMessages, i18n } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
@@ -131,11 +132,18 @@ export function HomePage({ locale }: { locale: Locale }) {
             <p className="mt-1 text-fg-muted">{h.privacyText}</p>
           </div>
           <PrivacyFlow locale={locale} />
-          <p className="text-center text-sm">
-            <Link href={href("/privacy")} className="font-medium text-accent hover:underline">
-              {h.privacyLink}
-            </Link>
-          </p>
+          <div className="space-y-2 text-center text-sm">
+            <p>
+              <Link href={href("/privacy")} className="font-medium text-accent hover:underline">
+                {h.privacyLink}
+              </Link>
+            </p>
+            <p>
+              <ExternalLink href={siteConfig.sourceUrl} newTabLabel={t.layout.newTab} className="font-medium text-accent hover:underline">
+                {h.sourceLink}
+              </ExternalLink>
+            </p>
+          </div>
         </section>
 
         <section aria-labelledby="use-cases" className="scroll-scope space-y-5">

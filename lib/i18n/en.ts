@@ -62,10 +62,13 @@ export const enUi = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     footerText:
-      "Free document tools that run in your browser. Not affiliated with any recruitment body, bank or government department. Always confirm requirements with the organisation you are applying to.",
+      "Free document tools that run in your browser. Not affiliated with any government, bank or other organisation. Always confirm requirements with the organisation you are applying to.",
     footerTools: "Tools",
     footerAbout: "About",
     footerPrivacy: "Privacy & data handling",
+    footerSource: "Code on GitHub",
+    /** Read by screen readers after a link that opens in a new tab. */
+    newTab: "opens in a new tab",
     /** Shown on English pages as the link to the other language. */
     switchHint: "This page in Hindi",
   },
@@ -1563,7 +1566,7 @@ export const enPages = {
   site: {
     tagline: "Photos and documents ready for any online form",
     description:
-      "Free tools to resize, compress, crop and convert photos and PDFs for any online form — exam and job applications, bank KYC, passport and visa, admissions and more. Files are processed in your browser and are not uploaded.",
+      "Free tools to resize, compress, crop and convert photos and PDFs for any online form — job and exam applications, passport and visa, admissions, insurance and more. Files are processed in your browser and are not uploaded.",
     shareAlt: (name: string) => `${name}: photos and documents ready for any online form`,
     manifestName: (name: string) => `${name} – photos and documents for any online form`,
   },
@@ -1655,16 +1658,16 @@ export const enPages = {
     intro: "Compress, resize, crop, convert, merge and split — free, on your phone or computer. Nothing is uploaded and there is nothing to install.",
     toolFilter: "Show tools",
     newBadge: "New",
-    useCasesTitle: "Made for every online form",
-    useCasesText: "The same private tools work for any portal that asks for a photo, signature or document.",
+    useCasesTitle: "For every form and upload",
+    useCasesText: "The same private tools work for any website that asks for a photo, signature or document.",
     useCases: {
       exams: {
-        title: "Exam and government job forms",
+        title: "Job and exam applications",
         text: "Photo, signature, thumb impression and declaration at the exact size and KB the notice asks for.",
         links: ["Photo & signature maker", "Compress image"],
       },
       banking: {
-        title: "Bank accounts, KYC and loans",
+        title: "Bank, rental and other paperwork",
         text: "Passport-size photo and signature, ID card scans, or statements turned into one small PDF.",
         links: ["Photo & signature", "Scans to PDF", "Compress PDF"],
       },
@@ -1697,8 +1700,9 @@ export const enPages = {
       download: { title: "Download and use it anywhere", text: "Save it, share it or upload it to any form." },
     },
     privacyTitle: "Your documents stay with you",
-    privacyText: "Aadhaar, certificates, photos — they are opened and processed by your own browser. They are never sent to us or anyone else.",
+    privacyText: "ID cards, certificates, photos — they are opened and processed by your own browser. They are never sent to us or anyone else.",
     privacyLink: "Read exactly how your files are handled, and how to check it yourself",
+    sourceLink: "The code is public — read it on GitHub",
   },
 
   toolsPage: { title: "All tools", description: "Every tool processes files on your device.", count: (count: number) => `${count} tool${s(count)}` },
@@ -1954,6 +1958,8 @@ export const enPages = {
       `${what} — ${when.charAt(0).toLowerCase()}${when.slice(1)}. ${includesFileData ? "Includes file data." : "Contains none of your data."}`,
     csp: "The Content Security Policy only allows this page to connect to its own origin. That means scripts on the page cannot send your files to any other website, even by mistake.",
     checkYourself: "You can check this yourself: open your browser’s developer tools, select the Network tab, then process a file. No request will contain it.",
+    sourceText: "The site’s code is public too, so you can read exactly what it does with a file.",
+    sourceLink: "Read the code on GitHub",
     downloads: "Downloads and metadata",
     downloadsText:
       "Downloads are created on your device from memory. Camera metadata such as EXIF data and location is removed from processed images, including photos placed into a PDF. PDFs created here do not get a creation date or producer name added.",
