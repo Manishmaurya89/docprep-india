@@ -21,6 +21,14 @@ const page = await browser.newPage({ deviceScaleFactor: 1 });
 await page.goto(base, { waitUntil: "networkidle" });
 const heroSvg = await page.locator("svg[aria-labelledby='hero-art-title']").evaluate((el) => el.outerHTML);
 const brand = (await page.locator("header a").first().innerText()).trim();
+// The home page heading, with the words it marks with the highlighter.
+const heading = (await page.locator("h1").innerText()).trim();
+const marked = (await page.locator("h1 .marker").innerText()).trim();
+const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const markedHeading = escape(heading).replace(
+  escape(marked),
+  `<span style="background-image:linear-gradient(to bottom,transparent 52%,#ffdf7e 52%,#ffdf7e 90%,transparent 90%);-webkit-box-decoration-break:clone;padding:0 0.08em">${escape(marked)}</span>`,
+);
 
 async function shot(html, width, height, path) {
   await page.setViewportSize({ width, height });
@@ -33,18 +41,19 @@ const chip = (text, bg, fg) =>
   `<span style="display:inline-block;padding:10px 20px;border-radius:999px;background:${bg};color:${fg};font-size:24px;font-weight:600;margin:0 12px 12px 0">${text}</span>`;
 
 console.log("Writing brand assets:");
+// Colours from app/globals.css (light theme): warm paper, mint for photo tools, coral for PDF tools.
 await shot(
-  `<div style="display:flex;width:1200px;height:630px;background:#ffffff;box-sizing:border-box;padding:56px 56px 56px 72px;align-items:center;gap:24px">
-     <div style="flex:1.15">
+  `<div style="display:flex;width:1200px;height:630px;background:#f6f3ec;box-sizing:border-box;padding:56px 48px 56px 72px;align-items:center;gap:24px">
+     <div style="flex:1.2">
        <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px">
          <div style="width:56px;height:56px">${iconSvg.replace("<svg", '<svg width="56" height="56"')}</div>
-         <span style="font-size:34px;font-weight:700;color:#111827">${brand}</span>
+         <span style="font-size:34px;font-weight:700;color:#1c1a17">${brand}</span>
        </div>
-       <div style="font-size:56px;line-height:1.12;font-weight:700;color:#111827;letter-spacing:-0.01em;margin-bottom:22px">Photos and documents ready for any online form</div>
-       <div style="font-size:26px;color:#444d5c;margin-bottom:30px">Resize, compress and convert — on your phone. Nothing is uploaded.</div>
-       <div>${chip("Exams &amp; jobs", "#eaf0ff", "#1d4ed8")}${chip("Bank &amp; KYC", "#eaf0ff", "#1d4ed8")}${chip("Passport &amp; visa", "#eaf0ff", "#1d4ed8")}${chip("Free · Private", "#dcfce7", "#166534")}</div>
+       <div style="font-size:58px;line-height:1.12;font-weight:700;color:#1c1a17;letter-spacing:-0.015em;margin-bottom:22px">${markedHeading}</div>
+       <div style="font-size:26px;color:#4a453e;margin-bottom:30px">30+ free photo and PDF tools. Nothing is uploaded, nothing to install.</div>
+       <div>${chip("Compress &amp; resize", "#d8efe8", "#0d5c4e")}${chip("Merge &amp; sign PDFs", "#fde2da", "#9b311c")}${chip("Scan &amp; convert", "#d8efe8", "#0d5c4e")}${chip("Free · No sign-up", "#e9f7ef", "#166534")}</div>
      </div>
-     <div style="flex:1;display:flex;align-items:center;justify-content:center">${heroSvg.replace("<svg", '<svg width="520" height="427"')}</div>
+     <div style="flex:1;display:flex;align-items:center;justify-content:center">${heroSvg.replace("<svg", '<svg width="500" height="410"')}</div>
    </div>`,
   1200,
   630,

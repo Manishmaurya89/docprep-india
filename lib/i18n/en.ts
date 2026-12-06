@@ -1567,7 +1567,7 @@ export const enPages = {
     tagline: "Photos and documents ready for any online form",
     description:
       "Free tools to resize, compress, crop and convert photos and PDFs for any online form — job and exam applications, passport and visa, admissions, insurance and more. Files are processed in your browser and are not uploaded.",
-    shareAlt: (name: string) => `${name}: photos and documents ready for any online form`,
+    shareAlt: (name: string) => `${name}: edit your photos and PDFs, right in your browser`,
     manifestName: (name: string) => `${name} – photos and documents for any online form`,
   },
 

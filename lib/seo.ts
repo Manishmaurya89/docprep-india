@@ -9,7 +9,8 @@ import type { ToolDefinition, ToolSlug } from "@/lib/tools/registry";
  * fields would otherwise lose the image inherited from app/opengraph-image.png.
  */
 const shareImage = (locale: Locale) => ({
-  url: "/opengraph-image.png",
+  // Bump ?v= after regenerating the picture, so apps that saved the old one fetch it again.
+  url: "/opengraph-image.png?v=2",
   width: 1200,
   height: 630,
   alt: getMessages(locale).site.shareAlt(siteConfig.name),
