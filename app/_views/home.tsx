@@ -21,7 +21,7 @@ import { groupTitles } from "@/lib/tools/localize";
 import { type ToolDefinition, homeTiles } from "@/lib/tools/registry";
 
 /** Tools marked "New" on their tile. */
-const NEW_TOOLS = new Set(["photo-background", "id-card-front-back", "sign-pdf", "pdf-to-text", "protect-pdf", "unlock-pdf", "batch-compress-images", "remove-metadata", "pdf-page-numbers", "clean-signature", "watermark"]);
+const NEW_TOOLS = new Set(["image-to-text", "scan-to-pdf", "fill-pdf", "mask-aadhaar", "join-photo-signature", "passport-photo-sheet", "black-and-white", "resize-pdf", "split-pdf-by-size", "change-dpi"]);
 
 function ToolTile({ tool, newLabel }: { tool: ToolDefinition; newLabel: string }) {
   return (

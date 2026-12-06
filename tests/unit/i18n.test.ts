@@ -44,6 +44,7 @@ const SAME_IN_HINDI = new Set([
   "image.crop.aspects.16:9",
   "pdf.images.a4",
   "pdf.images.letter",
+  "passportSheet.sheets.a4",
   "limits.exactPixels",
   "limits.sizeRange",
   "pdf.toImages.imageDetails", "photoBackground.details",

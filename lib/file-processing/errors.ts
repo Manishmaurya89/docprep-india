@@ -29,6 +29,7 @@ export type ProcessingErrorCode =
   | "download-failed"
   | "model-failed"
   | "decoder-failed"
+  | "reader-failed"
   | "unknown";
 
 const CODE_TEXT: Record<ProcessingErrorCode, { title: string; hint?: string }> = {
@@ -80,6 +81,10 @@ const CODE_TEXT: Record<ProcessingErrorCode, { title: string; hint?: string }> =
     title: "The picture reader could not start in this browser.",
     hint: "Check your internet connection and reload the page, then try again. Your file was not sent anywhere.",
   },
+  "reader-failed": {
+    title: "The text reader could not start in this browser.",
+    hint: "Check your internet connection and reload the page, then try again. Your file was not sent anywhere.",
+  },
   unknown: { title: "Processing failed unexpectedly.", hint: "Try again. If it keeps failing, try a different browser." },
 };
 
@@ -123,6 +128,8 @@ const DETAIL_TEXT = {
   pageImagesTooLarge: () => "These images are too large to hold in this browser at once. Choose fewer pages, a lower resolution or JPG.",
   // PDF operations
   outputPageMismatch: ({ actual, expected }: { actual: number; expected: number }) => `The output has ${actual} pages but ${expected} were expected.`,
+  sizeLimitNeeded: () => "Type a size limit of at least 1 KB.",
+  outputCheckFailed: () => "The new file did not pass its final check, so it is not offered. Please try again.",
   mergeNeedsTwo: () => "Select at least two PDFs to merge.",
   mergeTooLarge: () => "The selected PDFs are too large to merge together in a browser.",
   selectOnePage: () => "Select at least one page.",
@@ -135,6 +142,8 @@ const DETAIL_TEXT = {
   addOneImage: () => "Add at least one image.",
   marginTooLarge: () => "The margin is too large for the page.",
   placeSignature: () => "Place your signature on at least one page.",
+  nothingToFill: () => "Fill in a field or add some text first.",
+  fieldNeedsEnglish: ({ name }: { name: string }) => `The field “${name}” can only take English letters, numbers and common symbols. Put other text on the page with Add text instead.`,
   detailsRemain: () => "Some hidden details could not be removed, so no file was made.",
   detailsUnreadable: ({ name }: { name?: string }) => `${subject(name, "This file")} is laid out in a way this tool cannot change safely, so it was left as it is.`,
   // Passwords

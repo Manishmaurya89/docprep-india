@@ -12,10 +12,10 @@ export type Suggestion =
   | { problem: "empty" };
 
 /** Most common jobs first. */
-const ONE_IMAGE: ToolSlug[] = ["compress-image", "resize-image", "photo-background", "photo-signature", "clean-signature", "crop-rotate-image", "convert-image", "remove-metadata", "images-to-pdf", "id-card-front-back", "watermark", "batch-compress-images"];
-const ONE_PDF: ToolSlug[] = ["compress-pdf", "unlock-pdf", "sign-pdf", "watermark", "pdf-to-image", "pdf-to-text", "organize-pdf", "pdf-page-numbers", "remove-metadata", "protect-pdf", "split-pdf", "extract-pdf-pages", "merge-pdf"];
+const ONE_IMAGE: ToolSlug[] = ["compress-image", "resize-image", "photo-background", "photo-signature", "clean-signature", "crop-rotate-image", "convert-image", "remove-metadata", "images-to-pdf", "id-card-front-back", "watermark", "batch-compress-images", "change-dpi", "black-and-white", "passport-photo-sheet", "join-photo-signature", "mask-aadhaar", "scan-to-pdf", "image-to-text"];
+const ONE_PDF: ToolSlug[] = ["compress-pdf", "unlock-pdf", "sign-pdf", "watermark", "pdf-to-image", "pdf-to-text", "organize-pdf", "pdf-page-numbers", "remove-metadata", "protect-pdf", "split-pdf", "extract-pdf-pages", "merge-pdf", "split-pdf-by-size", "resize-pdf", "black-and-white", "mask-aadhaar", "fill-pdf", "image-to-text"];
 /** Tools that take several files at once. Two photos are often the two sides of a card. */
-const TWO_IMAGES: ToolSlug[] = ["id-card-front-back", "images-to-pdf", "batch-compress-images"];
+const TWO_IMAGES: ToolSlug[] = ["id-card-front-back", "join-photo-signature", "images-to-pdf", "batch-compress-images"];
 const MANY_IMAGES: ToolSlug[] = ["images-to-pdf", "batch-compress-images"];
 const MANY_PDFS: ToolSlug[] = ["merge-pdf"];
 

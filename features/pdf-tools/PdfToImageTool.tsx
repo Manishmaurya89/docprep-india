@@ -26,6 +26,7 @@ import { formatKB, maxKBToBytes } from "@/lib/file-processing/size-limits";
 import { useI18n } from "@/lib/i18n/client";
 import { PDF_ACCEPT } from "./inspect-pdf";
 import { PageGrid } from "./PageGrid";
+import { PdfPasswordCard } from "./PdfPasswordCard";
 import { PdfThumbnail } from "./PdfThumbnail";
 import { useUnlockablePdf } from "./useUnlockablePdf";
 
@@ -62,7 +63,6 @@ export function PdfToImageTool() {
   const input = useUnlockablePdf(reset);
   useHandOff("pdf-to-image", input.select);
   const { pdf, locked } = input;
-  const [password, setPassword] = useState("");
   const [format, setFormat] = useState<PageImageFormat>("jpeg");
   const [resolution, setResolution] = useState<Resolution>("standard");
   const [limitText, setLimitText] = useState("");
@@ -97,11 +97,6 @@ export function PdfToImageTool() {
     } catch (error) {
       setRangeError(error instanceof ProcessingError ? errorText(error, t.errors).title : pages.invalid);
     }
-  };
-
-  const unlock = () => {
-    if (!password) return;
-    void input.unlock(password).then(() => setPassword(""));
   };
 
   const start = () => {
@@ -156,10 +151,7 @@ export function PdfToImageTool() {
                 ? `${t.pdf.input.details(pdf.pageCount, formatBytes(pdf.file.size))}${pdf.unlocked ? ` · ${text.unlocked}` : ""}`
                 : `PDF · ${formatBytes(locked!.file.size)}`
             }
-            onRemove={() => {
-              setPassword("");
-              input.clear();
-            }}
+            onRemove={input.clear}
             disabled={job.running}
           />
         ) : (
@@ -181,32 +173,7 @@ export function PdfToImageTool() {
         {input.error ? <ErrorMessage error={input.error} /> : null}
       </div>
 
-      {locked ? (
-        <Card data-testid="pdf-password">
-          <CardHeader title={text.lockedTitle} description={text.lockedText} />
-          <CardBody className="space-y-4">
-            <div className="flex flex-wrap items-end gap-3">
-              <TextField
-                fieldClassName="min-w-[14rem] flex-1"
-                label={text.password}
-                type="password"
-                autoComplete="off"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && unlock()}
-                error={locked.wrongPassword ? text.wrongPassword : undefined}
-              />
-              <Button onClick={unlock} disabled={!password} loading={input.busy} className={cn(locked.wrongPassword ? "mb-5" : undefined)}>
-                {text.unlock}
-              </Button>
-            </div>
-            <p className="text-sm text-fg-muted">{text.aadhaarHint}</p>
-          </CardBody>
-        </Card>
-      ) : null}
+      {locked ? <PdfPasswordCard wrongPassword={locked.wrongPassword} busy={input.busy} onUnlock={input.unlock} /> : null}
 
       {pdf ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">

@@ -41,6 +41,7 @@ export const NETWORK_USE: readonly NetworkUse[] = [
   { id: "pdfjs", ...enPages.privacy.networkUse.pdfjs!, includesFileData: false },
   { id: "mediapipe", ...enPages.privacy.networkUse.mediapipe!, includesFileData: false },
   { id: "libheif", ...enPages.privacy.networkUse.libheif!, includesFileData: false },
+  { id: "tesseract", ...enPages.privacy.networkUse.tesseract!, includesFileData: false },
 ];
 
 export function toolsByProcessing(location: ProcessingLocation): ToolDefinition[] {

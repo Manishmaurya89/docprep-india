@@ -1,10 +1,29 @@
-import { PDFArray, PDFDict, PDFDocument, PDFName, type PDFObject, PDFRawStream, PDFRef, PDFStream, StandardFonts, degrees, rgb } from "pdf-lib";
+import {
+  LineCapStyle,
+  PDFArray,
+  PDFCheckBox,
+  PDFDict,
+  PDFDocument,
+  PDFDropdown,
+  PDFName,
+  type PDFObject,
+  PDFOptionList,
+  PDFRadioGroup,
+  PDFRawStream,
+  PDFRef,
+  PDFStream,
+  PDFTextField,
+  StandardFonts,
+  degrees,
+  rgb,
+} from "pdf-lib";
 import { detectFormat } from "../detect";
 import { ProcessingError, detail, throwIfAborted, toProcessingError } from "../errors";
 import { LIMITS } from "../limits";
 import { type FoundDetail, findImageDetails, removeImageDetails } from "../metadata/image-details";
 import { declaresEncryption } from "./encryption";
 import { type PageLayoutOptions, layoutImagePage } from "./page-layout";
+import { FILL_COLORS, type FillItem, MARK_PATHS, MARK_PEN, fieldLabel, isWinAnsi, markOrigin, picturePlacement, rectOnShownPage, textLineOrigin } from "./fill-layout";
 import { type PageNumberOptions, numberFontSize, numberOrigin, numberPages } from "./page-numbers";
 import { type PageRange, formatRange, rangePageCount } from "./page-ranges";
 import { type LabelBox, type WatermarkOptions, layoutWatermark } from "../watermark/layout";
@@ -148,6 +167,61 @@ export async function splitPdf(bytes: Uint8Array, ranges: PageRange[], options: 
   return parts;
 }
 
+export interface SizedPart extends SplitPart {
+  /** One page on its own is already bigger than the limit. */
+  overLimit: boolean;
+}
+
+/**
+ * Cuts a PDF, in page order, into as few parts as it can, each at most
+ * `maxBytes` (for upload forms with a size limit). Each part is made as long as
+ * it can be: lengths are tried by doubling, then narrowed by halving. A page
+ * that is too big on its own becomes a part by itself, marked `overLimit`.
+ */
+export async function splitPdfBySize(bytes: Uint8Array, maxBytes: number, options: ProgressOptions = {}): Promise<SizedPart[]> {
+  if (!(maxBytes >= 1)) throw new ProcessingError("invalid-option", detail("sizeLimitNeeded"));
+  const source = await loadPdf(bytes);
+  const count = source.getPageCount();
+  const build = async (start: number, pages: number) => {
+    const output = await newDocument();
+    const copied = await output.copyPages(source, Array.from({ length: pages }, (_, k) => start + k));
+    for (const page of copied) output.addPage(page);
+    return output;
+  };
+  const fitsIn = async (start: number, pages: number) => {
+    throwIfAborted(options.signal);
+    return (await (await build(start, pages)).save(SAVE_OPTIONS)).length <= maxBytes;
+  };
+  const parts: SizedPart[] = [];
+  let start = 0;
+  while (start < count) {
+    const left = count - start;
+    let fits = 0;
+    let tooMany = left + 1;
+    for (let tryPages = 1; tryPages < tooMany; ) {
+      if (await fitsIn(start, tryPages)) {
+        fits = tryPages;
+        if (tryPages === left) break;
+        tryPages = Math.min(left, tryPages * 2);
+      } else {
+        tooMany = tryPages;
+      }
+    }
+    while (tooMany - fits > 1 && fits < left) {
+      const middle = Math.floor((fits + tooMany) / 2);
+      if (await fitsIn(start, middle)) fits = middle;
+      else tooMany = middle;
+    }
+    const pages = Math.max(1, fits);
+    const range = { start: start + 1, end: start + pages };
+    parts.push({ ...(await saveVerified(await build(start, pages), pages)), range, label: formatRange(range), overLimit: fits === 0 });
+    if (parts.length > 500) throw new ProcessingError("too-many-files", detail("tooManyParts"));
+    start += pages;
+    options.onProgress?.(start, count);
+  }
+  return parts;
+}
+
 export interface OrganizedPage {
   /** 0-based index in the source document. */
   sourceIndex: number;
@@ -229,6 +303,30 @@ export async function imagesOnOnePage(
   return saveVerified(output, 1);
 }
 
+/**
+ * One photo (JPEG) printed many times on a sheet, e.g. passport photos. Sizes
+ * are in millimetres from the sheet's top-left corner, so the PDF prints at
+ * the real size. The photo is stored once and drawn at each place.
+ */
+export async function photoSheetPdf(
+  jpeg: Uint8Array,
+  sheet: { width: number; height: number },
+  photos: readonly { x: number; y: number; width: number; height: number }[],
+  cutLines: boolean,
+): Promise<PdfOutput> {
+  if (photos.length === 0) throw new ProcessingError("no-file", detail("addOneImage"));
+  const pt = 72 / 25.4;
+  const output = await newDocument();
+  const page = output.addPage([sheet.width * pt, sheet.height * pt]);
+  const image = await output.embedJpg(jpeg);
+  for (const photo of photos) {
+    const place = { x: photo.x * pt, y: (sheet.height - photo.y - photo.height) * pt, width: photo.width * pt, height: photo.height * pt };
+    page.drawImage(image, place);
+    if (cutLines) page.drawRectangle({ ...place, borderColor: rgb(0.72, 0.72, 0.72), borderWidth: 0.25 });
+  }
+  return saveVerified(output, 1);
+}
+
 export interface SignaturePlacement {
   /** 0-based page index. */
   pageIndex: number;
@@ -269,6 +367,130 @@ export async function signPdf(
     const page = pages[pageIndex]!;
     const { rotate, ...box } = imagePlacement(pageFrame(page), spot, aspect);
     page.drawImage(image, { ...box, rotate: degrees(rotate) });
+  }
+  return saveVerified(doc, pages.length);
+}
+
+export type FormFieldKind = "text" | "checkbox" | "dropdown" | "radio" | "list";
+
+export interface FormFieldInfo {
+  /** The field's full name, used to fill it. */
+  name: string;
+  /** A shorter name to show. */
+  label: string;
+  kind: FormFieldKind;
+  value: string | boolean;
+  options: string[];
+  multiline: boolean;
+  maxLength: number | null;
+  readOnly: boolean;
+  /** Where its boxes are drawn, as shares of each shown page. */
+  widgets: { page: number; x: number; y: number; width: number; height: number }[];
+}
+
+/** The PDF's fillable form fields (text boxes, tick boxes, choices), in the order the file lists them. */
+export async function readFormFields(bytes: Uint8Array): Promise<FormFieldInfo[]> {
+  const doc = await loadPdf(bytes);
+  const pages = doc.getPages();
+  const pageOfAnnotation = new Map<string, number>();
+  pages.forEach((page, index) => {
+    const annots = page.node.Annots();
+    for (let i = 0; i < (annots?.size() ?? 0); i++) {
+      const ref = annots!.get(i);
+      if (ref instanceof PDFRef) pageOfAnnotation.set(ref.toString(), index);
+    }
+  });
+  const pageOfRef = new Map(pages.map((page, index) => [page.ref.toString(), index]));
+  const fields: FormFieldInfo[] = [];
+  for (const field of doc.getForm().getFields()) {
+    const name = field.getName();
+    let info: Pick<FormFieldInfo, "kind" | "value" | "options" | "multiline" | "maxLength">;
+    if (field instanceof PDFTextField) info = { kind: "text", value: field.getText() ?? "", options: [], multiline: field.isMultiline(), maxLength: field.getMaxLength() ?? null };
+    else if (field instanceof PDFCheckBox) info = { kind: "checkbox", value: field.isChecked(), options: [], multiline: false, maxLength: null };
+    else if (field instanceof PDFDropdown) info = { kind: "dropdown", value: field.getSelected()[0] ?? "", options: field.getOptions(), multiline: false, maxLength: null };
+    else if (field instanceof PDFOptionList) info = { kind: "list", value: field.getSelected()[0] ?? "", options: field.getOptions(), multiline: false, maxLength: null };
+    else if (field instanceof PDFRadioGroup) info = { kind: "radio", value: field.getSelected() ?? "", options: field.getOptions(), multiline: false, maxLength: null };
+    else continue; // buttons and signature fields
+    const widgets: FormFieldInfo["widgets"] = [];
+    for (const widget of field.acroField.getWidgets()) {
+      const ref = doc.context.getObjectRef(widget.dict);
+      const pageIndex = (ref && pageOfAnnotation.get(ref.toString())) ?? (widget.P() ? pageOfRef.get(widget.P()!.toString()) : undefined);
+      if (pageIndex === undefined) continue;
+      widgets.push({ page: pageIndex, ...rectOnShownPage(pageFrame(pages[pageIndex]!), widget.getRectangle()) });
+    }
+    fields.push({ name, label: fieldLabel(name), readOnly: field.isReadOnly(), widgets, ...info });
+  }
+  return fields;
+}
+
+/** A text item drawn as a picture, for writing the standard fonts cannot show (Hindi, for example). Size in points. */
+export interface FillPicture {
+  png: Uint8Array;
+  width: number;
+  height: number;
+}
+
+/**
+ * Fills form fields by name and puts text, ticks and crosses on the pages.
+ * Text in the standard fonts' letters stays real text; other text comes as a
+ * picture made on this device. `flatten` turns the form into plain page
+ * content, so answers can no longer be changed.
+ */
+export async function fillPdf(
+  bytes: Uint8Array,
+  options: { fields: Record<string, string | boolean>; items: readonly (FillItem & { picture?: FillPicture })[]; flatten: boolean },
+): Promise<PdfOutput> {
+  const names = Object.keys(options.fields);
+  if (!names.length && !options.items.length && !options.flatten) throw new ProcessingError("invalid-option", detail("nothingToFill"));
+  const doc = await loadPdf(bytes);
+  const pages = doc.getPages();
+  const form = doc.getForm();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  let changed = false;
+  for (const name of names) {
+    const field = form.getFieldMaybe(name);
+    if (!field || field.isReadOnly()) continue;
+    const value = options.fields[name];
+    if (field instanceof PDFTextField) {
+      const text = typeof value === "string" ? value : "";
+      if (!isWinAnsi(text)) throw new ProcessingError("invalid-option", detail("fieldNeedsEnglish", { name: fieldLabel(name) }));
+      field.setText(text || undefined);
+    } else if (field instanceof PDFCheckBox) {
+      if (value === true) field.check();
+      else field.uncheck();
+    } else if (field instanceof PDFDropdown || field instanceof PDFOptionList || field instanceof PDFRadioGroup) {
+      if (typeof value === "string" && value) field.select(value);
+      else field.clear();
+    } else continue;
+    changed = true;
+  }
+  if (changed) {
+    // Some viewers would show an older copy of the answers kept in XFA data.
+    if (form.hasXFA()) form.deleteXFA();
+    form.updateFieldAppearances(font);
+  }
+  if (options.flatten && form.getFields().length) form.flatten({ updateFieldAppearances: false });
+  for (const item of options.items) {
+    const page = pages[item.page];
+    if (!page) throw new ProcessingError("page-range", detail("pageMissingOfCount", { page: item.page + 1, count: pages.length }));
+    const frame = pageFrame(page);
+    const color = rgb(...FILL_COLORS[item.color]);
+    if (item.kind === "text") {
+      if (item.picture) {
+        const image = await doc.embedPng(item.picture.png);
+        const { rotate, ...box } = picturePlacement(frame, item, item.picture.width, item.picture.height);
+        page.drawImage(image, { ...box, rotate: degrees(rotate) });
+        continue;
+      }
+      item.text.split(/\r?\n/).forEach((line, index) => {
+        if (!line.trim()) return;
+        const origin = textLineOrigin(frame, item, index);
+        page.drawText(line, { x: origin.x, y: origin.y, size: item.size, font, color, rotate: degrees(origin.rotate) });
+      });
+    } else {
+      const origin = markOrigin(frame, item);
+      page.drawSvgPath(MARK_PATHS[item.kind], { x: origin.x, y: origin.y, scale: origin.scale, rotate: degrees(origin.rotate), borderColor: color, borderWidth: MARK_PEN, borderLineCap: LineCapStyle.Round });
+    }
   }
   return saveVerified(doc, pages.length);
 }
@@ -473,35 +695,71 @@ export async function removePdfDetails(bytes: Uint8Array): Promise<PdfOutput & {
   return { ...output, removed };
 }
 
-const A4_POINTS: [number, number] = [595.28, 841.89];
+
+/** Paper sizes in points (portrait). */
+export const PAPER_POINTS = { a4: [595.28, 841.89], letter: [612, 792], legal: [612, 1008] } as const satisfies Record<string, [number, number]>;
+export type PaperSize = keyof typeof PAPER_POINTS;
+
+/** Part of a page in PDF user space (as stored, before /Rotate). */
+export interface UserBox {
+  left: number;
+  bottom: number;
+  right: number;
+  top: number;
+}
+
+export interface FitPagesOptions {
+  paper: PaperSize;
+  /** Space kept clear on every side, in points. */
+  margin?: number;
+  /** Per page: only this part is placed (white edges cut off), or null for the whole visible page. */
+  content?: readonly (UserBox | null)[];
+}
 
 /**
- * Places every page, scaled to fit and centred, on an A4 page of matching
- * orientation. Pages are embedded as vector content, so text stays sharp.
- * Page rotation is applied so the result displays the same way.
+ * Places every page, scaled to fit and centred, on a page of the chosen paper
+ * in matching orientation. Pages are embedded as vector content, so text stays
+ * sharp; page rotation is applied so the result displays the same way. Links,
+ * form fields and comments are not carried over (they are not page content).
  */
-export async function fitPagesToA4(bytes: Uint8Array, margin = 0): Promise<PdfOutput> {
+export async function fitPagesToPaper(bytes: Uint8Array, options: FitPagesOptions): Promise<PdfOutput> {
   const source = await loadPdf(bytes);
   const output = await newDocument();
   const pages = source.getPages();
-  // Blank pages have no content stream and cannot be embedded; they become blank A4 pages.
-  const withContent = pages.filter((page) => page.node.Contents() !== undefined);
-  const embeddedList = withContent.length ? await output.embedPages(withContent) : [];
-  const embeddedByPage = new Map(withContent.map((page, i) => [page, embeddedList[i]!]));
-  pages.forEach((page) => {
-    const rotation = ((page.getRotation().angle % 360) + 360) % 360;
-    const { width, height } = page.getSize();
+  const margin = options.margin ?? 0;
+  const [paperW, paperH] = PAPER_POINTS[options.paper];
+  // The part of each page to place: the chosen content, or what a viewer shows (crop box within media box).
+  const boxes = pages.map((page, index): UserBox => {
+    const chosen = options.content?.[index];
+    if (chosen && chosen.right > chosen.left && chosen.top > chosen.bottom) return chosen;
+    const frame = pageFrame(page);
+    return { left: frame.x, bottom: frame.y, right: frame.x + frame.width, top: frame.y + frame.height };
+  });
+  // Blank pages have no content stream and cannot be embedded; they become blank pages.
+  const withContent = pages.map((page, index) => ({ page, index })).filter(({ page }) => page.node.Contents() !== undefined);
+  const embeddedList = withContent.length
+    ? await output.embedPages(
+        withContent.map(({ page }) => page),
+        withContent.map(({ index }) => boxes[index]!),
+      )
+    : [];
+  const embeddedByIndex = new Map(withContent.map(({ index }, i) => [index, embeddedList[i]!]));
+  pages.forEach((page, index) => {
+    const box = boxes[index]!;
+    const rotation = normalizeRotation(page.getRotation().angle);
+    const width = box.right - box.left;
+    const height = box.top - box.bottom;
     const sideways = rotation === 90 || rotation === 270;
     const displayW = sideways ? height : width;
     const displayH = sideways ? width : height;
-    const [pageW, pageH] = displayW > displayH ? [A4_POINTS[1], A4_POINTS[0]] : A4_POINTS;
+    const [pageW, pageH] = displayW > displayH ? [paperH, paperW] : [paperW, paperH];
     const scale = Math.min((pageW - margin * 2) / displayW, (pageH - margin * 2) / displayH);
     const boxW = displayW * scale;
     const boxH = displayH * scale;
     const left = (pageW - boxW) / 2;
     const bottom = (pageH - boxH) / 2;
     const target = output.addPage([pageW, pageH]);
-    const embedded = embeddedByPage.get(page);
+    const embedded = embeddedByIndex.get(index);
     if (!embedded) return;
     const drawn = { width: width * scale, height: height * scale };
     // PDF rotation is clockwise for display; drawPage rotates counter-clockwise about (x, y).
@@ -511,6 +769,11 @@ export async function fitPagesToA4(bytes: Uint8Array, margin = 0): Promise<PdfOu
     else target.drawPage(embedded, { ...drawn, x: left, y: bottom });
   });
   return saveVerified(output, pages.length);
+}
+
+/** Every page on A4, scaled to fit and centred (see fitPagesToPaper). */
+export function fitPagesToA4(bytes: Uint8Array, margin = 0): Promise<PdfOutput> {
+  return fitPagesToPaper(bytes, { paper: "a4", margin });
 }
 
 /** Page sizes in points, as stored (MediaBox). */

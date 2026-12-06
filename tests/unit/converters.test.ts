@@ -96,7 +96,9 @@ describe("conversion pages and the converter picker", () => {
     expect(conversionPath("pdf", "png")).toBe("/tools/pdf-to-image");
     expect(conversionPath("pdf", "text")).toBe("/tools/pdf-to-text");
     expect(targetsFor("pdf")).toEqual(["jpg", "png", "text"]);
-    expect(targetsFor("png")).toEqual(["jpg", "webp", "pdf"]);
+    expect(targetsFor("png")).toEqual(["jpg", "webp", "pdf", "text"]);
+    expect(targetsFor("svg")).toEqual(["jpg", "png", "webp", "pdf"]);
+    expect(conversionPath("jpg", "text")).toBe("/tools/image-to-text");
     for (const from of CONVERT_FROM) {
       for (const to of targetsFor(from)) {
         const path = conversionPath(from, to).split("?")[0]!;
@@ -120,7 +122,7 @@ describe("tool groups", () => {
       const slugs = toolsByGroup(group).map((tool) => tool.slug);
       expect(slugs).toEqual([...slugs].sort((a, b) => order.indexOf(a) - order.indexOf(b)));
     }
-    expect(toolsByGroup("convert").map((tool) => tool.slug)).toEqual(["convert-image", "images-to-pdf", "pdf-to-image", "pdf-to-text"]);
+    expect(toolsByGroup("convert").map((tool) => tool.slug)).toEqual(["convert-image", "images-to-pdf", "scan-to-pdf", "pdf-to-image", "pdf-to-text", "image-to-text"]);
   });
 });
 

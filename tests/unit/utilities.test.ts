@@ -106,9 +106,11 @@ describe("tool registry", () => {
     expect(searchTools("merge")[0]?.slug).toBe("merge-pdf");
     expect(searchTools("signature").map((t) => t.slug)).toContain("photo-signature");
     expect(searchTools("kyc").map((t) => t.slug)).toEqual(expect.arrayContaining(["photo-signature", "images-to-pdf", "compress-pdf"]));
-    expect(searchTools("passport")[0]?.slug).toBe("photo-signature");
+    expect(searchTools("passport")[0]?.slug).toBe("passport-photo-sheet");
+    expect(searchTools("passport").map((t) => t.slug)).toContain("photo-signature");
     expect(searchTools("bank statement")[0]?.slug).toBe("compress-pdf");
-    expect(searchTools("aadhaar")[0]?.slug).toBe("images-to-pdf");
+    expect(searchTools("aadhaar")[0]?.slug).toBe("mask-aadhaar");
+    expect(searchTools("aadhaar").map((t) => t.slug)).toEqual(expect.arrayContaining(["images-to-pdf", "watermark"]));
     expect(searchTools("nothing-matches-this")).toEqual([]);
     expect(searchTools("").length).toBe(TOOLS.length);
   });

@@ -78,8 +78,8 @@ test.describe("PDF to text", () => {
     const result = page.getByTestId("pdf-text-result");
     await expect(result.getByText("Little or no text found")).toBeVisible({ timeout: READ_TIMEOUT });
     await expect(result.getByRole("button", { name: "Copy text" })).toBeDisabled();
-    await result.getByRole("link", { name: "Turn the pages into pictures instead" }).click();
-    await expect(page).toHaveURL(/\/tools\/pdf-to-image$/);
+    await result.getByRole("link", { name: "Read the text with Image to text (OCR)" }).click();
+    await expect(page).toHaveURL(/\/tools\/image-to-text$/);
   });
 
   test("opens a password-protected PDF with its password", async ({ page }) => {

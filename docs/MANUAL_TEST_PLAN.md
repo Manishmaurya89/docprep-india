@@ -138,10 +138,30 @@ Record failures with: page URL, file used, browser and device, what you saw.
 | [ ] | PDF → JPG/PNG · `document-5-pages.pdf` | Defaults (JPG, Standard) | 5 images of 1240 × 1754 px at 150 DPI, each downloadable, plus a ZIP named `document-5-pages-jpg.zip` |
 | [ ] | PDF → JPG/PNG · `password-protected.pdf` | Type a wrong password, then `test1234` | "That password is not correct", then "opened with its password"; the image shows the page content |
 | [ ] | PDF to text · `document-5-pages.pdf`, then a typed bank statement or e-ticket | **Get the text**, **Copy text**, paste in Notes; **Download .txt** | The words in reading order, one line per line of the page, "Page 1"… headings when the box is ticked; the .txt opens with the same text |
-| [ ] | PDF to text · `scanned-certificate.pdf` | **Get the text** | "Little or no text found", with a link to PDF to JPG |
+| [ ] | PDF to text · `scanned-certificate.pdf` | **Get the text** | "Little or no text found", with a link to Image to text (OCR) |
 | [ ] | PDF to text · `password-protected.pdf` | Password `test1234` | Opens, and its text comes out |
 | [ ] | PDF → JPG/PNG · `scanned-certificate.pdf` | JPG, size limit 200 KB | Image ≤ 200 KB, or a clear message that the limit could not be reached |
 | [ ] | PDF → JPG/PNG · your own e-Aadhaar (optional) | Password = first 4 letters of your name in capitals + year of birth | Both pages of the card become images; nothing appears in the browser's network panel |
+
+### Tools added in December 2026
+
+These rows were written with the tools; their expected results are checked
+automatically by `tests/e2e/new-image-tools.spec.ts`, `new-pdf-tools.spec.ts`,
+`scan.spec.ts` and `ocr.spec.ts` with generated files. Confirm them by hand,
+on a phone as well.
+
+| ✓ | Tool · file | Do | Expected |
+| --- | --- | --- | --- |
+| [ ] | Change DPI · `photo-portrait.jpg` | **200**, **Set to 200 DPI** | "The pixels are exactly the same"; the download's properties (Preview → Inspector) show 200 DPI |
+| [ ] | Black & white · `certificate-scan-a4.jpg`, then `scanned-certificate.pdf` | **Black and white**, **Darker** | Paper and shadows white, writing black; the PDF keeps its pages and is small |
+| [ ] | Passport photo sheet · `photo-portrait.jpg` | Defaults (3.5 × 4.5 cm, 4 × 6 in), then A4 and **PDF** | 8 photos on a 1800 × 1200 px JPG at 300 DPI; the A4 PDF prints each photo at 35 × 45 mm at 100% |
+| [ ] | Photo + signature · `photo-portrait.jpg` + `signature-scan.jpg` | Name, date, **Keep under a file size** 50 KB | One JPG under 50 KB, signature below the photo, name and date readable |
+| [ ] | Split PDF by size · a large scanned PDF | **1 MB** | Parts in page order, each under 1 MB; a page bigger than the limit on its own is flagged with a link to Compress PDF |
+| [ ] | Resize PDF · a PDF with mixed page sizes | **A4**, **1 cm**, **Cut off white edges first** | Every page A4, content centred and as large as fits |
+| [ ] | Fill PDF form · a government form with fillable boxes, then a scanned form | Type in the boxes; add text, a tick and the date on the scan | Answers show in any PDF reader; **Lock the answers** makes them part of the page |
+| [ ] | Mask Aadhaar · your own e-Aadhaar (optional) or `certificate-scan-a4.jpg` | Draw a box over the first 8 digits, **Hide and save** | The digits are covered; in the PDF they cannot be selected or found with search |
+| [ ] | Scan to PDF · on a phone, 3 pages of a real document | **Take photo** for each, check the corners, **Clean** | Straight, white pages in order in one PDF; Chrome and Safari open the phone's camera app |
+| [ ] | Image to text · a phone photo of a printed English page, then an Aadhaar card (English + Hindi) | **Read text** | Text close to the original; the first run downloads about 7–8.5 MB from this site only (Network panel) |
 
 ## 4. Photo & signature maker
 

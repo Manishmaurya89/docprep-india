@@ -313,6 +313,132 @@ function Scene({ icon, target }: { icon: ToolIcon; target?: string }) {
           <rect x={60} y={42} width={14} height="2.5" rx="1.25" fill={C.slate} opacity="0.55" />
         </>
       );
+    case "dpi":
+      return (
+        <>
+          {/* The same photo, now marked 300 DPI. */}
+          <Photo x={10} y={16} w={26} h={32} />
+          {arrow(41)}
+          <Photo x={56} y={16} w={26} h={32} />
+          <rect x={58} y={40} width={30} height={12} rx="3" fill={C.blue} />
+          <text x="73" y="49" textAnchor="middle" fontSize="7" fontWeight="700" fill={C.white}>
+            300 DPI
+          </text>
+        </>
+      );
+    case "split-size":
+      return (
+        <>
+          {/* One big PDF becomes parts under the limit. */}
+          <Doc x={8} y={12} w={24} h={40} label="9 MB" />
+          {arrow(36)}
+          <Doc x={52} y={8} w={18} h={23} />
+          <Doc x={74} y={8} w={18} h={23} />
+          <Pill x={52} y={40} text="2 MB" tone="green" />
+        </>
+      );
+    case "resize-pdf":
+      return (
+        <>
+          {/* Pages of mixed sizes all land on A4. */}
+          <Doc x={8} y={18} w={20} h={22} />
+          <Doc x={14} y={30} w={14} h={22} />
+          {arrow(36)}
+          <Doc x={54} y={8} w={30} h={42} label="A4" />
+        </>
+      );
+    case "black-white":
+      return (
+        <>
+          {/* A colour page becomes a crisp black and white one. */}
+          <Photo x={8} y={16} w={28} h={32} />
+          {arrow(40)}
+          <rect x={56} y={16} width={30} height={32} rx="3" fill={C.white} stroke={C.slate} strokeWidth="1.5" />
+          <rect x={60} y={21} width={22} height="3" rx="1.5" fill="#111827" />
+          <rect x={60} y={27} width={16} height="3" rx="1.5" fill="#111827" />
+          <rect x={60} y={33} width={20} height="3" rx="1.5" fill="#111827" />
+          <rect x={60} y={39} width={12} height="3" rx="1.5" fill="#111827" />
+        </>
+      );
+    case "photo-sheet":
+      return (
+        <>
+          {/* One photo becomes a sheet of copies to cut. */}
+          <Photo x={8} y={18} w={22} h={28} />
+          {arrow(36)}
+          <rect x={52} y={10} width={40} height={44} rx="3" fill={C.white} stroke={C.slate} strokeWidth="1.5" />
+          <Photo x={55} y={13} w={10} h={12} />
+          <Photo x={67} y={13} w={10} h={12} />
+          <Photo x={79} y={13} w={10} h={12} />
+          <Photo x={55} y={27} w={10} h={12} />
+          <Photo x={67} y={27} w={10} h={12} />
+          <Photo x={79} y={27} w={10} h={12} />
+        </>
+      );
+    case "photo-plus-sign":
+      return (
+        <>
+          {/* A photo and a signature become one picture. */}
+          <Photo x={6} y={10} w={20} h={24} />
+          <path d="M6 48c4-5 7-5 9-1s5 4 8 0 5-4 7-1" fill="none" stroke={C.ink} strokeWidth="2" strokeLinecap="round" />
+          {arrow(38)}
+          <rect x={56} y={6} width={30} height={52} rx="3" fill={C.white} stroke={C.slate} strokeWidth="1.5" />
+          <Photo x={61} y={10} w={20} h={24} />
+          <path d="M60 48c4-5 7-5 9-1s5 4 8 0 4-3 5-1" fill="none" stroke={C.ink} strokeWidth="2" strokeLinecap="round" />
+        </>
+      );
+    case "mask":
+      return (
+        <>
+          {/* An ID card with its number covered by a black bar. */}
+          <IdCard x={6} y={20} w={34} h={22} />
+          {arrow(43)}
+          <IdCard x={57} y={20} w={34} h={22} />
+          <rect x={72} y={35} width={16} height={4.5} rx="1" fill="#111827" />
+        </>
+      );
+    case "fill-pdf":
+      return (
+        <>
+          {/* A form gets typed answers and a tick. */}
+          <Doc x={10} y={8} w={30} h={46} />
+          {arrow(44)}
+          <rect x={58} y={8} width={30} height={46} rx="3" fill={C.white} stroke={C.slate} strokeWidth="1.5" />
+          <rect x={62} y={16} width={22} height={6} rx="1" fill={C.bluePale} stroke={C.blue} strokeWidth="0.8" />
+          <text x={64} y={21} fontSize="5" fontWeight="700" fill={C.ink}>ASHA</text>
+          <rect x={62} y={27} width={22} height={6} rx="1" fill={C.bluePale} stroke={C.blue} strokeWidth="0.8" />
+          <rect x={62} y={38} width={6} height={6} rx="1" fill={C.white} stroke={C.slate} strokeWidth="0.8" />
+          <path d="M63 41l2 2 3-4" fill="none" stroke={C.green} strokeWidth="1.4" strokeLinecap="round" />
+        </>
+      );
+    case "scan":
+      return (
+        <>
+          {/* A tilted photo of a page comes out straight and clean. */}
+          <rect x={8} y={8} width={32} height={46} rx="4" fill={C.slate} />
+          <path d="M14 17 L34 14 L36 47 L12 45 Z" fill={C.white} stroke={C.blue} strokeWidth="1" />
+          <path d="M17 23 L30 21.5 M17.5 28 L31 26.5 M18 33 L26 32" stroke={C.slate} strokeWidth="1.2" strokeLinecap="round" />
+          <circle cx={14} cy={17} r="1.8" fill={C.blue} />
+          <circle cx={34} cy={14} r="1.8" fill={C.blue} />
+          <circle cx={36} cy={47} r="1.8" fill={C.blue} />
+          <circle cx={12} cy={45} r="1.8" fill={C.blue} />
+          {arrow(44)}
+          <Doc x={58} y={8} w={30} h={46} />
+        </>
+      );
+    case "ocr":
+      return (
+        <>
+          {/* Printed lines in a photo become text you can copy. */}
+          <rect x={8} y={8} width={32} height={46} rx="4" fill={C.bluePale} stroke={C.slate} strokeWidth="1.5" />
+          <path d="M14 18h20M14 25h20M14 32h14M14 39h18" stroke={C.slate} strokeWidth="2.4" strokeLinecap="round" />
+          {arrow(44)}
+          <rect x={58} y={8} width={30} height={46} rx="3" fill={C.white} stroke={C.slate} strokeWidth="1.5" />
+          <text x={62} y={20} fontSize="6" fontWeight="700" fill={C.ink}>Aa</text>
+          <text x={74} y={20} fontSize="6" fontWeight="700" fill={C.blue}>अ</text>
+          <path d="M62 28h22M62 34h22M62 40h14" stroke={C.blue} strokeWidth="1.4" strokeLinecap="round" />
+        </>
+      );
     case "watermark":
       return (
         <>

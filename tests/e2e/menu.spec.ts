@@ -55,11 +55,11 @@ test.describe("the Tools menu (wide screens)", () => {
     const from = picker.getByLabel("From", { exact: true });
     const to = picker.getByLabel("To", { exact: true });
 
-    // A PDF becomes pictures or text; pictures become other pictures or a PDF.
+    // A PDF becomes pictures or text; pictures become other pictures, a PDF or text (read with OCR).
     await from.selectOption("pdf");
     await expect(to.locator("option")).toHaveText(["JPG", "PNG", "Text"]);
     await from.selectOption("png");
-    await expect(to.locator("option")).toHaveText(["JPG", "WebP", "PDF"]);
+    await expect(to.locator("option")).toHaveText(["JPG", "WebP", "PDF", "Text"]);
 
     await from.selectOption("heic");
     await to.selectOption("jpg");

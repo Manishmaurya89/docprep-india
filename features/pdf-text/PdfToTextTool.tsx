@@ -70,7 +70,7 @@ export function PdfToTextTool() {
     }
   };
 
-  const toImages = locale === "hi" ? "/hi/tools/pdf-to-image" : "/tools/pdf-to-image";
+  const readScanned = locale === "hi" ? "/hi/tools/image-to-text" : "/tools/image-to-text";
 
   return (
     <div className="space-y-6">
@@ -169,7 +169,7 @@ export function PdfToTextTool() {
               <Alert tone="warning" title={text.scannedTitle}>
                 <p>
                   {text.scanned}{" "}
-                  <Link href={toImages} className="font-medium underline">
+                  <Link href={readScanned} className="font-medium underline">
                     {text.scannedLink}
                   </Link>
                 </p>

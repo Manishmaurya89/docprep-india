@@ -2,41 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Progress";
-import { createScaledBitmap } from "@/lib/file-processing/image/render";
-import type { InspectedImage } from "@/lib/file-processing/inspect";
-import type { PdfJsDocument } from "@/lib/file-processing/pdf/pdfjs";
-import type { LabelBox, Size, WatermarkOptions } from "@/lib/file-processing/watermark/layout";
+import { type PreviewBase, type PreviewSource, makePreviewBase, releasePreviewBase } from "@/features/document-input/preview-base";
+import type { LabelBox, WatermarkOptions } from "@/lib/file-processing/watermark/layout";
 import { type LabelStyle, stampPage } from "./stamp";
 
 /** Longest side of the preview, in canvas pixels. */
 const PREVIEW_SIDE = 1000;
 
-/** What the watermark is drawn over: a small copy of the photo or of page 1, and the size of the real page in its own units. */
-interface PreviewBase {
-  source: ImageBitmap | HTMLCanvasElement;
-  width: number;
-  height: number;
-  page: Size;
-}
-
-type Source = { kind: "image"; image: InspectedImage } | { kind: "pdf"; doc: PdfJsDocument };
-
-async function makeBase(source: Source): Promise<PreviewBase> {
-  if (source.kind === "image") {
-    const { image } = source;
-    const fit = Math.min(1, PREVIEW_SIDE / Math.max(image.width, image.height));
-    const bitmap = await createScaledBitmap(image.file, { width: image.width * fit, height: image.height * fit });
-    return { source: bitmap, width: bitmap.width, height: bitmap.height, page: { width: image.width, height: image.height } };
-  }
-  const page = await source.doc.getPage(1);
-  const shown = page.getViewport({ scale: 1 });
-  const viewport = page.getViewport({ scale: PREVIEW_SIDE / Math.max(shown.width, shown.height) });
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.floor(viewport.width));
-  canvas.height = Math.max(1, Math.floor(viewport.height));
-  await page.render({ canvas, viewport, background: "#ffffff" }).promise;
-  return { source: canvas, width: canvas.width, height: canvas.height, page: { width: shown.width, height: shown.height } };
-}
+type Source = PreviewSource;
 
 /** The photo, or page 1 of the PDF, with the watermark as it will be made. Redrawn on every change. */
 export function WatermarkPreview({
@@ -66,9 +39,9 @@ export function WatermarkPreview({
   useEffect(() => {
     let cancelled = false;
     let kept: PreviewBase | null = null;
-    makeBase(source)
+    makePreviewBase(source, PREVIEW_SIDE)
       .then((next) => {
-        if (cancelled) return next.source instanceof ImageBitmap ? next.source.close() : undefined;
+        if (cancelled) return releasePreviewBase(next);
         kept = next;
         setMade({ source, base: next });
       })
@@ -77,11 +50,7 @@ export function WatermarkPreview({
       });
     return () => {
       cancelled = true;
-      if (kept?.source instanceof ImageBitmap) kept.source.close();
-      else if (kept) {
-        kept.source.width = 0;
-        kept.source.height = 0;
-      }
+      if (kept) releasePreviewBase(kept);
     };
   }, [source]);
 

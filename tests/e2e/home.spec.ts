@@ -9,7 +9,8 @@ test.describe("home page", () => {
     await page.goto("/");
     const grid = page.getByTestId("tool-grid");
     await expect(grid.getByRole("link")).toHaveCount(tiles.length);
-    for (const tool of tiles) await expect(grid.getByRole("link", { name: new RegExp(`^${tool.title}`) })).toBeVisible();
+    // Each tile's title, exactly (so "Split PDF" does not also find "Split PDF by size").
+    for (const tool of tiles) await expect(grid.getByRole("link").filter({ has: page.getByText(tool.title, { exact: true }) })).toBeVisible();
     // Every tool under /tools/ is offered here, so a new tool cannot be forgotten.
     expect(tiles.map((tool) => tool.slug)).toContain("pdf-to-image");
 

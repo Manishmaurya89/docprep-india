@@ -1,6 +1,6 @@
 "use client";
 
-import { type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useId } from "react";
+import { type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, useId } from "react";
 import { cn } from "./cn";
 
 const control =
@@ -69,6 +69,23 @@ export function TextField({ label, hint, error, suffix, labelAside, fieldClassNa
             <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-fg-subtle">{suffix}</span>
           ) : null}
         </div>
+      )}
+    </Field>
+  );
+}
+
+type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id"> & {
+  label: ReactNode;
+  hint?: ReactNode;
+  error?: ReactNode;
+  fieldClassName?: string;
+};
+
+export function TextAreaField({ label, hint, error, fieldClassName, className, ...props }: TextAreaProps) {
+  return (
+    <Field label={label} hint={hint} error={error} className={fieldClassName}>
+      {({ id, describedBy, invalid }) => (
+        <textarea id={id} aria-describedby={describedBy} aria-invalid={invalid || undefined} className={cn(control, "min-h-20 py-2 leading-relaxed", className)} {...props} />
       )}
     </Field>
   );

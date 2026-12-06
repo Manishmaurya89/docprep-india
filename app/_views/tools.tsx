@@ -25,6 +25,16 @@ import { BatchCompressTool } from "@/features/batch-compress/BatchCompressTool";
 import { UnlockPdfTool } from "@/features/pdf-password/UnlockPdfTool";
 import { ProtectPdfTool } from "@/features/pdf-password/ProtectPdfTool";
 import { PdfToTextTool } from "@/features/pdf-text/PdfToTextTool";
+import { ChangeDpiTool } from "@/features/change-dpi/ChangeDpiTool";
+import { SplitBySizeTool } from "@/features/split-by-size/SplitBySizeTool";
+import { ResizePdfTool } from "@/features/resize-pdf/ResizePdfTool";
+import { BlackAndWhiteTool } from "@/features/black-and-white/BlackAndWhiteTool";
+import { PassportSheetTool } from "@/features/passport-sheet/PassportSheetTool";
+import { JoinPhotoSignatureTool } from "@/features/join-photo-signature/JoinPhotoSignatureTool";
+import { MaskTool } from "@/features/mask/MaskTool";
+import { FillPdfTool } from "@/features/fill-pdf/FillPdfTool";
+import { ScanTool } from "@/features/scan/ScanTool";
+import { ImageToTextTool } from "@/features/image-to-text/ImageToTextTool";
 import { WatermarkTool } from "@/features/watermark/WatermarkTool";
 import { ExtractTool } from "@/features/pdf-tools/ExtractTool";
 import { ImagesToPdfTool } from "@/features/pdf-tools/ImagesToPdfTool";
@@ -271,6 +281,86 @@ export function PdfToTextPage({ locale }: { locale: Locale }) {
   return (
     <ToolShell tool={getTool("pdf-to-text")} locale={locale}>
       <PdfToTextTool />
+    </ToolShell>
+  );
+}
+
+export function ChangeDpiPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("change-dpi")} locale={locale}>
+      <ChangeDpiTool />
+    </ToolShell>
+  );
+}
+
+export function SplitBySizePage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("split-pdf-by-size")} locale={locale}>
+      <SplitBySizeTool />
+    </ToolShell>
+  );
+}
+
+export function ResizePdfPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("resize-pdf")} locale={locale}>
+      <ResizePdfTool />
+    </ToolShell>
+  );
+}
+
+export function BlackAndWhitePage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("black-and-white")} locale={locale}>
+      <BlackAndWhiteTool />
+    </ToolShell>
+  );
+}
+
+export function PassportSheetPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("passport-photo-sheet")} locale={locale}>
+      <PassportSheetTool />
+    </ToolShell>
+  );
+}
+
+export function JoinPhotoSignaturePage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("join-photo-signature")} locale={locale}>
+      <JoinPhotoSignatureTool />
+    </ToolShell>
+  );
+}
+
+export function MaskPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("mask-aadhaar")} locale={locale}>
+      <MaskTool />
+    </ToolShell>
+  );
+}
+
+export function FillPdfPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("fill-pdf")} locale={locale}>
+      <FillPdfTool />
+    </ToolShell>
+  );
+}
+
+export function ScanToPdfPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("scan-to-pdf")} locale={locale}>
+      <ScanTool />
+    </ToolShell>
+  );
+}
+
+export function ImageToTextPage({ locale }: { locale: Locale }) {
+  return (
+    <ToolShell tool={getTool("image-to-text")} locale={locale}>
+      <ImageToTextTool />
     </ToolShell>
   );
 }

@@ -27,8 +27,8 @@ describe("tools suggested for files dropped on the home page", () => {
 
   it("offers the tools that take several files for several files", () => {
     expect(suggestTools(["jpeg", "png", "webp"])).toEqual({ kind: "image", count: 3, tools: ["images-to-pdf", "batch-compress-images"], oneAtATime: true });
-    // Two photos are often the two sides of a card.
-    expect(suggestTools(["jpeg", "jpeg"])).toEqual({ kind: "image", count: 2, tools: ["id-card-front-back", "images-to-pdf", "batch-compress-images"], oneAtATime: true });
+    // Two photos are often the two sides of a card, or a photo and a signature.
+    expect(suggestTools(["jpeg", "jpeg"])).toEqual({ kind: "image", count: 2, tools: ["id-card-front-back", "join-photo-signature", "images-to-pdf", "batch-compress-images"], oneAtATime: true });
     expect(suggestTools(["pdf", "pdf"])).toEqual({ kind: "pdf", count: 2, tools: ["merge-pdf"], oneAtATime: true });
   });
 
@@ -40,7 +40,7 @@ describe("tools suggested for files dropped on the home page", () => {
     expect(result.tools).not.toContain("remove-metadata");
     expect([...result.tools].sort()).toEqual(accepting("HEIC"));
     for (const format of ["avif", "gif", "bmp", "tiff", "svg"] as const) expect(suggestTools([format])).toEqual(result);
-    expect(suggestTools(["jpeg", "heic"])).toEqual({ kind: "image", count: 2, tools: ["id-card-front-back", "images-to-pdf", "batch-compress-images"], oneAtATime: true });
+    expect(suggestTools(["jpeg", "heic"])).toEqual({ kind: "image", count: 2, tools: ["id-card-front-back", "join-photo-signature", "images-to-pdf", "batch-compress-images"], oneAtATime: true });
   });
 
   it("explains files it cannot use", () => {

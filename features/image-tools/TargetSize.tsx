@@ -30,7 +30,18 @@ export function useTargetSize(initialTarget = 100, initialUnit: SizeUnit = "KB")
 
 export type TargetSize = ReturnType<typeof useTargetSize>;
 
-export function TargetSizeField({ size, label, onChange }: { size: TargetSize; label?: string; onChange?: () => void }) {
+export function TargetSizeField({
+  size,
+  label,
+  onChange,
+  presets = PRESETS,
+}: {
+  size: TargetSize;
+  label?: string;
+  onChange?: () => void;
+  /** Quick choices shown as buttons; photo sizes by default. */
+  presets?: { label: string; kb: number }[];
+}) {
   const { t } = useI18n();
   const text = t.image.compress;
   return (
@@ -62,7 +73,7 @@ export function TargetSizeField({ size, label, onChange }: { size: TargetSize; l
         </SelectField>
       </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={text.targetsLabel}>
-        {PRESETS.map((preset) => (
+        {presets.map((preset) => (
           <Button
             key={preset.label}
             size="sm"

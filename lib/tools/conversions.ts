@@ -28,7 +28,9 @@ export const FORMAT_NAMES: Record<Exclude<ConvertFrom | ConvertTo, "text">, stri
 /** What `from` can become. */
 export function targetsFor(from: ConvertFrom): ConvertTo[] {
   if (from === "pdf") return ["jpg", "png", "text"];
-  return (["jpg", "png", "webp", "pdf"] as const).filter((to) => to !== from);
+  // An SVG's text is already text; other pictures can be read with Image to text.
+  const targets: ConvertTo[] = (["jpg", "png", "webp", "pdf"] as const).filter((to) => to !== from);
+  return from === "svg" ? targets : [...targets, "text"];
 }
 
 /** Convert image's own name for a target. */
@@ -82,7 +84,7 @@ export function findConvertLanding(slug: string): ConvertLandingPage | undefined
 export function conversionPath(from: ConvertFrom, to: ConvertTo): string {
   if (from === "pdf") return to === "text" ? "/tools/pdf-to-text" : "/tools/pdf-to-image";
   if (to === "pdf") return "/tools/images-to-pdf";
-  if (to === "text") return "/tools/pdf-to-text";
+  if (to === "text") return "/tools/image-to-text";
   return findConvertLanding(`${from}-to-${to}`)?.path ?? `/tools/convert-image?to=${IMAGE_FORMAT[to]}`;
 }
 

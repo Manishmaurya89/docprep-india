@@ -142,6 +142,19 @@ other origins, and the microphone stays off), `Cross-Origin-Opener-Policy: same-
   this site's own `/vendor/libheif/` folder with same-origin credentials only;
   the privacy unit test allows exactly that call, and the privacy page lists
   the download.
+- **Text reader (OCR).** Image to text runs Tesseract in a Web Worker loaded
+  from its own URL, `/vendor/tesseract/<version>/worker.min.js` (not a blob
+  worker), so the `/vendor` worker policy governs it: `connect-src 'self'`,
+  `script-src 'self' 'wasm-unsafe-eval'`. The worker imports its LSTM core and
+  fetches the English or Hindi model from the same folder; those requests are
+  made inside tesseract.js, not by application code. Nothing is kept in
+  IndexedDB (`cacheMethod: "none"`); the HTTP cache serves the files next
+  time. A unit test pins the paths and versions to the installed packages,
+  an E2E test checks that every request stays on this site, and the privacy
+  page lists the download.
+- **Scanner camera.** Scan to PDF uses `<input type="file" capture="environment">`,
+  which hands over to the phone's camera app. The page never calls
+  `getUserMedia`, so `Permissions-Policy: camera=()` stays in force there.
 - **On-device AI.** The person cut-out and face detection run in the page
   with MediaPipe's WebAssembly runtime and two small models, all served from
   our origin and loaded only on that page. The loader inserts its script with
@@ -162,6 +175,8 @@ other origins, and the microphone stays off), `Cross-Origin-Opener-Policy: same-
 | fflate | MIT | ZIP creation |
 | libheif-js 1.23.5 | LGPL-3.0 (libheif; HEVC decoding by libde265, LGPL-3.0) | Opens HEIC photos in browsers that cannot (Chrome, Firefox). Its unmodified `libheif.js` and `libheif.wasm` are served from `/vendor/libheif/<version>/` with both licence files next to them (`scripts/copy-libheif.mjs`), loaded only when such a photo is opened, so it stays a separate, replaceable library. HEVC may be covered by patents in some countries; it is used only to decode a photo the person already has. |
 | utif 3.1.0 (with pako) | MIT; pako MIT and Zlib | Reads TIFF scans. Loaded only when a TIFF is opened. |
+| tesseract.js 7.0.0, tesseract.js-core 7.0.0 | Apache-2.0 | Image to text (OCR). The worker and the three LSTM cores (plain, SIMD, relaxed SIMD) are copied unmodified to `/vendor/tesseract/` with their licences (`scripts/copy-tesseract.mjs`) and loaded only by that tool. The legacy engine is never asked for. Its `postinstall` (an Open Collective message) does nothing the app depends on. |
+| @tesseract.js-data/eng, @tesseract.js-data/hin 1.0.0 | MIT packages holding Tesseract's `tessdata_best` models (Apache-2.0) | English and Hindi models (`4.0.0_best_int`, about 3 MB and 1.4 MB gzipped), served from `/vendor/tesseract/lang/<version>/` with a note of their source and licence. |
 | zod | MIT | Schema validation |
 
 Dev-only: typescript, tailwindcss, eslint (+ eslint-config-next), vitest,

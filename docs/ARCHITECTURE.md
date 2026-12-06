@@ -19,6 +19,7 @@ preserved.
 | Schema validation | `zod` 4 | Validates the limits entered in the photo & signature maker. |
 | Image processing | Browser Canvas / `OffscreenCanvas` in a Web Worker | No third-party image library. Falls back to the main thread when workers or `OffscreenCanvas` are unavailable. |
 | Person cut-out (photo background) | `@mediapipe/tasks-vision` 1.1.1 (Apache-2.0) with Google's selfie segmenter and BlazeFace short-range models (Apache-2.0) | Lazy-loaded only on the photo background page. WebAssembly runtime and models served from our own origin (`public/vendor/mediapipe/<version>/`, copied by `scripts/copy-mediapipe.mjs`; models committed in `assets/mediapipe/` with their SHA-256). About 2.7 MB compressed the first time. Runs on the CPU, the same on every device. |
+| Text recognition (OCR) | `tesseract.js` 7.0.0 and `tesseract.js-core` 7.0.0 (Apache-2.0), English and Hindi `4.0.0_best_int` models from `@tesseract.js-data` | Lazy-loaded only on Image to text. Worker, LSTM cores and models served from our own origin (`public/vendor/tesseract/`, copied by `scripts/copy-tesseract.mjs`); the worker is loaded from its URL, not a blob, and nothing is cached in IndexedDB. |
 | Tests | Vitest (unit, Node), Playwright + axe-core (E2E, accessibility) | E2E runs against the production build. |
 
 No backend, database, authentication or cloud storage exists. No API routes
@@ -40,6 +41,10 @@ features/
   image-tools/              Resize, compress, crop/rotate, convert, photo & signature UIs
   pdf-tools/                Merge, split, organise, compress, images→PDF UIs, thumbnails
   pdf-text/                 PDF to text
+  document-input/           A photo or a (password-protected) PDF in one drop zone; page previews
+  change-dpi/, black-and-white/, passport-sheet/, join-photo-signature/   Photo tools added in December 2026
+  split-by-size/, resize-pdf/, fill-pdf/, mask/                             PDF tools added in December 2026
+  scan/, image-to-text/     Scan to PDF (corner editor, straightening) and Image to text (OCR)
   exam-preparation/         Photo & signature maker: requirements form, preparation cards, checklist
 lib/
   file-processing/          Framework-independent processing and validation
@@ -53,7 +58,11 @@ lib/
                             job runner, worker protocol and session (with fallback)
     pdf/                    pdf-lib operations, page ranges, compression, PDF.js loader, rasterise,
                             page numbers, passwords (password.ts, the only user of @cantoo/pdf-lib),
-                            to-text.ts (PDF to text)
+                            to-text.ts (PDF to text), fill-layout.ts, page-fit.ts and trim.ts
+    ocr/tesseract.ts        Self-hosted Tesseract: paths, worker start, text tidying, reading scale
+    scan/quad.ts            Finds a sheet of paper in a photo and straightens it (pure, unit-tested)
+    image/tone.ts           Grey, black and white, paper whitening, 1-bit packing
+    photo-sheet.ts, join-layout.ts, mask-boxes.ts, print-size.ts   Layout maths for the new photo tools
     errors.ts               Typed ProcessingError with user-facing messages
     limits.ts               File size / pixel limits
     download.ts, zip.ts, filenames.ts, object-urls.ts
@@ -240,9 +249,34 @@ photo or camera frame ──► upright canvas, ≤ ~4 MP
   into lines by where they sit on the page (a new line on an end-of-line mark
   or when the baseline moves by more than half the text height), blank runs
   are collapsed, and pages are joined with optional "Page N" headings. Fewer
-  than 10 characters a page is reported as scanned pages, pointing to PDF to
-  JPG. The text is shown read-only, copied with the Clipboard API, or saved as
-  UTF-8 `.txt`.
+  than 10 characters a page is reported as scanned pages, pointing to Image
+  to text. The text is shown read-only, copied with the Clipboard API, or saved
+  as UTF-8 `.txt`.
+- **Image to text** (`ocr/tesseract.ts`, `features/image-to-text/`): a
+  Tesseract worker (LSTM only) is started for English, Hindi or both. Photos
+  are drawn upright on white and enlarged to at least 1800 px on the long side
+  (at most 2×) or reduced to 12 megapixels; PDF pages (also password-protected
+  ones, any page range) are rendered at 300 DPI. The worker is ended when the
+  job finishes or is cancelled. The text is tidied (trailing spaces, blank
+  runs), shown in an editable box with a warning below 60% mean confidence,
+  and can be copied or saved as `.txt`.
+- **Scan to PDF** (`scan/quad.ts`, `features/scan/`): a 480 px copy of each
+  photo is split into paper and background (Otsu threshold, with a minimum
+  contrast), the largest bright region is taken as the page if it covers at
+  least 12% of the photo, and its corners are the extremes along the two
+  diagonals. The corners can be dragged or moved with the keyboard. The page
+  is straightened with a perspective transform (bilinear sampling) from a copy
+  of at most 2800 px into a page of at most 2400 px, then given a look: Clean
+  (paper brightness evened out and its colour cast removed), Grey, Black &
+  white, or Photo. Thumbnails in the page list are the same pipeline at 480 px.
+- **Change DPI**, **Black & white**, **Passport photo sheet**, **Photo +
+  signature**, **Split PDF by size**, **Resize PDF**, **Fill PDF form** and
+  **Mask Aadhaar**: layout and pixel maths live in `lib/file-processing`
+  (`print-size.ts`, `image/tone.ts`, `photo-sheet.ts`, `join-layout.ts`,
+  `pdf/page-fit.ts`, `pdf/trim.ts`, `pdf/fill-layout.ts`, `mask-boxes.ts`)
+  with unit tests; masked PDFs are rasterised page by page (`pdf/rasterize.ts`)
+  so covered text does not survive, and black-and-white PDF pages are 1-bit
+  Flate images.
 - **Sign PDF** (`pdf/sign-layout.ts`, `signature/ink.ts`, `features/sign-pdf/`):
   the signature becomes a PNG with a transparent background, cropped to the
   ink — from pad strokes (kept as points, redrawn as smooth curves), from a
